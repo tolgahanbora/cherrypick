@@ -73,3 +73,5 @@ Useful contributions include bug reports with reproduction steps, browser compat
 ## License
 
 Cherrypick is available under the [MIT License](LICENSE).
+
+Built by [Tolgahan Bora](https://tolgahanbora.com) · [LinkedIn](https://www.linkedin.com/in/tolgahan-bora) · [tolgahanbora@outlook.com](mailto:tolgahanbora@outlook.com)
