@@ -211,8 +211,21 @@ textarea:focus-visible {
 aside {
   border: 1px solid #d6d6ce;
   border-radius: 12px;
-  overflow: hidden;
   background: #fffefb;
+}
+.workspace {
+  overflow: hidden;
+}
+aside {
+  overflow: visible;
+}
+.info-panel-floating {
+  position: fixed;
+  z-index: 100;
+  top: 0;
+  left: 0;
+  right: auto;
+  bottom: auto;
 }
 .toolbar,
 .asidehead {

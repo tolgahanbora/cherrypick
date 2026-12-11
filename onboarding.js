@@ -275,11 +275,31 @@ const CherryOnboarding = (() => {
       });
     });
     document.addEventListener("click", (e) => {
-      if (openInfo && !openInfo.contains(e.target)) closeInfo();
+      if (!openInfo) return;
+      const btn = openInfo._infoBtn || openInfo.previousElementSibling;
+      if (openInfo.contains(e.target) || btn === e.target || btn?.contains(e.target))
+        return;
+      closeInfo();
     });
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") closeInfo();
     });
+  }
+
+  function placeInfoPanel(btn, panel) {
+    const margin = 8;
+    const gap = 6;
+    const br = btn.getBoundingClientRect();
+    const height = panel.offsetHeight;
+    const width = panel.offsetWidth;
+    let top = br.bottom + gap;
+    if (top + height > window.innerHeight - margin)
+      top = br.top - height - gap;
+    top = Math.max(margin, Math.min(top, window.innerHeight - height - margin));
+    let left = br.left + br.width / 2 - width / 2;
+    left = Math.max(margin, Math.min(left, window.innerWidth - width - margin));
+    panel.style.top = top + "px";
+    panel.style.left = left + "px";
   }
 
   function toggleInfo(btn) {
@@ -289,15 +309,28 @@ const CherryOnboarding = (() => {
     closeInfo();
     if (!open) {
       panel.hidden = false;
+      panel.classList.add("info-panel-floating");
       btn.setAttribute("aria-expanded", "true");
       openInfo = panel;
+      panel._infoBtn = btn;
+      panel._reposition = () => placeInfoPanel(btn, panel);
+      panel._reposition();
+      window.addEventListener("resize", panel._reposition);
+      window.addEventListener("scroll", panel._reposition, true);
       panel.focus();
     }
   }
 
   function closeInfo() {
     if (!openInfo) return;
-    const btn = openInfo.previousElementSibling;
+    const btn = openInfo._infoBtn || openInfo.previousElementSibling;
+    if (openInfo._reposition) {
+      window.removeEventListener("resize", openInfo._reposition);
+      window.removeEventListener("scroll", openInfo._reposition, true);
+    }
+    openInfo.classList.remove("info-panel-floating");
+    openInfo.style.top = "";
+    openInfo.style.left = "";
     openInfo.hidden = true;
     btn?.setAttribute("aria-expanded", "false");
     openInfo = null;
