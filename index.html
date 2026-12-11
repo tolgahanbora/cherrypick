@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#f8f7f3" />
+    <title>Cherrypick — Reference board</title>
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="examples.js"></script>
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="./index.html"
+        ><span class="cherries" aria-hidden="true">🍒</span>cherrypick</a
+      ><span class="local">Local workspace</span>
+    </header>
+    <main>
+      <div class="heading">
+        <div>
+          <h1>Reference board<span>.</span></h1>
+          <p>Pick the parts you like. Add a note. Copy the board.</p>
+        </div>
+        <label class="upload"
+          >＋ Add images<input
+            id="files"
+            type="file"
+            multiple
+            accept="image/png,image/jpeg,image/webp"
+        /></label>
+      </div>
+      <div class="layout">
+        <section class="workspace" aria-label="Reference images">
+          <div class="toolbar">
+            <h2>Sources</h2>
+            <div id="tabs" aria-label="Choose source"></div>
+          </div>
+          <div class="stage" id="stage">
+            <div class="frame" id="frame">
+              <img id="source" alt="" />
+              <div id="boxes"></div>
+              <div id="draft" hidden></div>
+            </div>
+          </div>
+          <div class="footer">
+            <span>Drag across the image to pick a region.</span
+            ><button id="manual">Pick by coordinates</button>
+          </div>
+          <form id="coords" hidden>
+            <fieldset>
+              <legend>Crop in percent of image</legend>
+              <div class="inputs"></div>
+              <button>Add pick</button>
+            </fieldset>
+          </form>
+        </section>
+        <aside>
+          <div class="asidehead">
+            <h2>Your picks</h2>
+            <span id="count"></span>
+          </div>
+          <div id="picks"></div>
+          <button id="clear-demo" class="clear-demo">
+            Clear example picks
+          </button>
+          <div class="actions">
+            <button id="copy">Copy board <span>↗</span></button
+            ><button id="save">Download PNG ↓</button>
+          </div>
+        </aside>
+      </div>
+      <p id="status" role="status" aria-live="polite"></p>
+    </main>
+  </body>
+</html>
