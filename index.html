@@ -8,13 +8,37 @@
     <link rel="stylesheet" href="style.css" />
     <script defer src="examples.js"></script>
     <script defer src="storage.js"></script>
+    <script defer src="onboarding.js"></script>
     <script defer src="app.js"></script>
   </head>
   <body class="booting">
     <header>
       <a class="brand" href="./index.html"
         ><span class="cherries" aria-hidden="true">🍒</span>cherrypick</a
-      ><span class="local">Local workspace</span>
+      >
+      <div class="header-end">
+        <button type="button" id="how-it-works" class="link-btn">
+          How it works
+        </button>
+        <span class="local-wrap">
+          <span class="local">Saved on this device</span>
+          <span class="info-wrap">
+            <button
+              type="button"
+              class="info-btn"
+              data-info
+              aria-expanded="false"
+              aria-label="About local save"
+            >
+              i
+            </button>
+            <div class="info-panel" role="tooltip" tabindex="-1" hidden>
+              Saved in this browser on this device. Clearing browser data
+              removes your saved board.
+            </div>
+          </span>
+        </span>
+      </div>
     </header>
     <main>
       <div class="heading">
@@ -34,7 +58,23 @@
       <div class="layout">
         <section class="workspace" aria-label="Reference images">
           <div class="toolbar">
-            <h2>Sources</h2>
+            <h2 class="label-row">
+              Sources
+              <span class="info-wrap">
+                <button
+                  type="button"
+                  class="info-btn"
+                  data-info
+                  aria-expanded="false"
+                  aria-label="About sources"
+                >
+                  i
+                </button>
+                <div class="info-panel" role="tooltip" tabindex="-1" hidden>
+                  Add screenshots, then select the details you want to reference.
+                </div>
+              </span>
+            </h2>
             <div id="tabs" aria-label="Choose source"></div>
           </div>
           <div class="stage" id="stage">
@@ -58,7 +98,24 @@
         </section>
         <aside>
           <div class="asidehead">
-            <h2>Your picks</h2>
+            <h2 class="label-row">
+              Your picks
+              <span class="info-wrap">
+                <button
+                  type="button"
+                  class="info-btn"
+                  data-info
+                  aria-expanded="false"
+                  aria-label="About your picks"
+                >
+                  i
+                </button>
+                <div class="info-panel" role="tooltip" tabindex="-1" hidden>
+                  Each pick includes the cropped detail, its source, and your
+                  note.
+                </div>
+              </span>
+            </h2>
             <span id="count"></span>
           </div>
           <div id="picks"></div>
@@ -66,12 +123,68 @@
             New board
           </button>
           <div class="actions">
-            <button id="copy">Copy board <span>↗</span></button
-            ><button id="save">Download PNG ↓</button>
+            <span class="action-with-info">
+              <button id="copy">Copy board <span>↗</span></button>
+              <span class="info-wrap">
+                <button
+                  type="button"
+                  class="info-btn"
+                  data-info
+                  aria-expanded="false"
+                  aria-label="About copy board"
+                >
+                  i
+                </button>
+                <div class="info-panel" role="tooltip" tabindex="-1" hidden>
+                  Copies one PNG containing all your picks and notes. Paste it
+                  into a chat or document.
+                </div>
+              </span>
+            </span>
+            <button id="save">Download PNG ↓</button>
           </div>
         </aside>
       </div>
       <p id="status" role="status" aria-live="polite"></p>
     </main>
+    <div id="tour-root" hidden>
+      <div
+        id="tour-card"
+        class="tour-card"
+        role="dialog"
+        aria-labelledby="tour-title"
+        aria-describedby="tour-text"
+      >
+        <div class="tour-card-head">
+          <span id="tour-indicator" class="tour-indicator">1 / 3</span>
+          <button type="button" id="tour-skip" class="tour-skip">
+            Skip tour
+          </button>
+        </div>
+        <h3 id="tour-title" class="tour-title"></h3>
+        <p id="tour-text" class="tour-text"></p>
+        <button type="button" id="tour-continue" class="tour-continue" hidden>
+          Continue
+        </button>
+      </div>
+      <div
+        id="tour-done"
+        class="tour-card tour-done"
+        role="dialog"
+        aria-labelledby="tour-done-title"
+        hidden
+      >
+        <h3 id="tour-done-title" class="tour-title">
+          Your first board is ready.
+        </h3>
+        <p class="tour-text">
+          Choose <strong>Start my board</strong> when you want to use your own
+          images.
+        </p>
+        <button type="button" id="tour-done-close" class="tour-continue">
+          Got it
+        </button>
+      </div>
+    </div>
   </body>
 </html>

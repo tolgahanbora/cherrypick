@@ -223,6 +223,8 @@ function syncUploadLabel() {
 function syncChrome() {
   syncUploadLabel();
   $("new-board").hidden = boardMode !== "personal";
+  const localWrap = document.querySelector(".local-wrap");
+  if (localWrap) localWrap.hidden = boardMode !== "personal";
 }
 function renderPicks() {
   $("count").textContent = String(picks.length).padStart(2, "0");
@@ -259,6 +261,7 @@ function renderPicks() {
       note.oninput = () => {
         p.note = note.value;
         schedulePersist();
+        CherryOnboarding.onTourNote?.();
       };
       body.append(thumb, note);
       row.append(top, body);
@@ -274,17 +277,20 @@ function renderPicks() {
         : "Pick a region in any source to start your board.";
     $("picks").append(el);
   }
+  CherryOnboarding.afterRender?.();
 }
 function addPick(box, note = "") {
   if (picks.length >= MAX_PICKS) {
     status("A board holds up to 24 picks. Remove a pick to add another.");
     return;
   }
-  picks.push({ ...box, source: active, id: nextPick++, note });
+  const pick = { ...box, source: active, id: nextPick++, note };
+  picks.push(pick);
   renderSource();
   renderPicks();
   status("Pick added.");
   schedulePersist({ quiet: false });
+  CherryOnboarding.pickAdded?.(pick);
 }
 function point(e) {
   const r = $("frame").getBoundingClientRect();
@@ -368,6 +374,7 @@ function applyImport(loaded, firstActive) {
   syncChrome();
 }
 function enterPersonalBoard(loaded) {
+  CherryOnboarding.endForPersonalBoard?.();
   boardMode = "personal";
   sources.length = 0;
   picks.length = 0;
@@ -514,6 +521,7 @@ $("copy").onclick = async () => {
       new ClipboardItem({ "image/png": boardBlob() }),
     ]);
     status("Board copied. Paste it into your chat or document.");
+    CherryOnboarding.exportSucceeded?.();
   } catch {
     status(
       "Clipboard unavailable here. Choose Download PNG to save your board.",
@@ -529,6 +537,7 @@ $("save").onclick = async () => {
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 30000);
     status("Board exported as PNG.");
+    CherryOnboarding.exportSucceeded?.();
   } catch {
     status("Export failed. Try a smaller board.");
   }
@@ -556,7 +565,59 @@ async function restoreBoard(meta, blobs) {
   renderPicks();
   stashMeta();
 }
-async function initDemo() {
+const EXAMPLE_PICKS = [
+  {
+    source: 0,
+    x: 0.023,
+    y: 0.317,
+    w: 0.475,
+    h: 0.385,
+    note: "Keep the oversized editorial headline.",
+  },
+  {
+    source: 1,
+    x: 0.35,
+    y: 0.43,
+    w: 0.296,
+    h: 0.48,
+    note: "Use this pricing card layout.",
+  },
+  {
+    source: 2,
+    x: 0.043,
+    y: 0.495,
+    w: 0.919,
+    h: 0.332,
+    note: "Bring in these muted print colours.",
+  },
+];
+function addExamplePicks() {
+  picks.push(...EXAMPLE_PICKS.map((p) => ({ ...p, id: nextPick++ })));
+}
+function capturePersonal() {
+  return {
+    boardMode,
+    active,
+    nextPick,
+    sources: [...sources],
+    picks: picks.map((p) => ({ ...p })),
+  };
+}
+function restorePersonal(snap) {
+  revokeAllSources();
+  sources.length = 0;
+  picks.length = 0;
+  boardMode = snap.boardMode;
+  active = snap.active;
+  nextPick = snap.nextPick;
+  sources.push(...snap.sources);
+  picks.push(...snap.picks);
+  syncChrome();
+  renderSource();
+  renderPicks();
+  stashMeta();
+}
+async function initDemo({ withExamples = true } = {}) {
   boardMode = "demo";
   revokeAllSources();
   sources.length = 0;
@@ -567,38 +628,13 @@ async function initDemo() {
     samples.map(async (s) => ({ name: s.name, img: await imageFrom(s.src) })),
   );
   sources.push(...loaded);
-  const examples = [
-    {
-      source: 0,
-      x: 0.023,
-      y: 0.317,
-      w: 0.475,
-      h: 0.385,
-      note: "Keep the oversized editorial headline.",
-    },
-    {
-      source: 1,
-      x: 0.35,
-      y: 0.43,
-      w: 0.296,
-      h: 0.48,
-      note: "Use this pricing card layout.",
-    },
-    {
-      source: 2,
-      x: 0.043,
-      y: 0.495,
-      w: 0.919,
-      h: 0.332,
-      note: "Bring in these muted print colours.",
-    },
-  ];
-  picks.push(...examples.map((p) => ({ ...p, id: nextPick++ })));
+  if (withExamples) addExamplePicks();
   syncChrome();
   renderSource();
   renderPicks();
 }
 async function bootstrap() {
+  let startTour = false;
   try {
     let meta = await CherryStorage.load();
     if (meta) {
@@ -620,7 +656,8 @@ async function bootstrap() {
       }
       return;
     }
-    await initDemo();
+    startTour = CherryOnboarding.shouldAutoStart(false);
+    await initDemo({ withExamples: !startTour });
   } catch {
     revokeAllSources();
     sources.length = 0;
@@ -635,6 +672,7 @@ async function bootstrap() {
   } finally {
     document.body.classList.remove("booting");
   }
+  if (startTour) CherryOnboarding.start();
 }
 $("new-board").onclick = async () => {
   if (
@@ -668,5 +706,22 @@ function persistOnHide() {
 window.addEventListener("pagehide", persistOnHide);
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "hidden") persistOnHide();
+});
+CherryOnboarding.init({
+  getBoardMode: () => boardMode,
+  capturePersonal,
+  restorePersonal,
+  enterDemoTour: () => initDemo({ withExamples: false }),
+  enterDemoFull: () => {
+    if (boardMode === "demo" && !picks.length) {
+      addExamplePicks();
+      renderSource();
+      renderPicks();
+    }
+  },
+  render: () => {
+    renderSource();
+    renderPicks();
+  },
 });
 bootstrap();

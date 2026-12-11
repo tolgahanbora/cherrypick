@@ -1,0 +1,328 @@
+"use strict";
+
+const CherryOnboarding = (() => {
+  const STORAGE_KEY = "cherrypick-onboarding-v1";
+  const STEPS = [
+    {
+      id: 1,
+      title: "Pick a detail",
+      text: "Pick a detail you like. Drag a box around it.",
+      anchor: () => document.getElementById("stage"),
+    },
+    {
+      id: 2,
+      title: "Describe it",
+      text: "Tell us what to keep.",
+      anchor: () =>
+        document.querySelector(".pick.tour-pick textarea") ||
+        document.querySelector(".pick textarea"),
+    },
+    {
+      id: 3,
+      title: "Take the board",
+      text: "Your references and notes become one image.",
+      anchor: () => document.querySelector(".actions"),
+    },
+  ];
+
+  let step = 0;
+  let active = false;
+  let autoStarted = false;
+  let personalBackup = null;
+  let tourPickId = null;
+  let openInfo = null;
+  let hooks = {};
+
+  const $ = (id) => document.getElementById(id);
+
+  function state() {
+    try {
+      return localStorage.getItem(STORAGE_KEY);
+    } catch {
+      return "skipped";
+    }
+  }
+
+  function setState(value) {
+    try {
+      localStorage.setItem(STORAGE_KEY, value);
+    } catch {}
+  }
+
+  function shouldAutoStart(hasPersonalSave) {
+    return !hasPersonalSave && !state();
+  }
+
+  function prefersReducedMotion() {
+    return matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }
+
+  function placeCard() {
+    const card = $("tour-card");
+    const anchor = STEPS[step - 1]?.anchor?.();
+    if (!card || !anchor) return;
+    document.querySelectorAll(".tour-highlight").forEach((el) => {
+      el.classList.remove("tour-highlight");
+    });
+    anchor.classList.add("tour-highlight");
+    anchor.scrollIntoView({
+      block: "nearest",
+      behavior: prefersReducedMotion() ? "auto" : "smooth",
+    });
+    const rect = anchor.getBoundingClientRect();
+    const margin = 10;
+    const cardRect = card.getBoundingClientRect();
+    let top = rect.bottom + margin;
+    let left = Math.min(
+      Math.max(margin, rect.left),
+      window.innerWidth - cardRect.width - margin,
+    );
+    if (top + cardRect.height > window.innerHeight - margin) {
+      top = Math.max(margin, rect.top - cardRect.height - margin);
+    }
+    card.style.top = top + "px";
+    card.style.left = left + "px";
+  }
+
+  function syncStepUi() {
+    const root = $("tour-root");
+    const done = $("tour-done");
+    if (!root) return;
+    if (!active) {
+      root.hidden = true;
+      document.body.classList.remove("tour-active");
+      return;
+    }
+    root.hidden = false;
+    document.body.classList.add("tour-active");
+    if (step > 3) {
+      $("tour-card").hidden = true;
+      done.hidden = false;
+      placeDone();
+      return;
+    }
+    $("tour-card").hidden = false;
+    done.hidden = true;
+    const current = STEPS[step - 1];
+    $("tour-indicator").textContent = step + " / 3";
+    $("tour-title").textContent = current.title;
+    $("tour-text").textContent = current.text;
+    const cont = $("tour-continue");
+    cont.hidden = step !== 2;
+    cont.disabled = step !== 2 || !noteReady();
+    requestAnimationFrame(() => placeCard());
+    if (step === 2) focusTourNote();
+  }
+
+  function placeDone() {
+    const done = $("tour-done");
+    const upload = document.querySelector(".upload");
+    document.querySelectorAll(".tour-highlight").forEach((el) => {
+      el.classList.remove("tour-highlight");
+    });
+  upload?.classList.add("tour-highlight");
+    if (!done || !upload) return;
+    upload.scrollIntoView({
+      block: "nearest",
+      behavior: prefersReducedMotion() ? "auto" : "smooth",
+    });
+    const rect = upload.getBoundingClientRect();
+    const cardRect = done.getBoundingClientRect();
+    const margin = 10;
+    let top = rect.bottom + margin;
+    let left = Math.min(
+      Math.max(margin, rect.left),
+      window.innerWidth - cardRect.width - margin,
+    );
+    if (top + cardRect.height > window.innerHeight - margin) {
+      top = Math.max(margin, rect.top - cardRect.height - margin);
+    }
+    done.style.top = top + "px";
+    done.style.left = left + "px";
+  }
+
+  function tourNoteEl() {
+    return document.querySelector(".pick.tour-pick textarea");
+  }
+
+  function noteReady() {
+    const el = tourNoteEl();
+    return el && el.value.trim().length > 0;
+  }
+
+  function focusTourNote() {
+    const el = tourNoteEl();
+    if (!el) return;
+    el.placeholder = "Use this layout, with our brand colors.";
+    el.focus();
+  }
+
+  async function start({ fromPersonal = false } = {}) {
+    if (active) return;
+    personalBackup = fromPersonal ? hooks.capturePersonal?.() || null : null;
+    await hooks.enterDemoTour?.();
+    tourPickId = null;
+    step = 1;
+    active = true;
+    autoStarted = !fromPersonal;
+    syncStepUi();
+    window.addEventListener("resize", onReflow);
+    window.addEventListener("scroll", onReflow, true);
+  }
+
+  function onReflow() {
+    if (!active) return;
+    if (step > 3) placeDone();
+    else placeCard();
+  }
+
+  function dismissUi() {
+    active = false;
+    step = 0;
+    tourPickId = null;
+    window.removeEventListener("resize", onReflow);
+    window.removeEventListener("scroll", onReflow, true);
+    document.querySelectorAll(".tour-highlight").forEach((el) => {
+      el.classList.remove("tour-highlight");
+    });
+    $("tour-root").hidden = true;
+    $("tour-card").hidden = false;
+    $("tour-done").hidden = true;
+    document.body.classList.remove("tour-active");
+    document.querySelectorAll(".pick.tour-pick").forEach((el) => {
+      el.classList.remove("tour-pick");
+    });
+  }
+
+  function finish(restored) {
+    const backup = personalBackup;
+    dismissUi();
+    if (backup && hooks.restorePersonal) {
+      hooks.restorePersonal(backup);
+      personalBackup = null;
+      return;
+    }
+    personalBackup = null;
+    if (!restored && autoStarted) hooks.enterDemoFull?.();
+  }
+
+  function endForPersonalBoard() {
+    if (!active) return;
+    setState("complete");
+    autoStarted = false;
+    personalBackup = null;
+    dismissUi();
+  }
+
+  function skip() {
+    setState("skipped");
+    finish(false);
+  }
+
+  function completeTour() {
+    setState("complete");
+    step = 4;
+    syncStepUi();
+  }
+
+  function pickAdded(pick) {
+    if (!active || step !== 1) return;
+    pick.tour = true;
+    tourPickId = pick.id;
+    step = 2;
+    hooks.render?.();
+    syncStepUi();
+  }
+
+  function afterRender() {
+    if (!active || tourPickId == null) return;
+    for (const row of document.querySelectorAll(".pick")) {
+      const strong = row.querySelector("strong");
+      if (strong?.textContent.startsWith("#" + tourPickId)) {
+        row.classList.add("tour-pick");
+      }
+    }
+    if (step === 2) {
+      const el = tourNoteEl();
+      if (el) {
+        el.placeholder = "Use this layout, with our brand colors.";
+        el.addEventListener("input", onTourNote, { once: false });
+      }
+    }
+  }
+
+  function onTourNote() {
+    if (step !== 2) return;
+    $("tour-continue").disabled = !noteReady();
+  }
+
+  function continueStep2() {
+    if (step !== 2 || !noteReady()) return;
+    step = 3;
+    syncStepUi();
+  }
+
+  function exportSucceeded() {
+    if (!active || step !== 3) return;
+    completeTour();
+  }
+
+  function bindInfoButtons() {
+    document.querySelectorAll("[data-info]").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        toggleInfo(btn);
+      });
+    });
+    document.addEventListener("click", (e) => {
+      if (openInfo && !openInfo.contains(e.target)) closeInfo();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeInfo();
+    });
+  }
+
+  function toggleInfo(btn) {
+    const panel = btn.nextElementSibling;
+    if (!panel?.classList.contains("info-panel")) return;
+    const open = !panel.hidden;
+    closeInfo();
+    if (!open) {
+      panel.hidden = false;
+      btn.setAttribute("aria-expanded", "true");
+      openInfo = panel;
+      panel.focus();
+    }
+  }
+
+  function closeInfo() {
+    if (!openInfo) return;
+    const btn = openInfo.previousElementSibling;
+    openInfo.hidden = true;
+    btn?.setAttribute("aria-expanded", "false");
+    openInfo = null;
+  }
+
+  function init(h) {
+    hooks = h;
+    bindInfoButtons();
+    $("tour-skip")?.addEventListener("click", skip);
+    $("tour-continue")?.addEventListener("click", continueStep2);
+    $("tour-done-close")?.addEventListener("click", () => finish(false));
+    $("how-it-works")?.addEventListener("click", () => {
+      const fromPersonal = hooks.getBoardMode?.() === "personal";
+      start({ fromPersonal });
+    });
+  }
+
+  return {
+    init,
+    shouldAutoStart,
+    start,
+    pickAdded,
+    afterRender,
+    exportSucceeded,
+    onTourNote,
+    endForPersonalBoard,
+  };
+})();
