@@ -72,8 +72,4 @@ Useful contributions include bug reports with reproduction steps, browser compat
 
 ## License
 
-<<<<<<< HEAD
 Cherrypick is available under the [MIT License](LICENSE).
-=======
-Cherrypick is available under the [MIT License](LICENSE).
->>>>>>> d37252171dddb123f5477e49ec7caf9eb02a9042
