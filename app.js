@@ -1,14 +1,130 @@
 "use strict";
 const $ = (id) => document.getElementById(id);
 const sources = [];
+let boardMode = "demo";
 let active = 0;
 let nextPick = 1;
 let gesture = null;
 const picks = [];
 const MAX_PICKS = 24;
+const STASH_KEY = "cherrypick-board-stash";
+let persistTimer = null;
+let persisting = false;
+let persistAgain = false;
 const status = (text) => {
   $("status").textContent = text;
 };
+function revokeSource(source) {
+  if (source?.url) URL.revokeObjectURL(source.url);
+}
+function revokeAllSources() {
+  for (const source of sources) revokeSource(source);
+}
+function newSourceKey() {
+  return crypto.randomUUID();
+}
+function buildMeta() {
+  return {
+    v: 1,
+    savedAt: Date.now(),
+    active,
+    nextPick,
+    sources: sources.map((s) => ({
+      key: s.key,
+      name: s.name,
+      type: s.blob?.type || "image/png",
+    })),
+    picks: picks.map((p) => ({
+      source: p.source,
+      x: p.x,
+      y: p.y,
+      w: p.w,
+      h: p.h,
+      id: p.id,
+      note: p.note,
+    })),
+  };
+}
+function stashMeta() {
+  if (boardMode !== "personal") return;
+  try {
+    localStorage.setItem(STASH_KEY, JSON.stringify(buildMeta()));
+  } catch {}
+}
+function applyNewerStash(meta) {
+  const stash = (() => {
+    try {
+      const raw = localStorage.getItem(STASH_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  })();
+  if (!stash || stash.v !== 1 || stash.savedAt <= (meta.savedAt || 0)) return meta;
+  meta.active = stash.active;
+  meta.nextPick = stash.nextPick;
+  meta.picks = stash.picks;
+  meta.savedAt = stash.savedAt;
+  if (
+    stash.sources.length === meta.sources.length &&
+    stash.sources.every((s, i) => s.key === meta.sources[i]?.key)
+  ) {
+    meta.sources = stash.sources.map((s, i) => ({
+      ...meta.sources[i],
+      name: s.name,
+    }));
+  } else {
+    meta.picks = meta.picks.filter((p) => p.source < meta.sources.length);
+    meta.active = meta.sources.length
+      ? Math.min(meta.active, meta.sources.length - 1)
+      : 0;
+  }
+  return meta;
+}
+function dirtyBlobWrites() {
+  const out = {};
+  for (const s of sources) {
+    if (s.dirtyBlob && s.blob) out[s.key] = s.blob;
+  }
+  return out;
+}
+async function flushPersist({ deletes = [], quiet = false } = {}) {
+  if (boardMode !== "personal") return;
+  if (persisting) {
+    persistAgain = true;
+    return;
+  }
+  persisting = true;
+  let blobDeletes = deletes;
+  try {
+    do {
+      persistAgain = false;
+      const meta = buildMeta();
+      const blobWrites = dirtyBlobWrites();
+      if (Object.keys(blobWrites).length || blobDeletes.length)
+        await CherryStorage.save(meta, blobWrites, blobDeletes);
+      else await CherryStorage.saveMeta(meta);
+      blobDeletes = [];
+      for (const s of sources) {
+        if (blobWrites[s.key]) s.dirtyBlob = false;
+      }
+      stashMeta();
+    } while (persistAgain);
+    if (!quiet) status("Saved locally.");
+  } catch {
+    status("Could not save locally. Your work stays in this tab.");
+  } finally {
+    persisting = false;
+  }
+}
+function schedulePersist(options = {}) {
+  if (boardMode !== "personal") return;
+  stashMeta();
+  const { quiet = true, delay = quiet ? 80 : 0 } = options;
+  clearTimeout(persistTimer);
+  if (delay) persistTimer = setTimeout(() => flushPersist({ quiet }), delay);
+  else void flushPersist({ quiet });
+}
 const letter = (index) =>
   index < 26 ? String.fromCharCode(65 + index) : String(index + 1);
 const button = (text, action, title) => {
@@ -61,6 +177,14 @@ function position(el, box) {
   });
 }
 function renderSource() {
+  if (!sources.length) {
+    $("tabs").replaceChildren();
+    $("source").removeAttribute("src");
+    $("source").alt = "";
+    $("boxes").replaceChildren();
+    return;
+  }
+  if (active >= sources.length) active = sources.length - 1;
   const source = sources[active];
   $("tabs").replaceChildren(
     ...sources.map((s, i) => {
@@ -68,6 +192,7 @@ function renderSource() {
         cancelDrag();
         active = i;
         renderSource();
+        schedulePersist();
       });
       tab.setAttribute("aria-pressed", String(active === i));
       return tab;
@@ -89,8 +214,17 @@ function renderSource() {
       }),
   );
 }
+function uploadLabelText() {
+  return boardMode === "demo" ? "Start my board" : "Add images";
+}
+function syncUploadLabel() {
+  $("upload-label").textContent = uploadLabelText();
+}
+function syncChrome() {
+  syncUploadLabel();
+  $("new-board").hidden = boardMode !== "personal";
+}
 function renderPicks() {
-  $("clear-demo").hidden = !picks.some((p) => p.example);
   $("count").textContent = String(picks.length).padStart(2, "0");
   $("copy").disabled = $("save").disabled = !picks.length;
   $("picks").replaceChildren(
@@ -107,6 +241,7 @@ function renderPicks() {
           picks.splice(picks.indexOf(p), 1);
           renderPicks();
           renderSource();
+          schedulePersist({ quiet: false });
         },
         "Remove pick " + p.id,
       );
@@ -123,6 +258,7 @@ function renderPicks() {
       note.setAttribute("aria-label", "Note for pick " + p.id);
       note.oninput = () => {
         p.note = note.value;
+        schedulePersist();
       };
       body.append(thumb, note);
       row.append(top, body);
@@ -132,17 +268,13 @@ function renderPicks() {
   if (!picks.length) {
     const el = document.createElement("p");
     el.className = "empty";
-    el.textContent = "Pick a region in any source to start your board.";
+    el.textContent =
+      boardMode === "personal" && !sources.length
+        ? "Add images to start your board."
+        : "Pick a region in any source to start your board.";
     $("picks").append(el);
   }
 }
-$("clear-demo").onclick = () => {
-  for (let i = picks.length - 1; i >= 0; i--)
-    if (picks[i].example) picks.splice(i, 1);
-  renderSource();
-  renderPicks();
-  status("Example picks removed.");
-};
 function addPick(box, note = "") {
   if (picks.length >= MAX_PICKS) {
     status("A board holds up to 24 picks. Remove a pick to add another.");
@@ -152,6 +284,7 @@ function addPick(box, note = "") {
   renderSource();
   renderPicks();
   status("Pick added.");
+  schedulePersist({ quiet: false });
 }
 function point(e) {
   const r = $("frame").getBoundingClientRect();
@@ -226,10 +359,25 @@ $("coords").onsubmit = (e) => {
   addPick({ x, y, w, h });
   $("coords").hidden = true;
 };
+function applyImport(loaded, firstActive) {
+  cancelDrag();
+  active = firstActive;
+  for (const item of loaded) sources.push(item);
+  renderSource();
+  renderPicks();
+  syncChrome();
+}
+function enterPersonalBoard(loaded) {
+  boardMode = "personal";
+  sources.length = 0;
+  picks.length = 0;
+  nextPick = 1;
+  applyImport(loaded, 0);
+}
 async function importFiles(files) {
-  let added = 0,
-    skipped = 0,
-    first;
+  if (!files.length) return;
+  const loaded = [];
+  let skipped = 0;
   for (const file of files) {
     if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
       skipped++;
@@ -238,24 +386,32 @@ async function importFiles(files) {
     const url = URL.createObjectURL(file);
     try {
       const img = await imageFrom(url);
-      if (first === undefined) first = sources.length;
-      sources.push({ name: file.name, img });
-      added++;
+      loaded.push({
+        key: newSourceKey(),
+        name: file.name,
+        img,
+        blob: file,
+        url,
+        dirtyBlob: true,
+      });
     } catch {
       URL.revokeObjectURL(url);
       skipped++;
     }
   }
-  if (added) {
-    cancelDrag();
-    active = first;
-    renderSource();
+  if (!loaded.length) {
+    if (skipped)
+      status(skipped + " skipped. Use PNG, JPEG or WebP.");
+    return;
   }
+  if (boardMode === "demo") enterPersonalBoard(loaded);
+  else applyImport(loaded, sources.length);
   status(
-    added +
+    loaded.length +
       " image(s) added." +
       (skipped ? " " + skipped + " skipped. Use PNG, JPEG or WebP." : ""),
   );
+  await flushPersist({ quiet: false });
 }
 $("files").onchange = (e) => {
   const files = Array.from(e.target.files);
@@ -377,7 +533,36 @@ $("save").onclick = async () => {
     status("Export failed. Try a smaller board.");
   }
 };
-async function init() {
+async function restoreBoard(meta, blobs) {
+  boardMode = "personal";
+  for (const src of meta.sources) {
+    const blob = blobs.get(src.key);
+    const url = URL.createObjectURL(blob);
+    const img = await imageFrom(url);
+    sources.push({
+      key: src.key,
+      name: src.name,
+      blob,
+      img,
+      url,
+      dirtyBlob: false,
+    });
+  }
+  active = sources.length ? Math.min(meta.active, sources.length - 1) : 0;
+  nextPick = meta.nextPick || 1;
+  picks.push(...meta.picks);
+  syncChrome();
+  renderSource();
+  renderPicks();
+  stashMeta();
+}
+async function initDemo() {
+  boardMode = "demo";
+  revokeAllSources();
+  sources.length = 0;
+  picks.length = 0;
+  nextPick = 1;
+  active = 0;
   const loaded = await Promise.all(
     samples.map(async (s) => ({ name: s.name, img: await imageFrom(s.src) })),
   );
@@ -408,8 +593,80 @@ async function init() {
       note: "Bring in these muted print colours.",
     },
   ];
-  picks.push(...examples.map((p) => ({ ...p, example: true, id: nextPick++ })));
+  picks.push(...examples.map((p) => ({ ...p, id: nextPick++ })));
+  syncChrome();
   renderSource();
   renderPicks();
 }
-init().catch(() => status("Examples could not load. Add an image to begin."));
+async function bootstrap() {
+  try {
+    let meta = await CherryStorage.load();
+    if (meta) {
+      if (meta.sources.length) {
+        meta = applyNewerStash(meta);
+        const blobs = await CherryStorage.loadWithBlobs(meta);
+        if (!blobs) throw new Error("Missing images.");
+        await restoreBoard(meta, blobs);
+      } else {
+        meta = applyNewerStash(meta);
+        boardMode = "personal";
+        nextPick = meta.nextPick || 1;
+        active = meta.active || 0;
+        picks.push(...meta.picks);
+        syncChrome();
+        renderSource();
+        renderPicks();
+        stashMeta();
+      }
+      return;
+    }
+    await initDemo();
+  } catch {
+    revokeAllSources();
+    sources.length = 0;
+    picks.length = 0;
+    try {
+      await initDemo();
+    } catch {
+      boardMode = "demo";
+      syncChrome();
+    }
+    status("Saved board could not be restored.");
+  } finally {
+    document.body.classList.remove("booting");
+  }
+}
+$("new-board").onclick = async () => {
+  if (
+    (sources.length || picks.length) &&
+    !confirm(
+      "Start a new board? Your current images and picks will be cleared.",
+    )
+  )
+    return;
+  const deletes = sources.map((s) => s.key);
+  revokeAllSources();
+  sources.length = 0;
+  picks.length = 0;
+  nextPick = 1;
+  active = 0;
+  boardMode = "personal";
+  cancelDrag();
+  syncChrome();
+  renderSource();
+  renderPicks();
+  try {
+    localStorage.removeItem(STASH_KEY);
+  } catch {}
+  await flushPersist({ deletes, quiet: false });
+  status("New board started.");
+};
+function persistOnHide() {
+  clearTimeout(persistTimer);
+  void flushPersist({ quiet: true });
+}
+window.addEventListener("pagehide", persistOnHide);
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden") persistOnHide();
+});
+bootstrap();

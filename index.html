@@ -7,9 +7,10 @@
     <title>Cherrypick — Reference board</title>
     <link rel="stylesheet" href="style.css" />
     <script defer src="examples.js"></script>
+    <script defer src="storage.js"></script>
     <script defer src="app.js"></script>
   </head>
-  <body>
+  <body class="booting">
     <header>
       <a class="brand" href="./index.html"
         ><span class="cherries" aria-hidden="true">🍒</span>cherrypick</a
@@ -22,7 +23,8 @@
           <p>Pick the parts you like. Add a note. Copy the board.</p>
         </div>
         <label class="upload"
-          >＋ Add images<input
+          >＋ <span id="upload-label">Start my board</span
+          ><input
             id="files"
             type="file"
             multiple
@@ -60,8 +62,8 @@
             <span id="count"></span>
           </div>
           <div id="picks"></div>
-          <button id="clear-demo" class="clear-demo">
-            Clear example picks
+          <button id="new-board" class="new-board" type="button" hidden>
+            New board
           </button>
           <div class="actions">
             <button id="copy">Copy board <span>↗</span></button

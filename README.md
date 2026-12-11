@@ -16,10 +16,10 @@ Open http://localhost:4173. The site uses plain HTML, CSS and JavaScript, with n
 
 ## Create a board
 
-1. Start with the three original demo layouts or add PNG, JPEG and WebP images using the picker, drag and drop or paste.
+1. Explore the three demo layouts and example picks, or choose **Start my board** and add PNG, JPEG and WebP images with the picker, drag and drop or paste. Your first import starts a personal board and replaces the demo.
 2. Choose a source and drag a rectangle over the region you want. Keyboard users can select **Pick by coordinates** and enter percentages.
-3. Edit each note, remove any unwanted picks, then choose **Copy board** or **Download PNG**. Use **Clear example picks** to export only your own references.
+3. Edit each note, remove any unwanted picks, then choose **Copy board** or **Download PNG**. Use **Add images** anytime to bring in more references without losing your picks.
 
-Images stay in the current browser tab. Refreshing resets the workspace. Clipboard permission depends on the browser. PNG download also works offline.
+After you start a personal board, Cherrypick saves it automatically in your browser (IndexedDB). Refreshing keeps your images, picks and notes on the same site origin and in the same browser profile. Choose **New board** to clear the saved workspace and start fresh. Clipboard permission depends on the browser. PNG download also works offline. If storage is unavailable or full, you can still work in the tab and download a PNG; saving may fail with a short status message.
 
 MIT licensed.
