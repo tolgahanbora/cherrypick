@@ -4,7 +4,7 @@
 
 A free, local-first visual reference board for designers, developers, and AI coding tools. Pick regions from screenshots, add instructions, and export one annotated PNG.
 
-![An example Cherrypick board combining a headline, a pricing card, and a color palette with notes](docs/example-board.png)
+![Cherrypick demo — select details from three designs and combine them into one annotated reference board](docs/cherrypick-demo.gif)
 
 ## Show exactly what you want to build
 
@@ -63,6 +63,14 @@ Image processing and PNG export happen locally. Your personal board is stored in
 Clearing browser data can remove the saved workspace. If storage is unavailable or full, Cherrypick shows a status message. You can continue working in the current tab and download your board.
 
 PNG export works offline once the app is loaded. If your browser blocks clipboard access, use **Download PNG**.
+
+## Open source
+
+Cherrypick is free and open source under the MIT License. The code lives on GitHub:
+
+**[github.com/tolgahanbora/cherrypick](https://github.com/tolgahanbora/cherrypick)**
+
+If the app helps your workflow, **[star the repository](https://github.com/tolgahanbora/cherrypick)**. It is the easiest way to bookmark the project and see updates in your GitHub feed when something ships.
 
 ## Contributing
 
