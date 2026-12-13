@@ -41,6 +41,11 @@
       </div>
     </header>
     <main>
+      <p id="demo-banner" class="demo-banner" hidden>
+        Example board — picks and notes here are temporary and are not saved when
+        you refresh. Choose <strong>Start my board</strong> to add your own
+        screenshots.
+      </p>
       <div class="heading">
         <div>
           <h1>Reference board<span>.</span></h1>
@@ -118,10 +123,31 @@
             </h2>
             <span id="count"></span>
           </div>
+          <div id="undo-toast" class="undo-toast" hidden role="status">
+            <span>Pick removed.</span>
+            <button type="button" id="undo-remove">Undo</button>
+          </div>
           <div id="picks"></div>
           <button id="new-board" class="new-board" type="button" hidden>
             New board
           </button>
+          <div id="backup-actions" class="backup-actions" hidden>
+            <p class="backup-hint">
+              Backup files stay on your device. They may contain private
+              screenshots and notes — keep them somewhere you trust.
+            </p>
+            <div class="backup-btns">
+              <button type="button" id="export-backup">Export backup</button>
+              <label class="import-backup"
+                >Import backup
+                <input
+                  id="import-backup"
+                  type="file"
+                  accept=".cherrypick,application/json"
+                  hidden
+              /></label>
+            </div>
+          </div>
           <div class="actions">
             <span class="action-with-info">
               <button id="copy">Copy board <span>↗</span></button>
@@ -185,6 +211,9 @@
         <p id="tour-text" class="tour-text"></p>
         <button type="button" id="tour-continue" class="tour-continue" hidden>
           Continue
+        </button>
+        <button type="button" id="tour-done-step" class="tour-continue" hidden>
+          Done
         </button>
       </div>
       <div

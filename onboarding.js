@@ -20,8 +20,9 @@ const CherryOnboarding = (() => {
     {
       id: 3,
       title: "Take the board",
-      text: "Your references and notes become one image.",
-      anchor: () => document.querySelector(".actions"),
+      text: "Your references and notes become one image. Copy or download when you are ready, or choose Done.",
+      anchor: () => document.getElementById("copy"),
+      placement: "above",
     },
   ];
 
@@ -57,14 +58,23 @@ const CherryOnboarding = (() => {
     return matchMedia("(prefers-reduced-motion: reduce)").matches;
   }
 
+  function clearHighlights() {
+    document.querySelectorAll(".tour-highlight, .tour-highlight-soft").forEach((el) => {
+      el.classList.remove("tour-highlight", "tour-highlight-soft");
+    });
+  }
+
   function placeCard() {
     const card = $("tour-card");
-    const anchor = STEPS[step - 1]?.anchor?.();
+    const stepDef = STEPS[step - 1];
+    const anchor = stepDef?.anchor?.();
     if (!card || !anchor) return;
-    document.querySelectorAll(".tour-highlight").forEach((el) => {
-      el.classList.remove("tour-highlight");
-    });
-    anchor.classList.add("tour-highlight");
+    clearHighlights();
+    if (step === 3) {
+      document.querySelector(".actions")?.classList.add("tour-highlight-soft");
+      $("copy")?.classList.add("tour-highlight-soft");
+      $("save")?.classList.add("tour-highlight-soft");
+    } else anchor.classList.add("tour-highlight");
     anchor.scrollIntoView({
       block: "nearest",
       behavior: prefersReducedMotion() ? "auto" : "smooth",
@@ -72,14 +82,17 @@ const CherryOnboarding = (() => {
     const rect = anchor.getBoundingClientRect();
     const margin = 10;
     const cardRect = card.getBoundingClientRect();
-    let top = rect.bottom + margin;
+    const placeAbove = stepDef.placement === "above" || step === 3;
+    let top = placeAbove
+      ? rect.top - cardRect.height - margin
+      : rect.bottom + margin;
     let left = Math.min(
-      Math.max(margin, rect.left),
+      Math.max(margin, rect.left + rect.width / 2 - cardRect.width / 2),
       window.innerWidth - cardRect.width - margin,
     );
-    if (top + cardRect.height > window.innerHeight - margin) {
+    if (!placeAbove && top + cardRect.height > window.innerHeight - margin)
       top = Math.max(margin, rect.top - cardRect.height - margin);
-    }
+    if (placeAbove && top < margin) top = rect.bottom + margin;
     card.style.top = top + "px";
     card.style.left = left + "px";
   }
@@ -110,6 +123,8 @@ const CherryOnboarding = (() => {
     const cont = $("tour-continue");
     cont.hidden = step !== 2;
     cont.disabled = step !== 2 || !noteReady();
+    const doneStep = $("tour-done-step");
+    if (doneStep) doneStep.hidden = step !== 3;
     requestAnimationFrame(() => placeCard());
     if (step === 2) focusTourNote();
   }
@@ -117,10 +132,8 @@ const CherryOnboarding = (() => {
   function placeDone() {
     const done = $("tour-done");
     const upload = document.querySelector(".upload");
-    document.querySelectorAll(".tour-highlight").forEach((el) => {
-      el.classList.remove("tour-highlight");
-    });
-  upload?.classList.add("tour-highlight");
+    clearHighlights();
+    upload?.classList.add("tour-highlight");
     if (!done || !upload) return;
     upload.scrollIntoView({
       block: "nearest",
@@ -160,7 +173,7 @@ const CherryOnboarding = (() => {
   async function start({ fromPersonal = false } = {}) {
     if (active) return;
     personalBackup = fromPersonal ? hooks.capturePersonal?.() || null : null;
-    await hooks.enterDemoTour?.();
+    await hooks.enterDemoTour?.(!!personalBackup);
     tourPickId = null;
     step = 1;
     active = true;
@@ -182,9 +195,7 @@ const CherryOnboarding = (() => {
     tourPickId = null;
     window.removeEventListener("resize", onReflow);
     window.removeEventListener("scroll", onReflow, true);
-    document.querySelectorAll(".tour-highlight").forEach((el) => {
-      el.classList.remove("tour-highlight");
-    });
+    clearHighlights();
     $("tour-root").hidden = true;
     $("tour-card").hidden = false;
     $("tour-done").hidden = true;
@@ -237,10 +248,7 @@ const CherryOnboarding = (() => {
   function afterRender() {
     if (!active || tourPickId == null) return;
     for (const row of document.querySelectorAll(".pick")) {
-      const strong = row.querySelector("strong");
-      if (strong?.textContent.startsWith("#" + tourPickId)) {
-        row.classList.add("tour-pick");
-      }
+      if (row.dataset.pickId === String(tourPickId)) row.classList.add("tour-pick");
     }
     if (step === 2) {
       const el = tourNoteEl();
@@ -262,9 +270,16 @@ const CherryOnboarding = (() => {
     syncStepUi();
   }
 
+  function completeStep3() {
+    if (!active || step !== 3) return;
+    setState("complete");
+    if (personalBackup) finish(false);
+    else completeTour();
+  }
+
   function exportSucceeded() {
     if (!active || step !== 3) return;
-    completeTour();
+    completeStep3();
   }
 
   function bindInfoButtons() {
@@ -341,6 +356,7 @@ const CherryOnboarding = (() => {
     bindInfoButtons();
     $("tour-skip")?.addEventListener("click", skip);
     $("tour-continue")?.addEventListener("click", continueStep2);
+    $("tour-done-step")?.addEventListener("click", completeStep3);
     $("tour-done-close")?.addEventListener("click", () => finish(false));
     $("how-it-works")?.addEventListener("click", () => {
       const fromPersonal = hooks.getBoardMode?.() === "personal";

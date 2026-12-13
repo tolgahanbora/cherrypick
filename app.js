@@ -7,6 +7,42 @@ let nextPick = 1;
 let gesture = null;
 const picks = [];
 const MAX_PICKS = 24;
+const MAX_NOTE_CHARS = 1000;
+const BACKUP_FORMAT = 1;
+const UNDO_MS = 6500;
+let noteLimitWarned = false;
+const undoStack = [];
+let undoTimer = null;
+let pickReorder = null;
+function pickLabel(index) {
+  return index + 1;
+}
+function fitNote(text) {
+  if (text.length <= MAX_NOTE_CHARS) return text;
+  const slice = text.slice(0, MAX_NOTE_CHARS);
+  const lastSpace = slice.lastIndexOf(" ");
+  if (lastSpace > MAX_NOTE_CHARS * 0.75) return slice.slice(0, lastSpace).trimEnd();
+  return slice;
+}
+function applyNoteInput(textarea, pick) {
+  let value = textarea.value;
+  if (value.length > MAX_NOTE_CHARS) {
+    value = fitNote(value);
+    textarea.value = value;
+    if (!noteLimitWarned) {
+      status("Notes are limited to 1,000 characters.");
+      noteLimitWarned = true;
+    }
+  } else {
+    noteLimitWarned = false;
+  }
+  pick.note = value;
+  const counter = textarea.parentElement?.querySelector(".note-count");
+  if (counter) {
+    counter.textContent = value.length + " / " + MAX_NOTE_CHARS;
+    counter.classList.toggle("at-limit", value.length >= MAX_NOTE_CHARS);
+  }
+}
 const STASH_KEY = "cherrypick-board-stash";
 let persistTimer = null;
 let persisting = false;
@@ -208,7 +244,7 @@ function renderSource() {
         box.className = "box";
         position(box, p);
         const tag = document.createElement("span");
-        tag.textContent = "#" + p.id;
+        tag.textContent = "#" + pickLabel(picks.indexOf(p));
         box.append(tag);
         return box;
       }),
@@ -223,47 +259,188 @@ function syncUploadLabel() {
 function syncChrome() {
   syncUploadLabel();
   $("new-board").hidden = boardMode !== "personal";
+  const backupActions = $("backup-actions");
+  if (backupActions) backupActions.hidden = boardMode !== "personal";
   const localWrap = document.querySelector(".local-wrap");
   if (localWrap) localWrap.hidden = boardMode !== "personal";
+  const demoBanner = $("demo-banner");
+  if (demoBanner) demoBanner.hidden = boardMode !== "demo";
+}
+function clearUndoOffers() {
+  clearTimeout(undoTimer);
+  undoTimer = null;
+  undoStack.length = 0;
+  const toast = $("undo-toast");
+  if (toast) toast.hidden = true;
+}
+function offerUndo(pick, index) {
+  undoStack.push({
+    pick: { ...pick, note: pick.note ?? "" },
+    index,
+  });
+  const toast = $("undo-toast");
+  if (toast) toast.hidden = false;
+  clearTimeout(undoTimer);
+  undoTimer = setTimeout(clearUndoOffers, UNDO_MS);
+}
+function undoRemove() {
+  const action = undoStack.pop();
+  if (!action) return;
+  if (picks.some((p) => p.id === action.pick.id)) {
+    status("That pick is already on the board.");
+    return;
+  }
+  const at = Math.min(action.index, picks.length);
+  picks.splice(at, 0, { ...action.pick });
+  if (!undoStack.length) $("undo-toast").hidden = true;
+  clearTimeout(undoTimer);
+  if (undoStack.length) undoTimer = setTimeout(clearUndoOffers, UNDO_MS);
+  renderPicks();
+  renderSource();
+  schedulePersist({ quiet: false });
+  status("Pick restored.");
+}
+function removePick(pick) {
+  syncNotesFromDom();
+  const index = picks.indexOf(pick);
+  if (index === -1) return;
+  offerUndo(pick, index);
+  picks.splice(index, 1);
+  renderPicks();
+  renderSource();
+  schedulePersist({ quiet: false });
+}
+function movePick(fromIndex, toIndex) {
+  if (fromIndex === toIndex || fromIndex < 0 || toIndex < 0) return;
+  if (fromIndex >= picks.length || toIndex >= picks.length) return;
+  const item = picks.splice(fromIndex, 1)[0];
+  const insertAt = fromIndex < toIndex ? toIndex - 1 : toIndex;
+  picks.splice(insertAt, 0, item);
+  renderPicks();
+  renderSource();
+  schedulePersist();
+}
+function pickRowDropIndex(clientY) {
+  const rows = [...document.querySelectorAll("#picks .pick")];
+  if (!rows.length) return 0;
+  for (let i = 0; i < rows.length; i++) {
+    const r = rows[i].getBoundingClientRect();
+    if (clientY < r.top + r.height / 2) return i;
+  }
+  return rows.length - 1;
+}
+function clearPickDropMarkers() {
+  document
+    .querySelectorAll(".pick-drop-before")
+    .forEach((el) => el.classList.remove("pick-drop-before"));
 }
 function renderPicks() {
   $("count").textContent = String(picks.length).padStart(2, "0");
   $("copy").disabled = $("save").disabled = !picks.length;
   $("picks").replaceChildren(
-    ...picks.map((p) => {
+    ...picks.map((p, index) => {
       const row = document.createElement("section");
       row.className = "pick";
+      row.dataset.pickId = String(p.id);
       const top = document.createElement("div");
       top.className = "picktop";
+      const handle = button(
+        "⠿",
+        () => {},
+        "Drag to reorder pick " + pickLabel(index),
+      );
+      handle.className = "pick-handle";
+      handle.setAttribute("aria-grabbed", "false");
       const name = document.createElement("strong");
-      name.textContent = "#" + p.id + "  /  " + sources[p.source].name;
+      name.textContent =
+        "#" + pickLabel(index) + "  /  " + sources[p.source].name;
+      const order = document.createElement("div");
+      order.className = "pick-order";
+      const up = button("Up", () => movePick(index, index - 1), "Move pick up");
+      const down = button(
+        "Down",
+        () => movePick(index, index + 1),
+        "Move pick down",
+      );
+      up.disabled = index === 0;
+      down.disabled = index === picks.length - 1;
+      order.append(up, down);
       const remove = button(
         "Remove",
-        () => {
-          picks.splice(picks.indexOf(p), 1);
-          renderPicks();
-          renderSource();
-          schedulePersist({ quiet: false });
-        },
-        "Remove pick " + p.id,
+        () => removePick(p),
+        "Remove pick " + pickLabel(index),
       );
       remove.className = "remove";
-      top.append(name, remove);
+      handle.onpointerdown = (e) => {
+        if (e.button !== 0) return;
+        e.preventDefault();
+        pickReorder = {
+          pickId: p.id,
+          fromIndex: index,
+          pointer: e.pointerId,
+        };
+        row.classList.add("pick-dragging");
+        handle.setPointerCapture(e.pointerId);
+        handle.setAttribute("aria-grabbed", "true");
+      };
+      handle.onpointermove = (e) => {
+        if (pickReorder?.pointer !== e.pointerId) return;
+        clearPickDropMarkers();
+        const to = pickRowDropIndex(e.clientY);
+        const rows = document.querySelectorAll("#picks .pick");
+        if (rows[to]) rows[to].classList.add("pick-drop-before");
+      };
+      const endPickDrag = (e) => {
+        if (pickReorder?.pointer !== e.pointerId) return;
+        const from = pickReorder.fromIndex;
+        const to = pickRowDropIndex(e.clientY);
+        pickReorder = null;
+        row.classList.remove("pick-dragging");
+        handle.setAttribute("aria-grabbed", "false");
+        clearPickDropMarkers();
+        try {
+          handle.releasePointerCapture(e.pointerId);
+        } catch {}
+        movePick(from, to);
+      };
+      handle.onpointerup = endPickDrag;
+      handle.onlostpointercapture = (e) => {
+        if (!pickReorder || pickReorder.pointer !== e.pointerId) return;
+        endPickDrag(e);
+      };
+      top.append(handle, name, order, remove);
       const body = document.createElement("div");
       body.className = "pickbody";
       const thumb = canvas(200, 132);
       drawCrop(thumb.getContext("2d"), p, 0, 0, 200, 132);
+      const field = document.createElement("div");
+      field.className = "note-field";
       const note = document.createElement("textarea");
-      note.value = p.note;
-      note.maxLength = 280;
+      const noteText = fitNote(p.note ?? "");
+      if (noteText !== (p.note ?? "")) p.note = noteText;
+      note.value = noteText;
       note.placeholder = "What should we keep?";
-      note.setAttribute("aria-label", "Note for pick " + p.id);
+      note.setAttribute("aria-label", "Note for pick " + pickLabel(index));
+      note.setAttribute(
+        "aria-describedby",
+        "note-count-" + p.id,
+      );
+      const counter = document.createElement("span");
+      counter.className = "note-count";
+      counter.id = "note-count-" + p.id;
+      counter.textContent =
+        (p.note?.length ?? 0) + " / " + MAX_NOTE_CHARS;
+      counter.classList.toggle(
+        "at-limit",
+        (p.note?.length ?? 0) >= MAX_NOTE_CHARS,
+      );
       note.oninput = () => {
-        p.note = note.value;
+        applyNoteInput(note, p);
         schedulePersist();
         CherryOnboarding.onTourNote?.();
       };
-      body.append(thumb, note);
+      field.append(note, counter);
+      body.append(thumb, field);
       row.append(top, body);
       return row;
     }),
@@ -379,6 +556,7 @@ function enterPersonalBoard(loaded) {
   sources.length = 0;
   picks.length = 0;
   nextPick = 1;
+  clearUndoOffers();
   applyImport(loaded, 0);
 }
 async function importFiles(files) {
@@ -469,17 +647,51 @@ function wrap(ctx, text, width) {
   }
   return lines;
 }
+function syncNotesFromDom() {
+  for (const row of document.querySelectorAll("#picks .pick")) {
+    const pick = picks.find((p) => String(p.id) === row.dataset.pickId);
+    const note = row.querySelector("textarea");
+    if (pick && note) applyNoteInput(note, pick);
+  }
+}
+function boardExportRows(measure) {
+  const width = 1000;
+  const pad = 38;
+  const noteX = 430;
+  const noteW = width - noteX - pad;
+  const thumbMin = 202;
+  const noteTop = 91;
+  const bottomPad = 24;
+  const header = 128 + 24;
+  const maxCanvasH = 16300;
+  syncNotesFromDom();
+  let fontPx = 22;
+  let lineH = 29;
+  let rows = [];
+  let totalH = 0;
+  do {
+    const noteFont = fontPx + "px sans-serif";
+    measure.font = noteFont;
+    rows = picks.map((p) => {
+      const lines = wrap(measure, p.note || "—", noteW);
+      const height = Math.max(
+        thumbMin,
+        noteTop + lines.length * lineH + bottomPad,
+      );
+      return { p, lines, height, noteFont, lineH };
+    });
+    totalH = header + rows.reduce((n, r) => n + r.height, 0);
+    if (totalH <= maxCanvasH || fontPx <= 14) break;
+    fontPx -= 1;
+    lineH -= 1;
+  } while (true);
+  return { width, pad, noteX, rows, totalH };
+}
 function boardBlob() {
-  const width = 1000,
-    pad = 38,
-    noteFont = "22px sans-serif";
   const measure = canvas(1, 1).getContext("2d");
-  measure.font = noteFont;
-  const rows = picks.map((p) => {
-    const lines = wrap(measure, p.note || "—", 500);
-    return { p, lines, height: Math.max(202, 100 + lines.length * 29) };
-  });
-  const out = canvas(width, 128 + rows.reduce((n, r) => n + r.height, 0) + 24);
+  const { width, pad, noteX, rows, totalH } = boardExportRows(measure);
+  const noteTop = 91;
+  const out = canvas(width, totalH);
   const ctx = out.getContext("2d");
   ctx.fillStyle = "#f8f7f3";
   ctx.fillRect(0, 0, width, out.height);
@@ -489,7 +701,7 @@ function boardBlob() {
   ctx.font = "18px sans-serif";
   ctx.fillText("cherrypick", width - 122, 70);
   let y = 115;
-  for (const { p, lines, height } of rows) {
+  rows.forEach(({ p, lines, height, noteFont, lineH }, index) => {
     ctx.fillStyle = "#d4d5ca";
     ctx.fillRect(pad, y, width - 2 * pad, 1);
     ctx.fillStyle = "#e9e9e2";
@@ -498,16 +710,18 @@ function boardBlob() {
     ctx.fillStyle = "#a22c40";
     ctx.font = "bold 18px sans-serif";
     ctx.fillText(
-      "#" + p.id + "  /  " + sources[p.source].name,
-      430,
+      "#" + pickLabel(index) + "  /  " + sources[p.source].name,
+      noteX,
       y + 50,
-      520,
+      width - noteX - pad,
     );
     ctx.fillStyle = "#23241e";
     ctx.font = noteFont;
-    lines.forEach((line, i) => ctx.fillText(line, 430, y + 91 + i * 29));
+    lines.forEach((line, i) =>
+      ctx.fillText(line, noteX, y + noteTop + i * lineH),
+    );
     y += height;
-  }
+  });
   return new Promise((resolve, reject) =>
     out.toBlob(
       (blob) => (blob ? resolve(blob) : reject(new Error("Export failed."))),
@@ -544,6 +758,7 @@ $("save").onclick = async () => {
 };
 async function restoreBoard(meta, blobs) {
   boardMode = "personal";
+  clearUndoOffers();
   for (const src of meta.sources) {
     const blob = blobs.get(src.key);
     const url = URL.createObjectURL(blob);
@@ -559,7 +774,9 @@ async function restoreBoard(meta, blobs) {
   }
   active = sources.length ? Math.min(meta.active, sources.length - 1) : 0;
   nextPick = meta.nextPick || 1;
-  picks.push(...meta.picks);
+  picks.push(
+    ...meta.picks.map((p) => ({ ...p, note: fitNote(p.note || "") })),
+  );
   syncChrome();
   renderSource();
   renderPicks();
@@ -599,7 +816,14 @@ function capturePersonal() {
     boardMode,
     active,
     nextPick,
-    sources: [...sources],
+    sources: sources.map((s) => ({
+      key: s.key,
+      name: s.name,
+      blob: s.blob,
+      img: s.img,
+      url: s.url,
+      dirtyBlob: s.dirtyBlob,
+    })),
     picks: picks.map((p) => ({ ...p })),
   };
 }
@@ -617,10 +841,13 @@ function restorePersonal(snap) {
   renderPicks();
   stashMeta();
 }
-async function initDemo({ withExamples = true } = {}) {
+async function initDemo({ withExamples = true, keepSourcesAlive = false } = {}) {
   boardMode = "demo";
-  revokeAllSources();
-  sources.length = 0;
+  if (keepSourcesAlive) sources.length = 0;
+  else {
+    revokeAllSources();
+    sources.length = 0;
+  }
   picks.length = 0;
   nextPick = 1;
   active = 0;
@@ -648,7 +875,12 @@ async function bootstrap() {
         boardMode = "personal";
         nextPick = meta.nextPick || 1;
         active = meta.active || 0;
-        picks.push(...meta.picks);
+        picks.push(
+          ...meta.picks.map((p) => ({
+            ...p,
+            note: fitNote(p.note || ""),
+          })),
+        );
         syncChrome();
         renderSource();
         renderPicks();
@@ -674,6 +906,190 @@ async function bootstrap() {
   }
   if (startTour) CherryOnboarding.start();
 }
+function blobToBase64(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dataUrl = reader.result;
+      if (typeof dataUrl !== "string" || !dataUrl.includes(","))
+        return reject(new Error("Could not encode image."));
+      resolve(dataUrl.split(",")[1]);
+    };
+    reader.onerror = () => reject(reader.error || new Error("Read failed."));
+    reader.readAsDataURL(blob);
+  });
+}
+function base64ToBlob(b64, type) {
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new Blob([bytes], { type: type || "application/octet-stream" });
+}
+function validateBackupBoard(board) {
+  if (!board || board.v !== 1) throw new Error("Unsupported board version.");
+  if (!Array.isArray(board.sources) || !Array.isArray(board.picks))
+    throw new Error("Backup is missing board data.");
+  for (const s of board.sources) {
+    if (!s.key || !s.name || !s.type || !s.data)
+      throw new Error("Backup has an invalid source entry.");
+    if (typeof s.data !== "string") throw new Error("Invalid image data.");
+  }
+  for (const p of board.picks) {
+    if (
+      typeof p.source !== "number" ||
+      typeof p.id !== "number" ||
+      [p.x, p.y, p.w, p.h].some((n) => typeof n !== "number")
+    )
+      throw new Error("Backup has an invalid pick.");
+    if (p.source < 0 || p.source >= board.sources.length)
+      throw new Error("Backup pick references a missing source.");
+  }
+  return board;
+}
+function parseBackupFile(text) {
+  let payload;
+  try {
+    payload = JSON.parse(text);
+  } catch {
+    throw new Error("That file is not valid JSON.");
+  }
+  if (payload?.cherrypick !== BACKUP_FORMAT || !payload.board)
+    throw new Error("That is not a cherrypick backup file.");
+  return validateBackupBoard(payload.board);
+}
+async function buildBackupPayload() {
+  syncNotesFromDom();
+  const board = {
+    v: 1,
+    active,
+    nextPick,
+    sources: [],
+    picks: picks.map((p) => ({
+      source: p.source,
+      x: p.x,
+      y: p.y,
+      w: p.w,
+      h: p.h,
+      id: p.id,
+      note: fitNote(p.note || ""),
+    })),
+  };
+  for (const s of sources) {
+    let blob = s.blob;
+    if (!blob && s.url) {
+      try {
+        blob = await fetch(s.url).then((r) => r.blob());
+      } catch {
+        throw new Error("Could not read image for “" + s.name + "”.");
+      }
+    }
+    if (!blob) throw new Error("Could not read image for “" + s.name + "”.");
+    board.sources.push({
+      key: s.key,
+      name: s.name,
+      type: blob.type || "image/png",
+      data: await blobToBase64(blob),
+    });
+  }
+  return {
+    cherrypick: BACKUP_FORMAT,
+    exportedAt: Date.now(),
+    board,
+  };
+}
+async function applyBackupBoard(board) {
+  const loadedSources = [];
+  for (const src of board.sources) {
+    const blob = base64ToBlob(src.data, src.type);
+    const url = URL.createObjectURL(blob);
+    const img = await imageFrom(url);
+    loadedSources.push({
+      key: src.key || newSourceKey(),
+      name: src.name,
+      img,
+      blob,
+      url,
+      dirtyBlob: true,
+    });
+  }
+  revokeAllSources();
+  sources.length = 0;
+  picks.length = 0;
+  sources.push(...loadedSources);
+  active = sources.length
+    ? Math.min(board.active ?? 0, sources.length - 1)
+    : 0;
+  nextPick = board.nextPick || 1;
+  picks.push(
+    ...board.picks.map((p) => ({ ...p, note: fitNote(p.note || "") })),
+  );
+  boardMode = "personal";
+  cancelDrag();
+  clearUndoOffers();
+  syncChrome();
+  renderSource();
+  renderPicks();
+}
+async function exportBackupFile() {
+  if (boardMode !== "personal") return;
+  try {
+    const payload = await buildBackupPayload();
+    const blob = new Blob([JSON.stringify(payload)], {
+      type: "application/json",
+    });
+    const stamp = new Date().toISOString().slice(0, 10);
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "cherrypick-backup-" + stamp + ".cherrypick";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+    status("Backup exported. Store the file somewhere you trust.");
+  } catch (e) {
+    status(e.message || "Could not export backup.");
+  }
+}
+async function importBackupFile(file) {
+  if (boardMode !== "personal" || !file) return;
+  let board;
+  try {
+    const text = await file.text();
+    if (text.length > 80_000_000)
+      throw new Error("Backup file is too large.");
+    board = parseBackupFile(text);
+  } catch (e) {
+    status(e.message || "Invalid backup file.");
+    return;
+  }
+  const hasBoard = sources.length || picks.length;
+  if (
+    hasBoard &&
+    !confirm(
+      "Import backup? This replaces your current board on this device.",
+    )
+  )
+    return;
+  const rollback = capturePersonal();
+  const oldKeys = sources.map((s) => s.key);
+  try {
+    await applyBackupBoard(board);
+    await flushPersist({ deletes: oldKeys, quiet: false });
+    stashMeta();
+    status("Backup imported.");
+  } catch (e) {
+    restorePersonal(rollback);
+    status(
+      e.message || "Import failed. Your previous board was restored.",
+    );
+  }
+}
+$("undo-remove")?.addEventListener("click", undoRemove);
+$("export-backup")?.addEventListener("click", exportBackupFile);
+$("import-backup")?.addEventListener("change", (e) => {
+  const file = e.target.files?.[0];
+  e.target.value = "";
+  void importBackupFile(file);
+});
 $("new-board").onclick = async () => {
   if (
     (sources.length || picks.length) &&
@@ -690,6 +1106,7 @@ $("new-board").onclick = async () => {
   active = 0;
   boardMode = "personal";
   cancelDrag();
+  clearUndoOffers();
   syncChrome();
   renderSource();
   renderPicks();
@@ -711,7 +1128,8 @@ CherryOnboarding.init({
   getBoardMode: () => boardMode,
   capturePersonal,
   restorePersonal,
-  enterDemoTour: () => initDemo({ withExamples: false }),
+  enterDemoTour: (keepSourcesAlive) =>
+    initDemo({ withExamples: false, keepSourcesAlive: !!keepSourcesAlive }),
   enterDemoFull: () => {
     if (boardMode === "demo" && !picks.length) {
       addExamplePicks();
