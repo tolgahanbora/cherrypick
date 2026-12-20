@@ -64,116 +64,103 @@
     <script defer src="/storage.js"></script>
     <script defer src="/js/workspace-bar.js"></script>
     <script defer src="/js/mcp-sync.js"></script>
-    <script defer src="/js/modal.js"></script>
     <script defer src="/onboarding.js"></script>
     <script defer src="/app.js"></script>
     <script defer src="/js/site-nav.js"></script>
     <script defer src="/js/demo-video.js"></script>
   </head>
   <body class="booting">
-    <a class="skip-link" href="#editor">Skip to reference board</a>
     <header class="site-header">
-  <a class="brand" href="/"
-    ><span class="cherries" aria-hidden="true">🍒</span>cherrypick</a
-  >
-  <button
-    type="button"
-    class="nav-toggle"
-    data-nav-toggle
-    aria-expanded="false"
-    aria-controls="site-nav"
-  >
-    Menu
-  </button>
-  <nav
-    id="site-nav"
-    class="site-nav"
-    data-site-nav
-    aria-label="Site navigation"
-  >
-    <a class="nav-app-link" data-nav-route="/" href="/">Reference board</a>
-    <a class="nav-app-link" data-nav-route="/projects/" href="/projects/">Projects</a>
-    <a class="nav-app-link" data-nav-route="/compare/" href="/compare/">Compare</a>
-    <div class="nav-dropdown" data-nav-dropdown>
+      <a class="brand" href="/"
+        ><span class="cherries" aria-hidden="true">🍒</span>cherrypick</a
+      >
       <button
         type="button"
-        class="nav-trigger"
-        id="nav-tools-trigger"
-        data-nav-trigger
+        class="nav-toggle"
+        data-nav-toggle
         aria-expanded="false"
-        aria-haspopup="true"
-        aria-controls="nav-tools-panel"
+        aria-controls="site-nav"
       >
-        Tools
+        Menu
       </button>
-      <ul class="nav-panel" id="nav-tools-panel" data-nav-panel hidden>
-        <li class="nav-panel-label">Reference board</li>
-        <li>
-          <a href="/tools/screenshot-annotator/">Screenshot Annotator</a>
-        </li>
-        <li>
-          <a href="/tools/visual-design-brief/">Visual Design Brief</a>
-        </li>
-        <li><a href="/tools/ai-design-prompt/">AI Design Prompt</a></li>
-        <li>
-          <a href="/tools/color-palette-extractor/">Color Palette Extractor</a>
-        </li>
-        <li>
-          <a href="/tools/design-token-extractor/">Design Token Extractor</a>
-        </li>
-        <li class="nav-panel-label">Compare</li>
-        <li><a href="/tools/visual-diff/">Visual Diff</a></li>
-        <li>
-          <a href="/tools/screenshot-comparison/">Screenshot Comparison</a>
-        </li>
-        <li>
-          <a href="/tools/responsive-design-comparison/">Responsive Comparison</a>
-        </li>
-      </ul>
-    </div>
-    <div class="nav-dropdown" data-nav-dropdown>
-      <button
-        type="button"
-        class="nav-trigger"
-        id="nav-guides-trigger"
-        data-nav-trigger
-        aria-expanded="false"
-        aria-haspopup="true"
-        aria-controls="nav-guides-panel"
+      <nav
+        id="site-nav"
+        class="site-nav"
+        data-site-nav
+        aria-label="Site navigation"
       >
-        Guides
-      </button>
-      <ul class="nav-panel" id="nav-guides-panel" data-nav-panel hidden>
-        <li class="nav-panel-label">Cursor &amp; review</li>
-        <li>
-          <a href="/guides/visual-references-for-cursor/"
-            >Visual References for Cursor</a
+        <div class="nav-dropdown" data-nav-dropdown>
+          <button
+            type="button"
+            class="nav-trigger"
+            data-nav-trigger
+            aria-expanded="false"
+            aria-haspopup="true"
           >
-        </li>
-        <li>
-          <a href="/guides/ai-design-review-with-cursor/">AI Design Review</a>
-        </li>
-        <li class="nav-panel-label">Extension &amp; MCP</li>
-        <li><a href="/guides/browser-extension/">Browser extension</a></li>
-        <li><a href="/guides/mcp-setup/">MCP Setup</a></li>
-        <li>
-          <a href="/guides/connect-cherrypick-to-mcp/">Connect to MCP</a>
-        </li>
-        <li>
-          <a href="/guides/extension-privacy/">Extension privacy</a>
-        </li>
-      </ul>
-    </div>
-    <a href="/#workflows">Extension &amp; MCP</a>
-    <a href="/#how-it-works" class="link-btn">How it works</a>
-    <a
-      class="nav-gh"
-      href="https://github.com/tolgahanbora/cherrypick"
-      rel="noopener noreferrer"
-      >GitHub</a
-    >
-  </nav>
-</header>
+            Tools
+          </button>
+          <ul class="nav-panel" data-nav-panel hidden>
+            <li>
+              <a href="/tools/screenshot-annotator/">Screenshot Annotator</a>
+            </li>
+            <li>
+              <a href="/tools/visual-design-brief/">Visual Design Brief</a>
+            </li>
+            <li><a href="/tools/ai-design-prompt/">AI Design Prompt</a></li>
+            <li>
+              <a href="/tools/color-palette-extractor/">Color Palette Extractor</a>
+            </li>
+            <li>
+              <a href="/tools/design-token-extractor/">Design Token Extractor</a>
+            </li>
+            <li><a href="/tools/visual-diff/">Visual Diff</a></li>
+            <li>
+              <a href="/tools/screenshot-comparison/">Screenshot Comparison</a>
+            </li>
+            <li>
+              <a href="/tools/responsive-design-comparison/">Responsive Comparison</a>
+            </li>
+          </ul>
+        </div>
+        <div class="nav-dropdown" data-nav-dropdown>
+          <button
+            type="button"
+            class="nav-trigger"
+            data-nav-trigger
+            aria-expanded="false"
+            aria-haspopup="true"
+          >
+            Guides
+          </button>
+          <ul class="nav-panel" data-nav-panel hidden>
+            <li>
+              <a href="/guides/visual-references-for-cursor/"
+                >Visual References for Cursor</a
+              >
+            </li>
+            <li><a href="/guides/mcp-setup/">MCP Setup</a></li>
+            <li>
+              <a href="/guides/ai-design-review-with-cursor/">AI Design Review</a>
+            </li>
+            <li>
+              <a href="/guides/connect-cherrypick-to-mcp/">Connect to MCP</a>
+            </li>
+          </ul>
+        </div>
+        <a href="/projects/">Projects</a>
+        <a href="/compare/">Compare</a>
+        <a href="#workflows">Extension &amp; MCP</a>
+        <button type="button" id="how-it-works" class="link-btn">
+          How it works
+        </button>
+        <a
+          class="nav-gh"
+          href="https://github.com/tolgahanbora/cherrypick"
+          rel="noopener noreferrer"
+          >GitHub</a
+        >
+      </nav>
+    </header>
     <main>
       <noscript>
         <p class="demo-banner">
@@ -199,7 +186,6 @@
         <a class="link-btn" href="/projects/">All projects</a>
         <button type="button" id="mcp-sync-open" class="link-btn">Local MCP sync</button>
       </div>
-      <span id="how-it-works" class="visually-hidden" tabindex="-1"></span>
       <div class="heading" id="editor">
         <div>
           <h1>Reference board<span>.</span></h1>
@@ -241,7 +227,7 @@
                 >
                   i
                 </button>
-                <div class="info-panel" role="dialog" aria-modal="false" tabindex="-1" hidden>
+                <div class="info-panel" role="tooltip" tabindex="-1" hidden>
                   Add screenshots, then select the details you want to reference.
                 </div>
               </span>
@@ -251,35 +237,13 @@
           <div class="stage" id="stage">
             <div class="frame" id="frame">
               <img id="source" alt="" />
-              <div id="stage-empty" class="stage-empty-overlay" hidden>
-                <div class="cp-empty-state">
-                  <strong>Add your first screenshot</strong>
-                  <p>Upload, paste from clipboard, or capture your screen.</p>
-                  <div class="cp-empty-actions">
-                    <label class="upload cp-btn cp-btn-primary"
-                      >Upload
-                      <input
-                        type="file"
-                        class="visually-hidden"
-                        accept="image/png,image/jpeg,image/webp"
-                        data-empty-upload
-                      /></label
-                    >
-                    <button type="button" class="cp-btn" id="empty-capture">
-                      Capture screen
-                    </button>
-                  </div>
-                </div>
-              </div>
               <div id="boxes"></div>
               <div id="draft" hidden></div>
             </div>
           </div>
           <div class="footer">
-            <span>Drag across the image to pick a region.</span>
-            <button type="button" id="manual" class="link-btn">
-              Advanced: pick by coordinates
-            </button>
+            <span>Drag across the image to pick a region.</span
+            ><button id="manual">Pick by coordinates</button>
           </div>
           <form id="coords" hidden>
             <fieldset>
@@ -303,7 +267,7 @@
                 >
                   i
                 </button>
-                <div class="info-panel" role="dialog" aria-modal="false" tabindex="-1" hidden>
+                <div class="info-panel" role="tooltip" tabindex="-1" hidden>
                   Saved in this browser on this device. Clearing browser data
                   removes your saved board.
                 </div>
@@ -321,7 +285,7 @@
                 >
                   i
                 </button>
-                <div class="info-panel" role="dialog" aria-modal="false" tabindex="-1" hidden>
+                <div class="info-panel" role="tooltip" tabindex="-1" hidden>
                   Each pick includes the cropped detail, its source, and your
                   note.
                 </div>
@@ -400,7 +364,7 @@
                 >
                   i
                 </button>
-                <div class="info-panel" role="dialog" aria-modal="false" tabindex="-1" hidden>
+                <div class="info-panel" role="tooltip" tabindex="-1" hidden>
                   Copies one PNG containing all your picks and notes. Paste it
                   into a chat or document.
                 </div>
@@ -411,8 +375,6 @@
         </aside>
       </div>
       <p id="status" role="status" aria-live="polite"></p>
-      <details class="learn-more-block" id="learn-more">
-        <summary>Learn more — extension, MCP, tools &amp; guides</summary>
       <section class="site-workflows" id="workflows" aria-labelledby="workflows-heading">
         <h2 id="workflows-heading">Extension, backups &amp; AI agents</h2>
         <p class="workflows-lead">
@@ -535,33 +497,28 @@
         >
         to hear about new features and improvements.
       </p>
-      </details>
-      <footer class="site-meta site-footer-global" aria-label="Site footer">
-  <nav class="site-footer-links" aria-label="Apps and tools">
-    <a href="/">Reference board</a>
-    <a href="/projects/">Projects</a>
-    <a href="/compare/">Compare</a>
-    <a href="/tools/screenshot-annotator/">Screenshot Annotator</a>
-    <a href="/tools/visual-design-brief/">Visual Design Brief</a>
-    <a href="/tools/ai-design-prompt/">AI Design Prompt</a>
-    <a href="/tools/visual-diff/">Visual diff</a>
-    <a href="/guides/visual-references-for-cursor/">Cursor guide</a>
-    <a href="/guides/mcp-setup/">MCP setup</a>
-    <a href="/guides/browser-extension/">Extension</a>
-    <a href="/guides/connect-cherrypick-to-mcp/">Connect MCP</a>
-  </nav>
-  <p class="site-footer-creator">
-    <a href="https://tolgahanbora.com">Tolgahan Bora</a>
-    <span class="site-meta-sep" aria-hidden="true">·</span>
-    <a
-      href="https://www.linkedin.com/in/tolgahan-bora"
-      rel="noopener noreferrer"
-      >LinkedIn</a
-    >
-    <span class="site-meta-sep" aria-hidden="true">·</span>
-    <a href="mailto:tolgahanbora@outlook.com">tolgahanbora@outlook.com</a>
-  </p>
-</footer>
+      <footer class="site-meta" aria-label="About the creator">
+        <nav class="site-footer-links" aria-label="Tools and guides">
+          <a href="/tools/screenshot-annotator/">Screenshot Annotator</a>
+          <a href="/tools/visual-design-brief/">Visual Design Brief</a>
+          <a href="/tools/ai-design-prompt/">AI Design Prompt</a>
+          <a href="/compare/">Compare</a>
+          <a href="/tools/visual-diff/">Visual diff</a>
+          <a href="/tools/screenshot-comparison/">Screenshot comparison</a>
+          <a href="/guides/visual-references-for-cursor/">Cursor guide</a>
+          <a href="/guides/ai-design-review-with-cursor/">AI design review</a>
+          <a href="/guides/mcp-setup/">MCP setup</a>
+        </nav>
+        <a href="https://tolgahanbora.com">Tolgahan Bora</a>
+        <span class="site-meta-sep" aria-hidden="true">·</span>
+        <a
+          href="https://www.linkedin.com/in/tolgahan-bora"
+          rel="noopener noreferrer"
+          >LinkedIn</a
+        >
+        <span class="site-meta-sep" aria-hidden="true">·</span>
+        <a href="mailto:tolgahanbora@outlook.com">tolgahanbora@outlook.com</a>
+      </footer>
     </main>
     <section
       id="demo-video-dialog"

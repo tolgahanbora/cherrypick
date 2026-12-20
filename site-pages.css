@@ -1,17 +1,4 @@
 /* Documentation & tool landing pages */
-.nav-panel-label {
-  padding: 6px 10px 4px;
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--cp-text-faint, #7a7972);
-  list-style: none;
-}
-.nav-app-link[aria-current="page"] {
-  font-weight: 600;
-  text-decoration-thickness: 2px;
-}
 .doc-callout {
   font-size: 14px;
   padding: 12px 14px;
