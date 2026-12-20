@@ -25,3 +25,10 @@ test("isCherrypickAppUrl allows configured localhost app", () => {
   assert.equal(isCherrypickAppUrl("http://evil.com/", base), false);
   assert.equal(isCherrypickAppUrl("http://127.0.0.1:9999/", base), false);
 });
+
+test("isCherrypickAppUrl allows production Cherrypick host", () => {
+  const base = "https://cherrypick.tolgahanbora.com/";
+  assert.equal(isCherrypickAppUrl("https://cherrypick.tolgahanbora.com/", base), true);
+  assert.equal(isCherrypickAppUrl("https://cherrypick.tolgahanbora.com/index.html", base), true);
+  assert.equal(isCherrypickAppUrl("https://evil.example.com/", base), false);
+});

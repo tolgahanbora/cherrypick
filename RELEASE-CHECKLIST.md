@@ -11,7 +11,7 @@
 - [x] IndexedDB v1 migration smoke (Playwright)
 - [x] Lighthouse on production URL (5 representative pages)
 - [ ] Playwright Firefox + WebKit (install browsers: `npx playwright install firefox webkit`)
-- [ ] Verify `@cherrypick/mcp-server` on npm (name availability)
+- [ ] Publish `cherrypick-mcp@1.0.0-beta.1` on npm (see NPM-PUBLISH-CHECKLIST.md)
 - [ ] Browser local-bridge pairing from HTTPS production
 
 ## Versioning
@@ -24,7 +24,7 @@
 
 1. Open app once online to run migration.
 2. Export `.cherrypick` / `.cherrypick-project` before major upgrades.
-3. MCP: `npm install` / unpack `cherrypick-mcp-server-1.0.0-beta.1.tgz`; native `sharp` may require build tools on some platforms.
+3. MCP: `npx -y cherrypick-mcp@1.0.0-beta.1` or unpack `cherrypick-mcp-1.0.0-beta.1.tgz`; native `sharp` may require build tools on some platforms.
 
 ## Do not (this release process)
 

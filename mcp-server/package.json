@@ -1,24 +1,39 @@
 {
-  "name": "@cherrypick/mcp-server",
+  "name": "cherrypick-mcp",
   "version": "1.0.0-beta.1",
   "description": "Read-only MCP server for Cherrypick board, comparison, and project snapshot files",
   "license": "MIT",
+  "homepage": "https://cherrypick.tolgahanbora.com/guides/mcp-setup/",
+  "bugs": {
+    "url": "https://github.com/tolgahanbora/cherrypick/issues"
+  },
   "repository": {
     "type": "git",
-    "url": "https://github.com/tolgahanbora/cherrypick.git",
+    "url": "git+https://github.com/tolgahanbora/cherrypick.git",
     "directory": "mcp-server"
   },
-  "keywords": ["mcp", "cherrypick", "cursor", "design", "visual-reference"],
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "cherrypick",
+    "cursor",
+    "claude",
+    "codex",
+    "design",
+    "visual-reference",
+    "ai-coding"
+  ],
   "files": ["dist", "README.md", "example-mcp.json"],
   "type": "module",
   "bin": {
-    "cherrypick-mcp": "./dist/index.js"
+    "cherrypick-mcp": "./dist/cli.js"
   },
   "exports": {
     ".": "./dist/index.js"
   },
   "scripts": {
     "build": "tsc",
+    "prepack": "npm run build",
     "start": "node dist/index.js",
     "test": "vitest run",
     "test:watch": "vitest"

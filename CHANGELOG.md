@@ -24,6 +24,12 @@ All notable changes to this project are documented here.
 - AI prompt controls appear after adding the first pick.
 - Local bridge returns HTTP 413 for oversized sync payloads.
 
+### Distribution (prepared, not published)
+
+- npm package name **`cherrypick-mcp`** (`dist/cli.js` entrypoint)
+- Extension release ZIP + production site import bridge
+- Store listing drafts and privacy guide pages
+
 ### Known limitations
 
 - Project import: duplicate ID → import as copy or cancel (minimal UI); full E2E not complete.

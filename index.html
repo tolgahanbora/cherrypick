@@ -376,56 +376,46 @@
         </p>
         <div class="workflow-grid">
           <article class="workflow-card">
+            <h3>Web app</h3>
+            <p>
+              Use Cherrypick directly in your browser — upload, paste, or capture
+              screen, then export PNG or AI prompt. Data stays in IndexedDB on this
+              device.
+            </p>
+            <p class="workflow-note">
+              No install required. <a href="/projects/">Projects</a> and
+              <a href="/compare/">Compare</a> are on the same site.
+            </p>
+          </article>
+          <article class="workflow-card">
             <h3>Browser extension</h3>
             <p>
-              Capture a region from any normal web page and send it here. Chrome /
-              Edge → <strong>Load unpacked</strong> → choose the
-              <code>extension/</code> folder from the repo.
+              Capture a region from any normal web page and send it to this board.
+              <strong>Chrome Web Store listing pending</strong> — until then, load
+              the release ZIP unpacked (see guide).
             </p>
             <ol class="workflow-steps">
-              <li>Run Cherrypick at this URL (e.g. port <code>4173</code>).</li>
-              <li>Pin <strong>Cherrypick Capture</strong> → Capture region.</li>
-              <li>Confirm import when prompted — your current board is kept.</li>
+              <li>Open <a href="/">Cherrypick</a> (this site).</li>
+              <li>Install extension → <strong>Capture region</strong>.</li>
+              <li>Confirm import — existing picks are preserved.</li>
             </ol>
-            <a
-              class="workflow-link"
-              href="https://github.com/tolgahanbora/cherrypick#browser-extension-region-capture"
-              rel="noopener noreferrer"
-              >Full extension install guide</a
+            <a class="workflow-link" href="/guides/browser-extension/"
+              >Extension install &amp; privacy</a
             >
           </article>
           <article class="workflow-card">
-            <h3>Copy AI prompt</h3>
+            <h3>MCP server</h3>
             <p>
-              On a personal board with picks, use <strong>Copy AI prompt</strong> in
-              the sidebar (text only — no images on the clipboard). Set an
-              objective, then paste into ChatGPT, Claude, or Cursor.
+              Connect coding agents to <strong>exported</strong> backups — not live
+              browser storage. Optional loopback sync is experimental.
             </p>
+            <p><code>npx -y cherrypick-mcp@1.0.0-beta.1</code></p>
             <p class="workflow-note">
-              Pair with <strong>Copy board</strong> or <strong>Download PNG</strong>
-              when the model needs visuals.
+              Set <code>CHERRYPICK_BACKUP_DIR</code> to your backup folder. Package
+              publish pending — tarball install documented in the guide.
             </p>
-          </article>
-          <article class="workflow-card">
-            <h3>Export backup &amp; MCP</h3>
-            <p>
-              Agents cannot read IndexedDB. Use <strong>Export backup</strong>
-              (sidebar) to save a <code>.cherrypick</code> file, then point the MCP
-              server at that folder for Cursor, Claude Code, or Codex.
-            </p>
-            <ol class="workflow-steps">
-              <li><code>cd mcp-server && npm install && npm run build</code></li>
-              <li>
-                Set <code>CHERRYPICK_BACKUP_DIR</code> to your backup folder.
-              </li>
-              <li>
-                Add the server to
-                <code>.cursor/mcp.json</code> (see
-                <code>mcp-server/example-mcp.json</code>).
-              </li>
-            </ol>
             <a class="workflow-link" href="/guides/mcp-setup/"
-              >MCP setup &amp; tools</a
+              >MCP setup (Cursor, Claude, Codex)</a
             >
           </article>
         </div>

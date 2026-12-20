@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Cherrypick extension privacy policy</title>
+    <meta
+      name="description"
+      content="Privacy practices for the Cherrypick Visual Reference Capture browser extension — capture, storage, and data transmission."
+    />
+    <link
+      rel="canonical"
+      href="https://cherrypick.tolgahanbora.com/guides/extension-privacy/"
+    />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/site-pages.css" />
+    <script defer src="/js/site-nav.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/"
+        ><span class="cherries" aria-hidden="true">🍒</span>cherrypick</a
+      >
+    </header>
+    <main class="doc-main guide-main">
+      <h1>Extension privacy policy</h1>
+      <p class="doc-lead">
+        This describes the <strong>Cherrypick — Visual Reference Capture</strong>
+        Chrome extension (Manifest V3). Last updated: 2026-12-20. This is not
+        legal advice.
+      </p>
+
+      <section class="doc-section">
+        <h2>What we collect</h2>
+        <ul>
+          <li>
+            <strong>Screenshot region (PNG)</strong> — only after you click
+            <em>Capture region</em> and confirm a rectangle on the active tab.
+          </li>
+          <li>
+            <strong>Page title</strong> and <strong>URL without query/hash</strong>
+            — used as a source label in Cherrypick.
+          </li>
+          <li>
+            <strong>Optional note</strong> — text you enter before import (max
+            1000 characters).
+          </li>
+          <li>
+            <strong>Extension status</strong> — short messages in
+            <code>chrome.storage.session</code> (e.g. “Capture cancelled”).
+          </li>
+        </ul>
+      </section>
+
+      <section class="doc-section">
+        <h2>What we do not do</h2>
+        <ul>
+          <li>No background browsing history collection.</li>
+          <li>
+            No broad <code>&lt;all_urls&gt;</code> host permission — only Cherrypick
+            app origins and the tab you capture via <code>activeTab</code>.
+          </li>
+          <li>
+            No remote code execution — all extension code is packaged in the
+            release ZIP.
+          </li>
+          <li>
+            No analytics SDK or third-party trackers in the extension package.
+          </li>
+        </ul>
+      </section>
+
+      <section class="doc-section">
+        <h2>Where data goes</h2>
+        <p>
+          Captured PNGs are sent <strong>only</strong> to a Cherrypick tab you
+          have open (or newly opened) at
+          <code>https://cherrypick.tolgahanbora.com/</code> or local dev
+          (<code>http://localhost</code> / <code>127.0.0.1</code>). Import uses
+          an in-page message bridge; Cherrypick stores images in
+          <strong>IndexedDB in your browser</strong> on that origin.
+        </p>
+        <p>
+          The extension does <strong>not</strong> upload captures to a separate
+          Cherrypick server beyond loading the public web app you already use. If
+          import fails, a PNG may be offered as a <strong>local download</strong>
+          fallback from the popup (still on your device).
+        </p>
+      </section>
+
+      <section class="doc-section">
+        <h2>Your controls</h2>
+        <ul>
+          <li>Cancel during region selection — no image is saved.</li>
+          <li>
+            Cherrypick shows a confirm dialog before adding a capture; you can
+            decline and keep your board unchanged.
+          </li>
+          <li>Remove the extension at any time from Chrome Extensions.</li>
+        </ul>
+      </section>
+
+      <section class="doc-section">
+        <h2>Permissions (why)</h2>
+        <ul>
+          <li><code>activeTab</code> — capture the visible tab after you click.</li>
+          <li><code>scripting</code> — draw the selection overlay on that tab.</li>
+          <li><code>tabs</code> — find or open your Cherrypick board tab.</li>
+          <li><code>storage</code> — remember status and optional base URL.</li>
+          <li>
+            Host permissions for Cherrypick origins — run the import bridge on
+            the web app only.
+          </li>
+        </ul>
+      </section>
+
+      <section class="doc-section">
+        <h2>Contact</h2>
+        <p>
+          Questions:
+          <a href="mailto:tolgahanbora@outlook.com">tolgahanbora@outlook.com</a>
+          ·
+          <a href="https://github.com/tolgahanbora/cherrypick/issues"
+            >GitHub issues</a
+          >
+        </p>
+      </section>
+    </main>
+  </body>
+</html>

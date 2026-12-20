@@ -1,41 +1,104 @@
-# Chrome Web Store listing (draft — not submitted)
+# Chrome Web Store listing — Cherrypick v1.0.0-beta.1 (draft, not submitted)
 
-## Name
+## Extension name
 
-Cherrypick Capture
+**Cherrypick — Visual Reference Capture**
 
-## Short description
+## Short description (132 chars max)
 
-Capture a page region and send it to your local Cherrypick reference board.
+Capture website details and send them to Cherrypick for visual design briefs and AI coding workflows.
 
 ## Full description
 
-Cherrypick Capture lets you select a rectangle on any normal web page and import it into Cherrypick — a free, local-first visual reference workspace.
+Cherrypick helps designers and developers collect **visual references** for implementation work and AI-assisted coding.
 
-**What it does**
-- User-initiated region capture only
-- Optional note before import
-- Sends PNG to Cherrypick running on localhost
+**With this extension you can:**
+- Capture a **rectangle** from the current browser tab (user-initiated only).
+- Add an optional note before import.
+- Send the PNG to your **Cherrypick reference board** at [cherrypick.tolgahanbora.com](https://cherrypick.tolgahanbora.com/) (or local dev).
+- Confirm import in Cherrypick — your existing board sources and picks are **not** replaced.
 
-**What it does not do**
-- No background monitoring of browsing
-- No third-party image upload
-- No broad `<all_urls>` access
+**Single purpose:** Import user-selected screen regions into the Cherrypick web app for annotation and design brief workflows.
 
-## Permissions
+**What this extension does not do:**
+- No always-on recording or background page monitoring.
+- No access to every website without your explicit capture action.
+- No upload to a proprietary backend separate from the Cherrypick web app you open.
+- No remote code — MV3 bundled scripts only.
 
-| Permission | Purpose |
+**Related product:** Cherrypick web app (free, local-first IndexedDB). Optional MCP server reads **exported** backup files on your machine — not installed by this extension.
+
+## Category
+
+Productivity
+
+## Language
+
+English
+
+## URLs
+
+| Field | Value |
 | --- | --- |
-| `activeTab` | Capture the tab you activated |
-| `scripting` | Show selection overlay after you click Capture |
-| `storage` | Remember last status |
-| `tabs` | Find or open your Cherrypick tab |
-| `localhost` / `127.0.0.1` | Import bridge to the Cherrypick web app |
+| Homepage | https://cherrypick.tolgahanbora.com/ |
+| Privacy policy | https://cherrypick.tolgahanbora.com/guides/extension-privacy/ |
+| Support | https://github.com/tolgahanbora/cherrypick/issues |
 
-## Privacy
+## Permission justifications (Chrome review)
 
-Images stay on your device. See repository `extension/PACKAGING.md`.
+| Permission | Justification |
+| --- | --- |
+| `activeTab` | Access the active tab only after the user clicks Capture to take a visible-tab screenshot and show the selection overlay. |
+| `scripting` | Inject the one-time region-selection UI (CSS + script) on the active tab. |
+| `tabs` | Locate an open Cherrypick board tab or open one for import. |
+| `storage` | Store short session status and optional Cherrypick base URL (`chrome.storage.sync`). |
+| `https://cherrypick.tolgahanbora.com/*` | Content-script bridge so the web app can receive imports on the official site. |
+| `http://localhost/*`, `http://127.0.0.1/*` | Same bridge for local development of Cherrypick. |
 
-## Distribution ZIP
+No `debugger`, `webRequest`, `cookies`, or `<all_urls>`.
 
-Build with `node extension/scripts/build-release-zip.mjs` (excludes dev-only files).
+## Privacy / data use (store form)
+
+- **Personally identifiable information:** None collected by the extension vendor beyond what the user types as an optional note (stays in user's Cherrypick board).
+- **Health / financial / authentication:** None.
+- **Personal communications:** None.
+- **Location:** None.
+- **Web history:** No browsing history database; only the active tab URL (query/hash stripped) at capture time.
+- **User activity:** Capture events are user-initiated only.
+
+Certification: See hosted [privacy policy](https://cherrypick.tolgahanbora.com/guides/extension-privacy/).
+
+## Icons (included in ZIP)
+
+- 16×16, 48×48, 128×128 PNG in `icons/`
+
+## Screenshots (required — capture before submit)
+
+Capture from a **real** unpacked extension build. Suggested frames (1280×800 or store-required sizes):
+
+1. Popup: “Capture region” + status text.
+2. Page with selection overlay (rectangle drag).
+3. Cherrypick confirm dialog for import.
+4. Board after import with new source visible.
+
+Store under `extension/store-assets/screenshots/` (not in release ZIP) when ready.
+
+## Promotional tile / marquee
+
+Optional; use brand cherries + “Visual references for AI coding” on neutral background.
+
+## Release notes (1.0.0)
+
+- First public beta: region capture, import to cherrypick.tolgahanbora.com, confirm-before-import, PNG download fallback.
+
+## Distribution package
+
+```sh
+node extension/scripts/build-release-zip.mjs
+```
+
+Artifact: `extension/cherrypick-capture.zip` (manifest, worker, popup, bridge, capture UI, lib, icons only).
+
+## Pre-submit checklist
+
+See [CHROME-WEB-STORE-CHECKLIST.md](../CHROME-WEB-STORE-CHECKLIST.md) at repo root.

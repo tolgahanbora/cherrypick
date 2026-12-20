@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const fixtureDir = path.join(__dirname, "fixtures");
-const serverEntry = path.join(__dirname, "..", "dist", "index.js");
+const serverEntry = path.join(__dirname, "..", "dist", "cli.js");
 
 async function withClient(run: (client: Client) => Promise<void>) {
   process.env.CHERRYPICK_BACKUP_DIR = fixtureDir;

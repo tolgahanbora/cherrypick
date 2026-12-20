@@ -26,8 +26,6 @@ import {
   readComparisonFile,
 } from "./comparison.js";
 import { log } from "./log.js";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { getBackupRoot, PathSecurityError } from "./paths.js";
 import {
   listProjectSnapshotFilenames,
@@ -48,7 +46,7 @@ function toolError(message: string) {
 export function createServer(): McpServer {
   const server = new McpServer({
     name: "cherrypick",
-    version: "1.0.0",
+    version: "1.0.0-beta.1",
   });
 
   server.tool(
@@ -814,27 +812,24 @@ export function createServer(): McpServer {
   return server;
 }
 
-async function main() {
+export async function runMain() {
+  let root: string;
   try {
-    const root = getBackupRoot();
+    root = getBackupRoot();
     log(`Backup folder: ${root}`);
   } catch (err) {
-    log(err instanceof Error ? err.message : String(err));
+    const msg = err instanceof Error ? err.message : String(err);
+    log(`Cherrypick MCP failed to start: ${msg}`);
+    log(
+      "Set CHERRYPICK_BACKUP_DIR to a folder containing .cherrypick, .cherrypick-compare, or .cherrypick-project exports.",
+    );
+    process.exit(1);
   }
 
   const server = createServer();
   const transport = new StdioServerTransport();
   await server.connect(transport);
   log("stdio transport connected");
-}
-
-const invoked = process.argv[1] ? path.resolve(process.argv[1]) : "";
-const isEntry = fileURLToPath(import.meta.url) === invoked;
-if (isEntry) {
-  main().catch((err) => {
-    log("Fatal", err instanceof Error ? err.message : String(err));
-    process.exit(1);
-  });
 }
 
 export { BackupError, PathSecurityError, parseBackupText };

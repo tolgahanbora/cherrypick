@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Cherrypick browser extension | Install guide</title>
+    <meta
+      name="description"
+      content="Install Cherrypick Visual Reference Capture for Chrome. Region capture, local import to cherrypick.tolgahanbora.com, permissions and privacy."
+    />
+    <link
+      rel="canonical"
+      href="https://cherrypick.tolgahanbora.com/guides/browser-extension/"
+    />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/site-pages.css" />
+    <script defer src="/js/site-nav.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/"
+        ><span class="cherries" aria-hidden="true">🍒</span>cherrypick</a
+      >
+      <nav id="site-nav" class="site-nav" data-site-nav aria-label="Site">
+        <a href="/">Reference board</a>
+        <a href="/guides/mcp-setup/">MCP setup</a>
+        <a href="/#workflows">Extension &amp; MCP</a>
+      </nav>
+    </header>
+    <main class="doc-main guide-main">
+      <h1>Cherrypick browser extension</h1>
+      <p class="doc-lead">
+        <strong>Cherrypick — Visual Reference Capture</strong> lets you draw a
+        rectangle on a web page and import a PNG into your Cherrypick board at
+        <a href="/">cherrypick.tolgahanbora.com</a>. Capture is always
+        user-initiated; nothing runs in the background without your click.
+      </p>
+
+      <section class="doc-section">
+        <h2>Chrome Web Store</h2>
+        <p>
+          <strong>Listing not published yet.</strong> Do not use a fake store URL.
+          When approved, this page will link to the verified listing.
+        </p>
+      </section>
+
+      <section class="doc-section">
+        <h2>Manual install (beta)</h2>
+        <ol class="doc-steps">
+          <li>
+            Download or build
+            <code>extension/cherrypick-capture.zip</code> from the
+            <a href="https://github.com/tolgahanbora/cherrypick">GitHub repo</a>
+            (<code>node extension/scripts/build-release-zip.mjs</code>).
+          </li>
+          <li>Unzip to a folder on your computer.</li>
+          <li>
+            Chrome → <strong>Extensions</strong> → <strong>Load unpacked</strong>
+            → select that folder.
+          </li>
+          <li>
+            Open <a href="/">Cherrypick</a>, pin the extension, click
+            <strong>Capture region</strong>, confirm import on the board.
+          </li>
+        </ol>
+      </section>
+
+      <section class="doc-section">
+        <h2>Local development</h2>
+        <p>
+          For a local dev server, set the Cherrypick base URL in extension sync
+          storage (advanced) or use the default production URL. The bridge
+          content script matches <code>localhost</code>,
+          <code>127.0.0.1</code>, and
+          <code>cherrypick.tolgahanbora.com</code> only.
+        </p>
+      </section>
+
+      <section class="doc-section">
+        <h2>Privacy</h2>
+        <p>
+          See the <a href="/guides/extension-privacy/">extension privacy policy</a>
+          for what is captured, stored, and transmitted.
+        </p>
+      </section>
+    </main>
+  </body>
+</html>

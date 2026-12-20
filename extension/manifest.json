@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Cherrypick Capture",
+  "name": "Cherrypick — Visual Reference Capture",
   "version": "1.0.0",
-  "description": "Capture a region from the current page and send it to your Cherrypick board.",
+  "description": "Capture website details and send them to Cherrypick for visual design briefs and AI coding workflows.",
   "icons": {
     "16": "icons/icon16.png",
     "48": "icons/icon48.png",
@@ -14,6 +14,7 @@
   },
   "permissions": ["activeTab", "scripting", "storage", "tabs"],
   "host_permissions": [
+    "https://cherrypick.tolgahanbora.com/*",
     "http://localhost/*",
     "http://127.0.0.1/*"
   ],
@@ -23,7 +24,11 @@
   },
   "content_scripts": [
     {
-      "matches": ["http://localhost/*", "http://127.0.0.1/*"],
+      "matches": [
+        "https://cherrypick.tolgahanbora.com/*",
+        "http://localhost/*",
+        "http://127.0.0.1/*"
+      ],
       "js": ["cherrypick-bridge.js"],
       "run_at": "document_idle"
     }

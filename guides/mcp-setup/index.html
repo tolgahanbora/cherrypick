@@ -182,15 +182,32 @@
       </section>
 
       <section class="doc-section" id="install">
-        <h2 id="install-heading">Installation &amp; build</h2>
-        <pre class="code-block">git clone https://github.com/tolgahanbora/cherrypick.git
-cd cherrypick/mcp-server
-npm install
-npm run build</pre>
+        <h2 id="install-heading">Installation (recommended)</h2>
         <p>
-          Set <code>CHERRYPICK_BACKUP_DIR</code> to the folder that contains your
-          <code>.cherrypick</code> files. The server logs to <strong>stderr</strong>;
-          stdout is reserved for MCP.
+          After the package is published to npm, use
+          <code>npx</code> (no global install). Replace the backup path with your
+          folder of export files.
+        </p>
+        <pre class="code-block">export CHERRYPICK_BACKUP_DIR="$HOME/cherrypick-backups"
+npx -y cherrypick-mcp@1.0.0-beta.1</pre>
+        <p>
+          <strong>Pending first publish:</strong> use
+          <code>npm pack</code> from the repo’s <code>mcp-server/</code> folder or
+          clone and <code>npm run build</code> (see
+          <a href="https://github.com/tolgahanbora/cherrypick/tree/main/mcp-server"
+            >mcp-server README</a
+          >). Installing MCP does <strong>not</strong> grant access to browser
+          IndexedDB — export backups first.
+        </p>
+        <p>
+          Optional <strong>local loopback sync</strong> (experimental) can write
+          <code>.cherrypick-project</code> files for MCP; manual export remains
+          the reliable path. See the web app <em>Local MCP sync</em> panel.
+        </p>
+        <p>
+          Logs go to <strong>stderr</strong>; stdout is reserved for MCP. If
+          <code>CHERRYPICK_BACKUP_DIR</code> is missing or invalid, the process exits
+          with a setup message.
         </p>
       </section>
 
@@ -208,17 +225,17 @@ npm run build</pre>
         <pre class="code-block">{
   "mcpServers": {
     "cherrypick": {
-      "command": "node",
-      "args": ["${workspaceFolder}/mcp-server/dist/index.js"],
+      "command": "npx",
+      "args": ["-y", "cherrypick-mcp@1.0.0-beta.1"],
       "env": {
-        "CHERRYPICK_BACKUP_DIR": "${userHome}/cherrypick-backups"
+        "CHERRYPICK_BACKUP_DIR": "/absolute/path/to/cherrypick-backups"
       }
     }
   }
 }</pre>
         <p>
           Restart Cursor. Enable the server under <strong>Settings → MCP</strong>
-          if needed. Adjust paths if the repo lives outside your Cursor workspace.
+          if needed. Use an <strong>absolute</strong> backup path.
         </p>
       </section>
 
@@ -232,10 +249,11 @@ npm run build</pre>
             >Claude Code MCP docs</a
           >):
         </p>
-        <pre class="code-block">claude mcp add cherrypick -- node /absolute/path/to/cherrypick/mcp-server/dist/index.js</pre>
+        <pre class="code-block">export CHERRYPICK_BACKUP_DIR="$HOME/cherrypick-backups"
+claude mcp add cherrypick -- npx -y cherrypick-mcp@1.0.0-beta.1</pre>
         <p>
-          Ensure <code>CHERRYPICK_BACKUP_DIR</code> is set in the environment where
-          Claude Code launches the process (shell profile or wrapper script).
+          Ensure <code>CHERRYPICK_BACKUP_DIR</code> points at your export folder
+          before Claude Code starts the server.
         </p>
       </section>
 
@@ -248,9 +266,14 @@ npm run build</pre>
             href="https://developers.openai.com/codex/mcp"
             rel="noopener noreferrer"
             >OpenAI Codex MCP documentation</a
-          > — same <code>node …/mcp-server/dist/index.js</code> command and
-          <code>CHERRYPICK_BACKUP_DIR</code> in <code>env</code>.
+          >:
         </p>
+        <pre class="code-block">[mcp_servers.cherrypick]
+command = "npx"
+args = ["-y", "cherrypick-mcp@1.0.0-beta.1"]
+
+[mcp_servers.cherrypick.env]
+CHERRYPICK_BACKUP_DIR = "/absolute/path/to/cherrypick-backups"</pre>
       </section>
 
       <section class="doc-section" id="tools">

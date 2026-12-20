@@ -1,60 +1,92 @@
-# Cherrypick MCP server
+# cherrypick-mcp
 
-Read-only [Model Context Protocol](https://modelcontextprotocol.io) server for Cherrypick **`.cherrypick`**, **`.cherrypick-compare`**, and **`.cherrypick-project`** files on disk.
+Read-only [Model Context Protocol](https://modelcontextprotocol.io) server for Cherrypick export files on disk:
 
-Cherrypick cannot expose browser IndexedDB to MCP directly — export backups from the web app (or use the optional local bridge) first.
+- `.cherrypick` — reference boards  
+- `.cherrypick-compare` — visual comparisons  
+- `.cherrypick-project` — full project snapshots  
+
+Cherrypick stores boards in **browser IndexedDB**. MCP does **not** read the live web app. Export backups from the app (or use optional local loopback sync) first.
 
 ## Requirements
 
 - **Node.js 20+**
-- Environment variable **`CHERRYPICK_BACKUP_DIR`** pointing at a folder containing export files
+- **`CHERRYPICK_BACKUP_DIR`** — absolute path to a folder containing your export files
 
-## Install from repository
-
-```sh
-cd mcp-server
-npm install
-npm run build
-export CHERRYPICK_BACKUP_DIR=~/cherrypick-backups
-node dist/index.js
-```
-
-## Local package install (before npm publish)
+## Quick start (after npm publish)
 
 ```sh
-npm pack
-npm install -g ./cherrypick-mcp-server-1.0.0.tgz
-cherrypick-mcp
+export CHERRYPICK_BACKUP_DIR="$HOME/cherrypick-backups"
+npx -y cherrypick-mcp@1.0.0-beta.1
 ```
 
-> **Package name:** `@cherrypick/mcp-server` is scoped. On npm, verify scope availability before publishing. Until then, use `npm pack` or run from the repo.
+Logs go to **stderr**; stdout is reserved for MCP.
 
 ## Cursor
+
+Add to `.cursor/mcp.json` or `~/.cursor/mcp.json` ([Cursor MCP docs](https://cursor.com/docs/context/mcp)):
 
 ```json
 {
   "mcpServers": {
     "cherrypick": {
-      "command": "node",
-      "args": ["/absolute/path/to/cherrypick/mcp-server/dist/index.js"],
+      "command": "npx",
+      "args": ["-y", "cherrypick-mcp@1.0.0-beta.1"],
       "env": {
-        "CHERRYPICK_BACKUP_DIR": "/absolute/path/to/backups"
+        "CHERRYPICK_BACKUP_DIR": "/absolute/path/to/cherrypick-backups"
       }
     }
   }
 }
 ```
 
-See `example-mcp.json` and [MCP setup guide](https://cherrypick.tolgahanbora.com/guides/mcp-setup/).
+Replace `CHERRYPICK_BACKUP_DIR` with your backup folder.
+
+## Claude Code
+
+```sh
+export CHERRYPICK_BACKUP_DIR="$HOME/cherrypick-backups"
+claude mcp add cherrypick -- npx -y cherrypick-mcp@1.0.0-beta.1
+```
+
+See [Claude Code MCP](https://docs.anthropic.com/en/docs/claude-code/mcp).
+
+## Codex
+
+In `config.toml` ([Codex MCP](https://developers.openai.com/codex/mcp)):
+
+```toml
+[mcp_servers.cherrypick]
+command = "npx"
+args = ["-y", "cherrypick-mcp@1.0.0-beta.1"]
+
+[mcp_servers.cherrypick.env]
+CHERRYPICK_BACKUP_DIR = "/absolute/path/to/cherrypick-backups"
+```
+
+## Install from tarball (before publish)
+
+```sh
+cd mcp-server
+npm ci
+npm pack
+mkdir -p /tmp/cp-mcp-test && cd /tmp/cp-mcp-test
+npm init -y
+npm install /path/to/cherrypick-mcp-1.0.0-beta.1.tgz
+export CHERRYPICK_BACKUP_DIR=/path/to/fixtures
+npx cherrypick-mcp
+```
+
+`prepack` runs `tsc` — consumers do not need TypeScript installed.
 
 ## Tools (summary)
 
-- Boards: `list_boards`, `get_board`, `get_pick`, `get_pick_image`, `get_design_brief`, …
-- Comparisons: `list_comparisons`, `get_comparison`, `get_design_review_brief`, …
-- Project snapshots: `list_projects`, `get_project`, `get_project_board`, …
+Boards, picks, crops, design briefs, comparisons, project snapshots — all **read-only**. See the [MCP setup guide](https://cherrypick.tolgahanbora.com/guides/mcp-setup/).
 
-All tools are **read-only**. Logs go to **stderr**; stdout is reserved for MCP.
+## Native `sharp` dependency
+
+`sharp` installs platform-specific binaries via npm `install` scripts. On unusual platforms you may need build tools or a supported Node/OS combo per [sharp install docs](https://sharp.pixelplumbing.com/install).
 
 ## License
 
-MIT — see repository root `LICENSE`.
+MIT — [LICENSE](../LICENSE)

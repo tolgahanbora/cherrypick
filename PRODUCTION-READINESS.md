@@ -36,7 +36,7 @@ Core reference-board, migration, project library, and compare workflows are **ve
 
 - Playwright: backup import, project-import file, board switcher, annotation smoke.
 - Responsive viewport manual matrix.
-- `npm publish` name check for `@cherrypick/mcp-server`.
+- npm publish `cherrypick-mcp` (see NPM-PUBLISH-CHECKLIST.md).
 
 See [QA-REPORT.md](QA-REPORT.md), [SECURITY-REVIEW.md](SECURITY-REVIEW.md), [RELEASE-CHECKLIST.md](RELEASE-CHECKLIST.md).
 
@@ -49,5 +49,5 @@ cd local-bridge && npm test
 cd extension && npm test
 node scripts/validate-routes.mjs
 npx playwright test --project=chromium
-cd mcp-server && npm pack && npm install ./cherrypick-mcp-server-1.0.0-beta.1.tgz  # clean dir
+cd mcp-server && npm pack && npm install ./cherrypick-mcp-1.0.0-beta.1.tgz  # clean dir
 ```

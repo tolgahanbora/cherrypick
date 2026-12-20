@@ -137,47 +137,54 @@ Cherrypick boards can drive **Cursor**, **Claude Code**, **Codex**, and other MC
 
 Requirements: **Node.js 20+**.
 
+After npm publish (package name **`cherrypick-mcp`**):
+
 ```sh
-cd mcp-server
-npm install
-npm run build
+export CHERRYPICK_BACKUP_DIR="$HOME/cherrypick-backups"
+npx -y cherrypick-mcp@1.0.0-beta.1
 ```
 
-The server is read-only, uses **stdio**, and logs to **stderr** (stdout is reserved for MCP).
+Until publish: `cd mcp-server && npm ci && npm run build && npm pack` — see [NPM-PUBLISH-CHECKLIST.md](NPM-PUBLISH-CHECKLIST.md).
 
-Set `CHERRYPICK_BACKUP_DIR` to the folder that contains your `.cherrypick` files.
+The server is read-only, uses **stdio**, and logs to **stderr** (stdout is reserved for MCP). Missing or invalid `CHERRYPICK_BACKUP_DIR` exits with a setup message.
 
 ### 3. Configure your client
 
-**Cursor** — project file `.cursor/mcp.json` or global `~/.cursor/mcp.json` ([docs](https://cursor.com/docs/context/mcp)):
+**Cursor** — `.cursor/mcp.json` or `~/.cursor/mcp.json` ([docs](https://cursor.com/docs/context/mcp)):
 
 ```json
 {
   "mcpServers": {
     "cherrypick": {
-      "command": "node",
-      "args": ["${workspaceFolder}/mcp-server/dist/index.js"],
+      "command": "npx",
+      "args": ["-y", "cherrypick-mcp@1.0.0-beta.1"],
       "env": {
-        "CHERRYPICK_BACKUP_DIR": "${userHome}/cherrypick-backups"
+        "CHERRYPICK_BACKUP_DIR": "/absolute/path/to/cherrypick-backups"
       }
     }
   }
 }
 ```
 
-Restart Cursor after editing. Enable the server under **Settings → MCP** if needed.
-
-**Claude Code** — add a stdio server via CLI ([docs](https://docs.anthropic.com/en/docs/claude-code/mcp)):
+**Claude Code** ([docs](https://docs.anthropic.com/en/docs/claude-code/mcp)):
 
 ```sh
-claude mcp add cherrypick -- node /absolute/path/to/cherrypick/mcp-server/dist/index.js
+export CHERRYPICK_BACKUP_DIR="$HOME/cherrypick-backups"
+claude mcp add cherrypick -- npx -y cherrypick-mcp@1.0.0-beta.1
 ```
 
-Ensure `CHERRYPICK_BACKUP_DIR` is set in the environment where Claude Code launches the process (shell profile or wrapper script).
+**Codex** — `config.toml` ([docs](https://developers.openai.com/codex/mcp)):
 
-**Codex** — configure MCP in your Codex settings / `config.toml` per [OpenAI Codex MCP documentation](https://developers.openai.com/codex/mcp): use a **stdio** server with the same `node …/dist/index.js` command and `CHERRYPICK_BACKUP_DIR`.
+```toml
+[mcp_servers.cherrypick]
+command = "npx"
+args = ["-y", "cherrypick-mcp@1.0.0-beta.1"]
 
-See `mcp-server/example-mcp.json` for a copy-paste template.
+[mcp_servers.cherrypick.env]
+CHERRYPICK_BACKUP_DIR = "/absolute/path/to/cherrypick-backups"
+```
+
+Full guide: [cherrypick.tolgahanbora.com/guides/mcp-setup/](https://cherrypick.tolgahanbora.com/guides/mcp-setup/). Optional **local bridge sync** is experimental; manual export remains the reliable path.
 
 ### 4. MCP tools
 

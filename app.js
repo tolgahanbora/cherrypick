@@ -1381,7 +1381,11 @@ async function importExtensionCapture(payload) {
 }
 document.addEventListener("cherrypick-extension-import", async (e) => {
   const host = location.hostname;
-  if (host !== "localhost" && host !== "127.0.0.1") return;
+  const allowed =
+    host === "localhost" ||
+    host === "127.0.0.1" ||
+    host === "cherrypick.tolgahanbora.com";
+  if (!allowed) return;
   if (e.detail?.source !== "cherrypick-extension") return;
   const { requestId, payload } = e.detail;
   const respond = (result) => {
