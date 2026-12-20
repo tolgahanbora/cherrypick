@@ -566,6 +566,24 @@
           Optional one-way sync to a loopback bridge on your machine. Manual
           <code>.cherrypick</code> export always works without the bridge.
         </p>
+        <div id="mcp-sync-https-warning" class="mcp-sync-warning" hidden>
+          <p class="mcp-sync-warning-title">Loopback sync is not available on this page</p>
+          <p>
+            Browsers block <strong>HTTPS</strong> sites from calling
+            <code>http://127.0.0.1:9473</code> (private network / mixed content). The
+            failed <code>/v1/status</code> request in DevTools is expected here.
+          </p>
+          <p>
+            On production, use <strong>Export backup</strong> or project export, then
+            point MCP at <code>CHERRYPICK_BACKUP_DIR</code>.
+            <a href="/guides/connect-cherrypick-to-mcp/">Connect guide</a>
+          </p>
+          <p>
+            To use the bridge, open Cherrypick at
+            <code>http://127.0.0.1:4173</code> (local server) while
+            <code>local-bridge</code> runs.
+          </p>
+        </div>
         <p
           id="mcp-sync-status"
           class="mcp-sync-status"

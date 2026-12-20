@@ -58,21 +58,62 @@ const CherryMcpSync = (() => {
     return sessionStorage.getItem(SECRET_SESSION_KEY) || "";
   }
 
+  function isLocalAppOrigin() {
+    const h = location.hostname;
+    return h === "localhost" || h === "127.0.0.1" || h === "[::1]";
+  }
+
+  /** HTTPS prod cannot reliably fetch http://127.0.0.1 (browser private-network rules). */
+  function httpsToLoopbackLikelyBlocked() {
+    return location.protocol === "https:" && !isLocalAppOrigin();
+  }
+
+  function bridgeUnreachableMessage() {
+    if (httpsToLoopbackLikelyBlocked()) {
+      return (
+        "Cannot reach 127.0.0.1:9473 from this HTTPS page — use manual export on production, " +
+        "or open http://127.0.0.1:4173 with local-bridge running."
+      );
+    }
+    return (
+      "Bridge unreachable. Start cherrypick-bridge (local-bridge npm start) or use manual export."
+    );
+  }
+
+  function updateContextUI() {
+    const blocked = httpsToLoopbackLikelyBlocked();
+    const warn = $("mcp-sync-https-warning");
+    const panel = $("mcp-sync-panel");
+    if (warn) warn.hidden = !blocked;
+    if (panel) {
+      if (blocked) panel.setAttribute("data-https-prod", "");
+      else panel.removeAttribute("data-https-prod");
+    }
+    if (blocked) {
+      status(bridgeUnreachableMessage());
+      setPanelState("disconnected");
+    }
+  }
+
   async function checkStatus() {
+    updateContextUI();
+    if (httpsToLoopbackLikelyBlocked()) return false;
     try {
       const res = await fetch(`${bridgeUrl()}/v1/status`, { method: "GET" });
       if (!res.ok) throw new Error("Bridge offline");
       status("Disconnected — enter pairing secret and connect.");
       return true;
     } catch {
-      status(
-        "Bridge unreachable. Run local-bridge on loopback or use manual .cherrypick export.",
-      );
+      status(bridgeUnreachableMessage());
       return false;
     }
   }
 
   async function connect() {
+    if (httpsToLoopbackLikelyBlocked()) {
+      status(bridgeUnreachableMessage());
+      return;
+    }
     const secret = $("mcp-pairing-secret")?.value?.trim();
     if (!secret) {
       status("Paste the pairing secret from the terminal running cherrypick-bridge.");
@@ -98,6 +139,11 @@ const CherryMcpSync = (() => {
   }
 
   async function syncNow() {
+    if (httpsToLoopbackLikelyBlocked()) {
+      status(bridgeUnreachableMessage());
+      setPanelState("error");
+      return;
+    }
     const secret = getSecret();
     if (!secret) {
       status("Connect first.");
@@ -144,9 +190,7 @@ const CherryMcpSync = (() => {
       }
       setPanelState("synced");
     } catch {
-      status(
-        "Sync blocked — browsers may refuse HTTPS→loopback. Use http://localhost for dev or export manually.",
-      );
+      status(bridgeUnreachableMessage());
       setPanelState("error");
     }
   }

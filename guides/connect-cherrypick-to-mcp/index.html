@@ -45,9 +45,12 @@
       </ol>
       <h2>Browser compatibility</h2>
       <p>
-        Loopback requests from <strong>HTTPS production</strong> may be blocked by private network
-        access rules. Local development on <code>http://localhost</code> is more likely to work.
-        When sync fails, use manual export — the MCP server cannot read unsaved IndexedDB data.
+        Loopback requests from <strong>HTTPS production</strong> are usually
+        <strong>blocked by the browser</strong> before they reach the bridge (failed
+        <code>http://127.0.0.1:9473/v1/status</code> in DevTools). That is expected — use
+        manual export on <code>cherrypick.tolgahanbora.com</code>. Local MCP sync works
+        best on <code>http://127.0.0.1:4173</code> with <code>local-bridge</code> running.
+        The MCP server cannot read unsaved IndexedDB data.
       </p>
       <h2>Security</h2>
       <ul>

@@ -1006,6 +1006,42 @@ body.annotation-open {
 .mcp-sync-lead code {
   font-size: 0.92em;
 }
+.mcp-sync-warning {
+  margin: 12px 20px 0;
+  padding: 12px 14px;
+  border-radius: 8px;
+  border: 1px solid #e0c4a8;
+  background: #fdf8ef;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #4a4438;
+}
+.mcp-sync-warning[hidden] {
+  display: none !important;
+}
+.mcp-sync-warning-title {
+  margin: 0 0 8px;
+  font-weight: 600;
+  color: #6b4e2a;
+}
+.mcp-sync-warning p {
+  margin: 0 0 8px;
+}
+.mcp-sync-warning p:last-child {
+  margin-bottom: 0;
+}
+.mcp-sync-warning a {
+  color: inherit;
+}
+#mcp-sync-panel[data-https-prod] .mcp-sync-section {
+  opacity: 0.55;
+  pointer-events: none;
+}
+#mcp-sync-panel[data-https-prod] .mcp-sync-btn-primary,
+#mcp-sync-panel[data-https-prod] #mcp-sync-now {
+  opacity: 0.45;
+  pointer-events: none;
+}
 .mcp-sync-status {
   margin: 14px 20px 0;
   padding: 10px 12px;

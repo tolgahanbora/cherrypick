@@ -24,6 +24,7 @@ export function parseAllowedOrigins() {
     "http://localhost:4173",
     "http://127.0.0.1:5500",
     "http://localhost:5500",
+    "https://cherrypick.tolgahanbora.com",
   ];
   const extra = raw
     .split(",")
