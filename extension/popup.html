@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Cherrypick</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header class="head">
+      <span class="brand" aria-hidden="true">🍒</span>
+      <span class="name">cherrypick</span>
+    </header>
+    <p id="status" class="status" role="status">Ready.</p>
+    <button type="button" id="capture" class="primary">
+      Capture region
+    </button>
+    <button type="button" id="open-app">Open Cherrypick</button>
+    <p class="hint">
+      Captures the visible tab after you draw a rectangle. Images stay on your
+      device.
+    </p>
+    <p id="error" class="error" hidden role="alert"></p>
+    <a id="download" class="download" hidden download="cherrypick-capture.png"
+      >Download PNG fallback</a
+    >
+    <script src="popup.js" type="module"></script>
+  </body>
+</html>

@@ -148,6 +148,24 @@
               /></label>
             </div>
           </div>
+          <div id="ai-prompt-block" class="ai-prompt-block" hidden>
+            <label class="ai-objective" for="ai-objective">
+              <span>Objective for AI tools</span>
+              <input
+                type="text"
+                id="ai-objective"
+                placeholder="Build a responsive SaaS landing page."
+                autocomplete="off"
+              />
+            </label>
+            <p class="ai-prompt-hint">
+              <strong>Copy AI prompt</strong> puts a text brief on the clipboard.
+              It does not attach images — use <strong>Copy board</strong>,
+              <strong>Download PNG</strong>, or <strong>Export backup</strong> for
+              visuals (and the MCP server for agent workflows).
+            </p>
+            <button type="button" id="copy-ai-prompt">Copy AI prompt</button>
+          </div>
           <div class="actions">
             <span class="action-with-info">
               <button id="copy">Copy board <span>↗</span></button>

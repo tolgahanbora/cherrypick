@@ -428,6 +428,46 @@ aside {
   font: inherit;
   color: inherit;
 }
+.ai-prompt-block {
+  padding: 12px 15px 0;
+  border-top: 1px solid #e4e2db;
+  margin-top: 8px;
+}
+.ai-objective {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+.ai-objective input {
+  width: 100%;
+  border: 1px solid #d7d7cd;
+  border-radius: 5px;
+  padding: 7px 8px;
+  font: inherit;
+  background: #fffefa;
+}
+.ai-prompt-hint {
+  margin: 0 0 10px;
+  font-size: 11px;
+  line-height: 1.45;
+  color: #7a7a72;
+}
+.ai-prompt-hint strong {
+  font-weight: 600;
+}
+#copy-ai-prompt {
+  display: block;
+  width: 100%;
+  margin-bottom: 4px;
+  font-size: 12px;
+  border: 0;
+  background: transparent;
+  text-decoration: underline;
+  text-align: left;
+  padding: 2px;
+}
 .pickbody {
   display: grid;
   grid-template-columns: 82px 1fr;

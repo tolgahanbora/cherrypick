@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "cherrypick": {
+      "command": "node",
+      "args": ["${workspaceFolder}/mcp-server/dist/index.js"],
+      "env": {
+        "CHERRYPICK_BACKUP_DIR": "${userHome}/cherrypick-backups"
+      }
+    }
+  }
+}

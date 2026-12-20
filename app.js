@@ -44,6 +44,7 @@ function applyNoteInput(textarea, pick) {
   }
 }
 const STASH_KEY = "cherrypick-board-stash";
+const AI_OBJECTIVE_KEY = "cherrypick-ai-objective";
 let persistTimer = null;
 let persisting = false;
 let persistAgain = false;
@@ -261,6 +262,11 @@ function syncChrome() {
   $("new-board").hidden = boardMode !== "personal";
   const backupActions = $("backup-actions");
   if (backupActions) backupActions.hidden = boardMode !== "personal";
+  const aiBlock = $("ai-prompt-block");
+  const showAi = boardMode === "personal" && picks.length > 0;
+  if (aiBlock) aiBlock.hidden = !showAi;
+  const copyAi = $("copy-ai-prompt");
+  if (copyAi) copyAi.disabled = !showAi;
   const localWrap = document.querySelector(".local-wrap");
   if (localWrap) localWrap.hidden = boardMode !== "personal";
   const demoBanner = $("demo-banner");
@@ -314,8 +320,7 @@ function movePick(fromIndex, toIndex) {
   if (fromIndex === toIndex || fromIndex < 0 || toIndex < 0) return;
   if (fromIndex >= picks.length || toIndex >= picks.length) return;
   const item = picks.splice(fromIndex, 1)[0];
-  const insertAt = fromIndex < toIndex ? toIndex - 1 : toIndex;
-  picks.splice(insertAt, 0, item);
+  picks.splice(toIndex, 0, item);
   renderPicks();
   renderSource();
   schedulePersist();
@@ -653,6 +658,46 @@ function syncNotesFromDom() {
     const note = row.querySelector("textarea");
     if (pick && note) applyNoteInput(note, pick);
   }
+}
+function buildAiPromptMarkdown() {
+  syncNotesFromDom();
+  const fromField = $("ai-objective")?.value?.trim();
+  const stored = (() => {
+    try {
+      return localStorage.getItem(AI_OBJECTIVE_KEY) || "";
+    } catch {
+      return "";
+    }
+  })();
+  const objective =
+    fromField ||
+    stored.trim() ||
+    "Implement the selected visual references in the current project.";
+  const lines = ["# Design brief", "", "## Objective", objective, ""];
+  picks.forEach((p, index) => {
+    const num = String(index + 1).padStart(2, "0");
+    const sourceName = sources[p.source]?.name || "Source";
+    const note =
+      (p.note || "").trim() ||
+      "Follow the cropped visual reference for this section.";
+    const title = note.split("\n")[0].trim().slice(0, 80) || sourceName;
+    lines.push(
+      `## Pick ${num} — ${title}`,
+      `Source: ${sourceName}`,
+      `Instruction: ${note}`,
+      `Crop (normalized): x=${p.x.toFixed(4)}, y=${p.y.toFixed(4)}, w=${p.w.toFixed(4)}, h=${p.h.toFixed(4)}`,
+      "",
+    );
+  });
+  lines.push(
+    "## Implementation",
+    "Follow the existing project's stack and responsive conventions.",
+    "",
+    "## Images",
+    "This clipboard text does not include image bytes. Use Copy board / Download PNG for a combined image, Export backup for agent tools, or the Cherrypick MCP server to fetch cropped pick images.",
+    "",
+  );
+  return lines.join("\n");
 }
 function boardExportRows(measure) {
   const width = 1000;
@@ -1083,6 +1128,28 @@ async function importBackupFile(file) {
     );
   }
 }
+const aiObjective = $("ai-objective");
+if (aiObjective) {
+  try {
+    const saved = localStorage.getItem(AI_OBJECTIVE_KEY);
+    if (saved) aiObjective.value = saved;
+  } catch {}
+  aiObjective.addEventListener("input", () => {
+    try {
+      localStorage.setItem(AI_OBJECTIVE_KEY, aiObjective.value);
+    } catch {}
+  });
+}
+$("copy-ai-prompt")?.addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(buildAiPromptMarkdown());
+    status(
+      "AI prompt copied. Images are not included — use Copy board, PNG, or MCP.",
+    );
+  } catch {
+    status("Clipboard unavailable. Allow clipboard access or copy manually.");
+  }
+});
 $("undo-remove")?.addEventListener("click", undoRemove);
 $("export-backup")?.addEventListener("click", exportBackupFile);
 $("import-backup")?.addEventListener("change", (e) => {
@@ -1141,5 +1208,59 @@ CherryOnboarding.init({
     renderSource();
     renderPicks();
   },
+});
+async function waitBootReady() {
+  if (!document.body.classList.contains("booting")) return;
+  await new Promise((resolve) => {
+    const tick = () => {
+      if (!document.body.classList.contains("booting")) resolve();
+      else requestAnimationFrame(tick);
+    };
+    tick();
+  });
+}
+async function importExtensionCapture(payload) {
+  const raw = atob(payload.pngBase64);
+  const bytes = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+  const blob = new Blob([bytes], { type: "image/png" });
+  const fname = payload.filename || "web-capture.png";
+  const file = new File([blob], fname, { type: "image/png" });
+  await importFiles([file]);
+  const title = (payload.title || "").trim();
+  if (title && sources.length) {
+    sources[sources.length - 1].name = title.slice(0, 120);
+    renderSource();
+  }
+  const note = (payload.note || "").trim();
+  if (note) addPick({ x: 0, y: 0, w: 1, h: 1 }, note);
+}
+document.addEventListener("cherrypick-extension-import", async (e) => {
+  const host = location.hostname;
+  if (host !== "localhost" && host !== "127.0.0.1") return;
+  if (e.detail?.source !== "cherrypick-extension") return;
+  const { requestId, payload } = e.detail;
+  const respond = (result) => {
+    document.dispatchEvent(
+      new CustomEvent("cherrypick-extension-import-result", {
+        detail: { requestId, ...result },
+      }),
+    );
+  };
+  try {
+    const title = payload?.title || "Web capture";
+    const ok = confirm(
+      `Add capture from “${title}” to your board?\n\nYour existing sources and picks stay in place.`,
+    );
+    if (!ok) {
+      respond({ ok: false, cancelled: true });
+      return;
+    }
+    await waitBootReady();
+    await importExtensionCapture(payload);
+    respond({ ok: true });
+  } catch (err) {
+    respond({ ok: false, error: err?.message || "Import failed." });
+  }
 });
 bootstrap();

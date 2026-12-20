@@ -42,6 +42,147 @@ Your first import creates a personal workspace. Add more images as your ideas de
 | Reviewing design options | Pick the strongest details from each direction |
 | Working with a client | Turn scattered screenshots into a focused revision brief |
 
+## AI agents (MCP)
+
+Cherrypick boards can drive **Cursor**, **Claude Code**, **Codex**, and other MCP clients. Agents cannot read your browser IndexedDB directly; export a **`.cherrypick` backup** (personal board → **Export backup**) into a folder on disk, then point the MCP server at that folder.
+
+### 1. Export backups from the web app
+
+1. Open your personal board in Cherrypick.
+2. Choose **Export backup** (files stay on your device and may contain private screenshots and notes).
+3. Save `.cherrypick` files to a dedicated folder, for example `~/cherrypick-backups`.
+
+### 2. Install the MCP server
+
+Requirements: **Node.js 20+**.
+
+```sh
+cd mcp-server
+npm install
+npm run build
+```
+
+The server is read-only, uses **stdio**, and logs to **stderr** (stdout is reserved for MCP).
+
+Set `CHERRYPICK_BACKUP_DIR` to the folder that contains your `.cherrypick` files.
+
+### 3. Configure your client
+
+**Cursor** — project file `.cursor/mcp.json` or global `~/.cursor/mcp.json` ([docs](https://cursor.com/docs/context/mcp)):
+
+```json
+{
+  "mcpServers": {
+    "cherrypick": {
+      "command": "node",
+      "args": ["${workspaceFolder}/mcp-server/dist/index.js"],
+      "env": {
+        "CHERRYPICK_BACKUP_DIR": "${userHome}/cherrypick-backups"
+      }
+    }
+  }
+}
+```
+
+Restart Cursor after editing. Enable the server under **Settings → MCP** if needed.
+
+**Claude Code** — add a stdio server via CLI ([docs](https://docs.anthropic.com/en/docs/claude-code/mcp)):
+
+```sh
+claude mcp add cherrypick -- node /absolute/path/to/cherrypick/mcp-server/dist/index.js
+```
+
+Ensure `CHERRYPICK_BACKUP_DIR` is set in the environment where Claude Code launches the process (shell profile or wrapper script).
+
+**Codex** — configure MCP in your Codex settings / `config.toml` per [OpenAI Codex MCP documentation](https://developers.openai.com/codex/mcp): use a **stdio** server with the same `node …/dist/index.js` command and `CHERRYPICK_BACKUP_DIR`.
+
+See `mcp-server/example-mcp.json` for a copy-paste template.
+
+### 4. MCP tools
+
+| Tool | Purpose |
+| --- | --- |
+| `list_boards` | List `.cherrypick` files (name, pick count, export date) |
+| `get_board` | Sources, ordered picks, notes, normalized crop rectangles |
+| `get_pick` | One pick’s metadata and note |
+| `get_pick_image` | Cropped PNG for that pick (not the full source screenshot) |
+| `get_design_brief` | Markdown brief from pick order and notes |
+| `search_picks` | Search source names and notes |
+
+### 5. Example agent prompt
+
+> Cherrypick panolarımı listele. `landing.cherrypick` içindeki ilk üç pick’i ve görsellerini incele. Notları kullanarak mevcut projede responsive bir sayfa geliştir.
+
+### 6. Copy AI prompt (web app)
+
+On a personal board with picks, use **Copy AI prompt** to copy a Markdown brief to the clipboard. **Images are not included** in that text; use **Copy board**, **Download PNG**, **Export backup**, or MCP `get_pick_image` for visuals.
+
+### Troubleshooting
+
+- **`CHERRYPICK_BACKUP_DIR` is not set** — export the env var in your MCP config `env` block.
+- **Board not found** — pass the filename only (e.g. `landing.cherrypick`), not a full path.
+- **Invalid backup** — re-export from Cherrypick; the server validates format version `cherrypick: 1`.
+- **No tools in Cursor** — restart the IDE and check MCP logs (*Command Palette → MCP*).
+
+## Browser extension (region capture)
+
+Capture a visible region from any normal website and send it to your Cherrypick board (Chrome / Edge, Manifest V3).
+
+### Install (Chrome)
+
+1. Run Cherrypick locally (see below) or use your hosted URL — default `http://127.0.0.1:4173/`.
+2. Open `chrome://extensions`.
+3. Enable **Developer mode**.
+4. Choose **Load unpacked** and select the `extension/` folder in this repo.
+5. Pin **Cherrypick Capture** from the toolbar menu.
+
+### Install (Edge)
+
+1. Open `edge://extensions`.
+2. Enable **Developer mode**.
+3. **Load unpacked** → select the `extension/` folder.
+
+### Use
+
+1. Open a normal HTTPS/HTTP page (not `chrome://` or the extension gallery).
+2. Click the Cherrypick extension → **Capture region**.
+3. Drag a rectangle, add an optional note, choose **Use capture**.
+4. If Cherrypick is open on `localhost` / `127.0.0.1`, confirm the import dialog. Otherwise a new Cherrypick tab opens.
+5. If transfer fails, reopen the popup for **Download PNG fallback**.
+
+### Permissions
+
+| Permission | Why |
+| --- | --- |
+| `activeTab` | Capture only the tab you invoke the extension on |
+| `scripting` | Inject the selection overlay after you click Capture |
+| `storage` | Remember last status and optional settings |
+| `tabs` | Find or open your Cherrypick tab for import |
+| `http://localhost/*`, `http://127.0.0.1/*` | Talk to the Cherrypick web app bridge only |
+
+No broad `<all_urls>` access. No background capture without your click. Images are not sent to third-party servers.
+
+### Extension development
+
+```sh
+cd extension
+npm install pngjs   # only to regenerate icons
+node scripts/write-icons.mjs
+node --test test/*.test.js
+```
+
+After code changes, click **Reload** on `chrome://extensions`.
+
+### Known limitations
+
+- Captures the **visible viewport** only (not full-page scroll).
+- Restricted pages (browser settings, Web Store, PDF viewer quirks) may fail with an error.
+- Cherrypick must be served over `http://localhost` or `http://127.0.0.1` for one-click import (`file://` is not supported by the bridge).
+- Host must match the port you use (default **4173**). Set `cherrypickBaseUrl` in extension sync storage via devtools if needed.
+- MCP and `.cherrypick` backups are unchanged — export backups after adding web captures if agents need them.
+
+See `extension/PACKAGING.md` for zip packaging.
+
 ## Run locally
 
 Clone the repository and start a local server:

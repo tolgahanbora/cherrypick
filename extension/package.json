@@ -1,0 +1,12 @@
+{
+  "name": "cherrypick-extension",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "pngjs": "^7.0.0"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "icons": "node scripts/write-icons.mjs"
+  }
+}
