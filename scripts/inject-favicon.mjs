@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
  * Insert partials/site-favicon.html after <meta name="viewport" …> on site pages.
+ * Replaces an existing favicon link block when present.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -14,8 +15,9 @@ const snippet = fs
   .map((line) => `    ${line}`)
   .join("\n");
 
-const marker = 'rel="apple-touch-icon"';
 const viewportRe = /(<meta name="viewport"[^>]*\/>)/;
+const faviconBlockRe =
+  /    <link rel="icon"[^>]*\/>\n    <link rel="icon"[^>]*\/>\n    <link rel="icon"[^>]*\/>\n    <link rel="apple-touch-icon"[^>]*\/>\n|    <link rel="icon"[^>]*\/>\n    <link rel="icon"[^>]*\/>\n    <link rel="apple-touch-icon"[^>]*\/>\n/;
 
 function walk(dir, out) {
   for (const name of fs.readdirSync(dir)) {
@@ -33,14 +35,20 @@ let updated = 0;
 for (const file of pages) {
   if (file.includes(`${path.sep}extension${path.sep}`)) continue;
   let html = fs.readFileSync(file, "utf8");
-  if (html.includes(marker)) continue;
-  const m = html.match(viewportRe);
-  if (!m) continue;
-  const next = html.replace(viewportRe, `${m[1]}\n${snippet}`);
-  if (next !== html) {
-    fs.writeFileSync(file, next);
+  const before = html;
+  if (faviconBlockRe.test(html)) {
+    html = html.replace(faviconBlockRe, `${snippet}\n`);
+  } else if (html.includes('rel="apple-touch-icon"')) {
+    continue;
+  } else {
+    const m = html.match(viewportRe);
+    if (!m) continue;
+    html = html.replace(viewportRe, `${m[1]}\n${snippet}`);
+  }
+  if (html !== before) {
+    fs.writeFileSync(file, html);
     updated++;
   }
 }
 
-console.log(`Favicon links added to ${updated} HTML file(s).`);
+console.log(`Favicon links updated on ${updated} HTML file(s).`);

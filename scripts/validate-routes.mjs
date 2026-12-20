@@ -33,8 +33,9 @@ const staticAssets = [
   "/404.html",
   "/config/distribution.json",
   "/js/demo-video.js",
+  "/icons/favicon.svg",
   "/icons/favicon-16.png",
-  "/icons/favicon-48.png",
+  "/icons/favicon-32.png",
   "/icons/apple-touch-icon.png",
 ];
 for (const p of staticAssets) {

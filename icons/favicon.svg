@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Cherrypick">
+  <rect width="32" height="32" rx="8" fill="#f8f7f3" />
+  <path
+    fill="none"
+    stroke="#4a7c44"
+    stroke-width="2"
+    stroke-linecap="round"
+    d="M16 6v5M16 6c-2 2-5 4-5 7"
+  />
+  <circle cx="12.5" cy="20.5" r="6" fill="#a72e41" />
+  <circle cx="19.5" cy="21.5" r="6" fill="#8f2838" />
+  <ellipse cx="10.5" cy="18.5" rx="1.4" ry="1.8" fill="#fff" opacity="0.4" />
+</svg>
