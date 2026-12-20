@@ -1,0 +1,69 @@
+<!-- Shared site header — keep in sync across index and doc pages -->
+<header class="site-header">
+  <a class="brand" href="/"
+    ><span class="cherries" aria-hidden="true">🍒</span>cherrypick</a
+  >
+  <button
+    type="button"
+    class="nav-toggle"
+    data-nav-toggle
+    aria-expanded="false"
+    aria-controls="site-nav"
+  >
+    Menu
+  </button>
+  <nav
+    id="site-nav"
+    class="site-nav"
+    data-site-nav
+    aria-label="Site navigation"
+  >
+    <div class="nav-dropdown" data-nav-dropdown>
+      <button
+        type="button"
+        class="nav-trigger"
+        data-nav-trigger
+        aria-expanded="false"
+        aria-haspopup="true"
+      >
+        Tools
+      </button>
+      <ul class="nav-panel" data-nav-panel hidden>
+        <li>
+          <a href="/tools/screenshot-annotator/">Screenshot Annotator</a>
+        </li>
+        <li>
+          <a href="/tools/visual-design-brief/">Visual Design Brief</a>
+        </li>
+        <li><a href="/tools/ai-design-prompt/">AI Design Prompt</a></li>
+      </ul>
+    </div>
+    <div class="nav-dropdown" data-nav-dropdown>
+      <button
+        type="button"
+        class="nav-trigger"
+        data-nav-trigger
+        aria-expanded="false"
+        aria-haspopup="true"
+      >
+        Guides
+      </button>
+      <ul class="nav-panel" data-nav-panel hidden>
+        <li>
+          <a href="/guides/visual-references-for-cursor/"
+            >Visual References for Cursor</a
+          >
+        </li>
+        <li><a href="/guides/mcp-setup/">MCP Setup</a></li>
+      </ul>
+    </div>
+    <a href="/#workflows">Extension &amp; MCP</a>
+    <a href="/#how-it-works">How it works</a>
+    <a
+      class="nav-gh"
+      href="https://github.com/tolgahanbora/cherrypick"
+      rel="noopener noreferrer"
+      >GitHub</a
+    >
+  </nav>
+</header>

@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#f8f7f3" />
+    <title>Cherrypick MCP Server Setup Guide</title>
+    <meta
+      name="description"
+      content="Install the Cherrypick MCP server, set CHERRYPICK_BACKUP_DIR, configure Cursor, Claude Code, and Codex, and use read-only tools on .cherrypick backups."
+    />
+    <link
+      rel="canonical"
+      href="https://cherrypick.tolgahanbora.com/guides/mcp-setup/"
+    />
+    <meta property="og:type" content="article" />
+    <meta
+      property="og:title"
+      content="Cherrypick MCP Server Setup Guide"
+    />
+    <meta
+      property="og:url"
+      content="https://cherrypick.tolgahanbora.com/guides/mcp-setup/"
+    />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/site-pages.css" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "TechArticle",
+        "headline": "Connect Cherrypick to your AI coding agent",
+        "description": "MCP server installation and client configuration for Cherrypick backups.",
+        "mainEntityOfPage": "https://cherrypick.tolgahanbora.com/guides/mcp-setup/"
+      }
+    </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Cherrypick",
+            "item": "https://cherrypick.tolgahanbora.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "MCP setup",
+            "item": "https://cherrypick.tolgahanbora.com/guides/mcp-setup/"
+          }
+        ]
+      }
+    </script>
+    <script defer src="/js/site-nav.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/"
+        ><span class="cherries" aria-hidden="true">🍒</span>cherrypick</a
+      >
+      <button
+        type="button"
+        class="nav-toggle"
+        data-nav-toggle
+        aria-expanded="false"
+        aria-controls="site-nav"
+      >
+        Menu
+      </button>
+      <nav
+        id="site-nav"
+        class="site-nav"
+        data-site-nav
+        aria-label="Site navigation"
+      >
+        <div class="nav-dropdown" data-nav-dropdown>
+          <button
+            type="button"
+            class="nav-trigger"
+            data-nav-trigger
+            aria-expanded="false"
+            aria-haspopup="true"
+          >
+            Tools
+          </button>
+          <ul class="nav-panel" data-nav-panel hidden>
+            <li>
+              <a href="/tools/screenshot-annotator/">Screenshot Annotator</a>
+            </li>
+            <li>
+              <a href="/tools/visual-design-brief/">Visual Design Brief</a>
+            </li>
+            <li><a href="/tools/ai-design-prompt/">AI Design Prompt</a></li>
+          </ul>
+        </div>
+        <div class="nav-dropdown" data-nav-dropdown>
+          <button
+            type="button"
+            class="nav-trigger"
+            data-nav-trigger
+            aria-expanded="false"
+            aria-haspopup="true"
+          >
+            Guides
+          </button>
+          <ul class="nav-panel" data-nav-panel hidden>
+            <li>
+              <a href="/guides/visual-references-for-cursor/"
+                >Visual References for Cursor</a
+              >
+            </li>
+            <li><a href="/guides/mcp-setup/">MCP Setup</a></li>
+          </ul>
+        </div>
+        <a href="/#workflows">Extension &amp; MCP</a>
+        <a href="/#how-it-works">How it works</a>
+        <a
+          class="nav-gh"
+          href="https://github.com/tolgahanbora/cherrypick"
+          rel="noopener noreferrer"
+          >GitHub</a
+        >
+      </nav>
+    </header>
+    <main class="doc-main guide-main">
+      <h1>Connect Cherrypick to your AI coding agent</h1>
+      <p class="doc-lead">
+        The Cherrypick MCP server is a local, read-only stdio process. It reads
+        <code>.cherrypick</code> backup files you export from the web app — not
+        live IndexedDB in the browser.
+      </p>
+
+      <nav class="guide-toc" aria-label="Table of contents">
+        <strong>On this page</strong>
+        <ul>
+          <li><a href="#requirements">Requirements</a></li>
+          <li><a href="#export">Export backups</a></li>
+          <li><a href="#install">Install &amp; build</a></li>
+          <li><a href="#cursor">Cursor</a></li>
+          <li><a href="#claude">Claude Code</a></li>
+          <li><a href="#codex">Codex</a></li>
+          <li><a href="#tools">MCP tools</a></li>
+          <li><a href="#agent-example">Example agent instructions</a></li>
+          <li><a href="#troubleshooting">Troubleshooting</a></li>
+          <li><a href="#privacy">Privacy &amp; limitations</a></li>
+        </ul>
+      </nav>
+
+      <section class="doc-section" id="requirements">
+        <h2 id="requirements-heading">Requirements</h2>
+        <ul>
+          <li><strong>Node.js 20+</strong></li>
+          <li>
+            A folder of <code>.cherrypick</code> files exported from Cherrypick
+            (personal board → <em>Export backup</em>)
+          </li>
+          <li>An MCP-capable client (Cursor, Claude Code, Codex, …)</li>
+        </ul>
+      </section>
+
+      <section class="doc-section" id="export">
+        <h2 id="export-heading">Backup export workflow</h2>
+        <ol class="doc-steps">
+          <li>Open <a href="/">Cherrypick</a> with a personal board.</li>
+          <li>Click <em>Export backup</em> in the sidebar.</li>
+          <li>
+            Save to a dedicated folder, e.g.
+            <code>~/cherrypick-backups/landing.cherrypick</code>. Files may
+            contain private screenshots — treat them like source assets.
+          </li>
+          <li>
+            Re-export after you change picks or notes; MCP does not auto-sync from
+            the browser.
+          </li>
+        </ol>
+      </section>
+
+      <section class="doc-section" id="install">
+        <h2 id="install-heading">Installation &amp; build</h2>
+        <pre class="code-block">git clone https://github.com/tolgahanbora/cherrypick.git
+cd cherrypick/mcp-server
+npm install
+npm run build</pre>
+        <p>
+          Set <code>CHERRYPICK_BACKUP_DIR</code> to the folder that contains your
+          <code>.cherrypick</code> files. The server logs to <strong>stderr</strong>;
+          stdout is reserved for MCP.
+        </p>
+      </section>
+
+      <section class="doc-section" id="cursor">
+        <h2 id="cursor-heading">Cursor configuration</h2>
+        <p>
+          Add to project <code>.cursor/mcp.json</code> or global
+          <code>~/.cursor/mcp.json</code> (see
+          <a
+            href="https://cursor.com/docs/context/mcp"
+            rel="noopener noreferrer"
+            >Cursor MCP docs</a
+          >):
+        </p>
+        <pre class="code-block">{
+  "mcpServers": {
+    "cherrypick": {
+      "command": "node",
+      "args": ["${workspaceFolder}/mcp-server/dist/index.js"],
+      "env": {
+        "CHERRYPICK_BACKUP_DIR": "${userHome}/cherrypick-backups"
+      }
+    }
+  }
+}</pre>
+        <p>
+          Restart Cursor. Enable the server under <strong>Settings → MCP</strong>
+          if needed. Adjust paths if the repo lives outside your Cursor workspace.
+        </p>
+      </section>
+
+      <section class="doc-section" id="claude">
+        <h2 id="claude-heading">Claude Code configuration</h2>
+        <p>
+          Add a stdio server via CLI (see
+          <a
+            href="https://docs.anthropic.com/en/docs/claude-code/mcp"
+            rel="noopener noreferrer"
+            >Claude Code MCP docs</a
+          >):
+        </p>
+        <pre class="code-block">claude mcp add cherrypick -- node /absolute/path/to/cherrypick/mcp-server/dist/index.js</pre>
+        <p>
+          Ensure <code>CHERRYPICK_BACKUP_DIR</code> is set in the environment where
+          Claude Code launches the process (shell profile or wrapper script).
+        </p>
+      </section>
+
+      <section class="doc-section" id="codex">
+        <h2 id="codex-heading">Codex configuration</h2>
+        <p>
+          Configure a stdio MCP server in Codex settings /
+          <code>config.toml</code> per
+          <a
+            href="https://developers.openai.com/codex/mcp"
+            rel="noopener noreferrer"
+            >OpenAI Codex MCP documentation</a
+          > — same <code>node …/mcp-server/dist/index.js</code> command and
+          <code>CHERRYPICK_BACKUP_DIR</code> in <code>env</code>.
+        </p>
+      </section>
+
+      <section class="doc-section" id="tools">
+        <h2 id="tools-heading">Available tools</h2>
+        <ul>
+          <li><code>list_boards</code> — list backups in the backup dir</li>
+          <li><code>get_board</code> — sources, ordered picks, notes, crops</li>
+          <li><code>get_pick</code> — one pick’s metadata and note</li>
+          <li>
+            <code>get_pick_image</code> — cropped PNG for that pick (not full
+            source screenshot)
+          </li>
+          <li>
+            <code>get_design_brief</code> — Markdown brief from pick order and
+            notes
+          </li>
+          <li><code>search_picks</code> — search notes and source names</li>
+        </ul>
+      </section>
+
+      <section class="doc-section" id="agent-example">
+        <h2 id="agent-example-heading">Example agent instructions</h2>
+        <pre class="code-block">List my Cherrypick boards. Open landing.cherrypick, read get_design_brief,
+and fetch get_pick_image for picks 1–3. Implement a responsive page in the
+current repo using our stack. Map each UI section to a pick number and note.</pre>
+      </section>
+
+      <section class="doc-section" id="troubleshooting">
+        <h2 id="troubleshooting-heading">Troubleshooting</h2>
+        <ul>
+          <li>
+            <strong>CHERRYPICK_BACKUP_DIR is not set</strong> — add it to the MCP
+            config <code>env</code> block.
+          </li>
+          <li>
+            <strong>Board not found</strong> — pass the filename only (e.g.
+            <code>landing.cherrypick</code>), not a full path.
+          </li>
+          <li>
+            <strong>Invalid backup</strong> — re-export from Cherrypick; format
+            version must be <code>cherrypick: 1</code>.
+          </li>
+          <li>
+            <strong>No tools in Cursor</strong> — restart the IDE and check MCP
+            logs (Command Palette → MCP).
+          </li>
+        </ul>
+      </section>
+
+      <section class="doc-section" id="privacy">
+        <h2 id="privacy-heading">Privacy, read-only behavior &amp; limitations</h2>
+        <ul>
+          <li>
+            The server only reads files under <code>CHERRYPICK_BACKUP_DIR</code>;
+            it does not write boards or call the network.
+          </li>
+          <li>
+            It cannot access browser IndexedDB or an open Cherrypick tab — export
+            backups after changes.
+          </li>
+          <li>
+            There is no hosted cloud sync in this release; remote backup folders
+            must be on the machine where the MCP process runs.
+          </li>
+        </ul>
+        <p class="doc-cta-row">
+          <a class="btn-primary" href="/#editor">Export a backup from Cherrypick</a>
+          <a class="btn-secondary" href="/guides/visual-references-for-cursor/"
+            >Cursor workflow guide</a
+          >
+        </p>
+      </section>
+    </main>
+    <footer class="site-meta" aria-label="Site footer">
+      <nav class="site-footer-links" aria-label="Tools and guides">
+        <a href="/tools/screenshot-annotator/">Screenshot Annotator</a>
+        <a href="/tools/visual-design-brief/">Visual Design Brief</a>
+        <a href="/tools/ai-design-prompt/">AI Design Prompt</a>
+        <a href="/guides/visual-references-for-cursor/">Cursor guide</a>
+        <a href="/guides/mcp-setup/">MCP setup</a>
+      </nav>
+      <p>
+        <a href="https://tolgahanbora.com">Tolgahan Bora</a>
+      </p>
+    </footer>
+  </body>
+</html>

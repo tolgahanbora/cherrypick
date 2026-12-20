@@ -4,53 +4,148 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="theme-color" content="#f8f7f3" />
-    <title>Cherrypick — Reference board</title>
-    <link rel="stylesheet" href="style.css" />
-    <script defer src="examples.js"></script>
-    <script defer src="storage.js"></script>
-    <script defer src="onboarding.js"></script>
-    <script defer src="app.js"></script>
+    <title>Cherrypick — Free Visual Reference Board for AI &amp; Design</title>
+    <meta
+      name="description"
+      content="Pick regions from screenshots, add design instructions, and build visual reference boards. Export PNG and AI prompts locally — open source, no account. Upload, paste, optional extension and MCP."
+    />
+    <link rel="canonical" href="https://cherrypick.tolgahanbora.com/" />
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:title"
+      content="Cherrypick — Free Visual Reference Board for AI &amp; Design"
+    />
+    <meta
+      property="og:description"
+      content="Region selection, notes, PNG export, and Copy AI prompt — processed locally in your browser."
+    />
+    <meta property="og:url" content="https://cherrypick.tolgahanbora.com/" />
+    <meta
+      property="og:image"
+      content="https://cherrypick.tolgahanbora.com/docs/cherrypick-demo.gif"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="Cherrypick — Free Visual Reference Board for AI &amp; Design"
+    />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/site-pages.css" />
+    <script>
+      document.documentElement.classList.add("js");
+    </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Cherrypick",
+        "url": "https://cherrypick.tolgahanbora.com/",
+        "applicationCategory": "DesignApplication",
+        "operatingSystem": "Any",
+        "isAccessibleForFree": true,
+        "description": "Local-first visual reference board with screenshot region selection, notes, PNG export, and AI prompt copy.",
+        "license": "https://opensource.org/licenses/MIT"
+      }
+    </script>
+    <script defer src="/examples.js"></script>
+    <script defer src="/storage.js"></script>
+    <script defer src="/onboarding.js"></script>
+    <script defer src="/app.js"></script>
+    <script defer src="/js/site-nav.js"></script>
   </head>
   <body class="booting">
-    <header>
-      <a class="brand" href="./index.html"
+    <header class="site-header">
+      <a class="brand" href="/"
         ><span class="cherries" aria-hidden="true">🍒</span>cherrypick</a
       >
-      <div class="header-end">
-        <a class="link-btn" href="#workflows">Extension &amp; MCP</a>
+      <button
+        type="button"
+        class="nav-toggle"
+        data-nav-toggle
+        aria-expanded="false"
+        aria-controls="site-nav"
+      >
+        Menu
+      </button>
+      <nav
+        id="site-nav"
+        class="site-nav"
+        data-site-nav
+        aria-label="Site navigation"
+      >
+        <div class="nav-dropdown" data-nav-dropdown>
+          <button
+            type="button"
+            class="nav-trigger"
+            data-nav-trigger
+            aria-expanded="false"
+            aria-haspopup="true"
+          >
+            Tools
+          </button>
+          <ul class="nav-panel" data-nav-panel hidden>
+            <li>
+              <a href="/tools/screenshot-annotator/">Screenshot Annotator</a>
+            </li>
+            <li>
+              <a href="/tools/visual-design-brief/">Visual Design Brief</a>
+            </li>
+            <li><a href="/tools/ai-design-prompt/">AI Design Prompt</a></li>
+          </ul>
+        </div>
+        <div class="nav-dropdown" data-nav-dropdown>
+          <button
+            type="button"
+            class="nav-trigger"
+            data-nav-trigger
+            aria-expanded="false"
+            aria-haspopup="true"
+          >
+            Guides
+          </button>
+          <ul class="nav-panel" data-nav-panel hidden>
+            <li>
+              <a href="/guides/visual-references-for-cursor/"
+                >Visual References for Cursor</a
+              >
+            </li>
+            <li><a href="/guides/mcp-setup/">MCP Setup</a></li>
+          </ul>
+        </div>
+        <a href="#workflows">Extension &amp; MCP</a>
         <button type="button" id="how-it-works" class="link-btn">
           How it works
         </button>
-        <span class="local-wrap">
-          <span class="local">Saved on this device</span>
-          <span class="info-wrap">
-            <button
-              type="button"
-              class="info-btn"
-              data-info
-              aria-expanded="false"
-              aria-label="About local save"
-            >
-              i
-            </button>
-            <div class="info-panel" role="tooltip" tabindex="-1" hidden>
-              Saved in this browser on this device. Clearing browser data
-              removes your saved board.
-            </div>
-          </span>
-        </span>
-      </div>
+        <a
+          class="nav-gh"
+          href="https://github.com/tolgahanbora/cherrypick"
+          rel="noopener noreferrer"
+          >GitHub</a
+        >
+      </nav>
     </header>
     <main>
+      <noscript>
+        <p class="demo-banner">
+          Cherrypick needs JavaScript for region selection, export, and saved
+          boards. You can still read
+          <a href="/guides/visual-references-for-cursor/">guides</a> and
+          <a href="/tools/screenshot-annotator/">tool pages</a> without it.
+        </p>
+      </noscript>
       <p id="demo-banner" class="demo-banner" hidden>
         Example board — picks and notes here are temporary and are not saved when
         you refresh. Choose <strong>Start my board</strong> to add your own
         screenshots.
       </p>
-      <div class="heading">
+      <div class="heading" id="editor">
         <div>
           <h1>Reference board<span>.</span></h1>
-          <p>Pick the parts you like. Add a note. Copy the board.</p>
+          <p>
+            Pick regions from screenshots, attach clear design instructions, and
+            export one board as PNG or AI prompt — all processed locally in your
+            browser.
+          </p>
         </div>
         <label class="upload"
           >＋ <span id="upload-label">Start my board</span
@@ -104,6 +199,24 @@
         </section>
         <aside>
           <div class="asidehead">
+            <span class="local-wrap">
+              <span class="local">Saved on this device</span>
+              <span class="info-wrap">
+                <button
+                  type="button"
+                  class="info-btn"
+                  data-info
+                  aria-expanded="false"
+                  aria-label="About local save"
+                >
+                  i
+                </button>
+                <div class="info-panel" role="tooltip" tabindex="-1" hidden>
+                  Saved in this browser on this device. Clearing browser data
+                  removes your saved board.
+                </div>
+              </span>
+            </span>
             <h2 class="label-row">
               Your picks
               <span class="info-wrap">
@@ -194,14 +307,17 @@
       <section class="site-workflows" id="workflows" aria-labelledby="workflows-heading">
         <h2 id="workflows-heading">Extension, backups &amp; AI agents</h2>
         <p class="workflows-lead">
-          The board in this tab is the app. Setup below lives in the
+          The board above is the full app: upload or paste images here without
+          installing anything. The browser extension and MCP server are
+          <strong>optional</strong> — use them when you want faster captures or
+          agent access to exported backups. Copy AI prompt does not need an AI API
+          key. Details also live in the
+          <a href="/guides/mcp-setup/">MCP setup guide</a> and
           <a
             href="https://github.com/tolgahanbora/cherrypick"
             rel="noopener noreferrer"
             >GitHub repo</a
-          >
-          — load the extension once, then use these workflows from the sidebar when
-          you have a personal board.
+          >.
         </p>
         <div class="workflow-grid">
           <article class="workflow-card">
@@ -253,12 +369,61 @@
                 <code>mcp-server/example-mcp.json</code>).
               </li>
             </ol>
-            <a
-              class="workflow-link"
-              href="https://github.com/tolgahanbora/cherrypick#ai-agents-mcp"
-              rel="noopener noreferrer"
+            <a class="workflow-link" href="/guides/mcp-setup/"
               >MCP setup &amp; tools</a
             >
+          </article>
+        </div>
+      </section>
+      <section
+        class="site-workflows explore-section"
+        aria-labelledby="explore-tools-heading"
+      >
+        <h2 id="explore-tools-heading">Explore Cherrypick tools</h2>
+        <div class="explore-grid">
+          <article class="explore-card">
+            <h3>Screenshot Annotator</h3>
+            <p>
+              Select useful regions from screenshots and attach clear
+              instructions.
+            </p>
+            <a href="/tools/screenshot-annotator/">Screenshot Annotator →</a>
+          </article>
+          <article class="explore-card">
+            <h3>Visual Design Brief</h3>
+            <p>
+              Combine selected details from different designs into one visual
+              brief.
+            </p>
+            <a href="/tools/visual-design-brief/">Visual Design Brief →</a>
+          </article>
+          <article class="explore-card">
+            <h3>AI Design Prompt</h3>
+            <p>
+              Turn visual references and notes into structured AI coding
+              instructions.
+            </p>
+            <a href="/tools/ai-design-prompt/">AI Design Prompt →</a>
+          </article>
+        </div>
+      </section>
+      <section
+        class="site-workflows explore-section"
+        aria-labelledby="guides-heading"
+      >
+        <h2 id="guides-heading">Guides &amp; tutorials</h2>
+        <div class="explore-grid">
+          <article class="explore-card">
+            <h3>Visual references with Cursor</h3>
+            <p>
+              Export boards and prompts, or connect MCP backups to your agent.
+            </p>
+            <a href="/guides/visual-references-for-cursor/">Read the guide →</a>
+          </article>
+          <article class="explore-card">
+            <h3>MCP setup</h3>
+            <p>Install the read-only Cherrypick MCP server for coding agents.</p>
+            <a href="/guides/mcp-setup/">MCP setup →</a>
           </article>
         </div>
       </section>
@@ -272,6 +437,13 @@
         to hear about new features and improvements.
       </p>
       <footer class="site-meta" aria-label="About the creator">
+        <nav class="site-footer-links" aria-label="Tools and guides">
+          <a href="/tools/screenshot-annotator/">Screenshot Annotator</a>
+          <a href="/tools/visual-design-brief/">Visual Design Brief</a>
+          <a href="/tools/ai-design-prompt/">AI Design Prompt</a>
+          <a href="/guides/visual-references-for-cursor/">Cursor guide</a>
+          <a href="/guides/mcp-setup/">MCP setup</a>
+        </nav>
         <a href="https://tolgahanbora.com">Tolgahan Bora</a>
         <span class="site-meta-sep" aria-hidden="true">·</span>
         <a

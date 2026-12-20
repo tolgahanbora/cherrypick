@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#f8f7f3" />
+    <title>How to Use Visual Design References with Cursor | Cherrypick</title>
+    <meta
+      name="description"
+      content="Step-by-step: build a Cherrypick reference board, export PNG and Copy AI prompt, or connect MCP backups so Cursor can read picks and cropped images."
+    />
+    <link
+      rel="canonical"
+      href="https://cherrypick.tolgahanbora.com/guides/visual-references-for-cursor/"
+    />
+    <meta property="og:type" content="article" />
+    <meta
+      property="og:title"
+      content="How to Use Visual Design References with Cursor | Cherrypick"
+    />
+    <meta
+      property="og:url"
+      content="https://cherrypick.tolgahanbora.com/guides/visual-references-for-cursor/"
+    />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/site-pages.css" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "TechArticle",
+        "headline": "How to use visual references with Cursor",
+        "description": "Cherrypick workflows for Cursor with and without MCP.",
+        "author": { "@type": "Organization", "name": "Cherrypick" },
+        "publisher": {
+          "@type": "Organization",
+          "name": "Cherrypick"
+        },
+        "mainEntityOfPage": "https://cherrypick.tolgahanbora.com/guides/visual-references-for-cursor/"
+      }
+    </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Cherrypick",
+            "item": "https://cherrypick.tolgahanbora.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Visual references for Cursor",
+            "item": "https://cherrypick.tolgahanbora.com/guides/visual-references-for-cursor/"
+          }
+        ]
+      }
+    </script>
+    <script defer src="/js/site-nav.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/"
+        ><span class="cherries" aria-hidden="true">🍒</span>cherrypick</a
+      >
+      <button
+        type="button"
+        class="nav-toggle"
+        data-nav-toggle
+        aria-expanded="false"
+        aria-controls="site-nav"
+      >
+        Menu
+      </button>
+      <nav
+        id="site-nav"
+        class="site-nav"
+        data-site-nav
+        aria-label="Site navigation"
+      >
+        <div class="nav-dropdown" data-nav-dropdown>
+          <button
+            type="button"
+            class="nav-trigger"
+            data-nav-trigger
+            aria-expanded="false"
+            aria-haspopup="true"
+          >
+            Tools
+          </button>
+          <ul class="nav-panel" data-nav-panel hidden>
+            <li>
+              <a href="/tools/screenshot-annotator/">Screenshot Annotator</a>
+            </li>
+            <li>
+              <a href="/tools/visual-design-brief/">Visual Design Brief</a>
+            </li>
+            <li><a href="/tools/ai-design-prompt/">AI Design Prompt</a></li>
+          </ul>
+        </div>
+        <div class="nav-dropdown" data-nav-dropdown>
+          <button
+            type="button"
+            class="nav-trigger"
+            data-nav-trigger
+            aria-expanded="false"
+            aria-haspopup="true"
+          >
+            Guides
+          </button>
+          <ul class="nav-panel" data-nav-panel hidden>
+            <li>
+              <a href="/guides/visual-references-for-cursor/"
+                >Visual References for Cursor</a
+              >
+            </li>
+            <li><a href="/guides/mcp-setup/">MCP Setup</a></li>
+          </ul>
+        </div>
+        <a href="/#workflows">Extension &amp; MCP</a>
+        <a href="/#how-it-works">How it works</a>
+        <a
+          class="nav-gh"
+          href="https://github.com/tolgahanbora/cherrypick"
+          rel="noopener noreferrer"
+          >GitHub</a
+        >
+      </nav>
+    </header>
+    <main class="doc-main guide-main">
+      <h1>How to use visual references with Cursor</h1>
+      <p class="doc-lead">
+        Cursor cannot read Cherrypick data from your browser’s IndexedDB. You
+        share intent by exporting visuals and text (or by pointing the Cherrypick
+        MCP server at <code>.cherrypick</code> backups on disk).
+      </p>
+
+      <nav class="guide-toc" aria-label="Table of contents">
+        <strong>On this page</strong>
+        <ul>
+          <li><a href="#without-mcp">Workflow A — without MCP</a></li>
+          <li><a href="#with-mcp">Workflow B — with MCP</a></li>
+          <li><a href="#example-prompts">Example prompts</a></li>
+          <li><a href="#before-after">Before / after</a></li>
+        </ul>
+      </nav>
+
+      <section class="doc-section" id="without-mcp" aria-labelledby="without-mcp-h">
+        <h2 id="without-mcp-h">Workflow A — without MCP</h2>
+        <ol class="doc-steps">
+          <li>
+            Collect design screenshots (exports, Figma frames, competitor pages).
+          </li>
+          <li>
+            Open <a href="/">Cherrypick</a>, choose <em>Start my board</em>, and
+            import or paste images.
+          </li>
+          <li>
+            Drag regions for each detail. Write specific instructions per pick
+            (spacing, component, color, typography).
+          </li>
+          <li>
+            Use <em>Copy board</em> or <em>Download PNG</em> for the combined
+            visual brief.
+          </li>
+          <li>
+            Set your objective and click <em>Copy AI prompt</em> for structured
+            Markdown (see <a href="/tools/ai-design-prompt/">AI Design Prompt</a>).
+          </li>
+          <li>
+            In Cursor chat or Composer, paste the prompt and attach the PNG (drag
+            into the input or use your client’s image attachment control). Ask
+            Cursor to implement against your existing stack.
+          </li>
+        </ol>
+        <p>
+          This path needs no local MCP install. You refresh references whenever
+          the board changes.
+        </p>
+      </section>
+
+      <section class="doc-section" id="with-mcp" aria-labelledby="with-mcp-h">
+        <h2 id="with-mcp-h">Workflow B — with MCP</h2>
+        <ol class="doc-steps">
+          <li>
+            Build a personal board in Cherrypick with picks and notes.
+          </li>
+          <li>
+            <em>Export backup</em> → save <code>landing.cherrypick</code> (or
+            similar) to a folder such as <code>~/cherrypick-backups</code>.
+          </li>
+          <li>
+            Install and configure the MCP server — full steps in the
+            <a href="/guides/mcp-setup/">MCP setup guide</a>.
+          </li>
+          <li>
+            In Cursor, ask the agent to <code>list_boards</code>, load your board
+            with <code>get_board</code>, fetch crops with
+            <code>get_pick_image</code>, and read <code>get_design_brief</code>.
+          </li>
+          <li>
+            Request implementation in your repo; refer to pick numbers and notes
+            from the backup.
+          </li>
+          <li>
+            Compare the UI to picks; iterate in Cherrypick, re-export backup when
+            references change.
+          </li>
+        </ol>
+        <p>
+          MCP stays read-only: it reads backup files you export; it does not sync
+          live from the open browser tab.
+        </p>
+      </section>
+
+      <section class="doc-section" id="example-prompts" aria-labelledby="example-prompts-h">
+        <h2 id="example-prompts-h">Example prompts</h2>
+        <p><strong>Without MCP (Composer):</strong></p>
+        <pre class="code-block">I attached our Cherrypick board PNG and pasted the design brief below.
+Implement a responsive marketing page in this Next.js app using our existing Tailwind setup.
+Follow pick order: header (01), feature grid (02), pricing (03). Match spacing and hierarchy from the crops, not literal competitor branding.</pre>
+        <p><strong>With MCP enabled:</strong></p>
+        <pre class="code-block">Use Cherrypick MCP: list boards, open landing.cherrypick, fetch get_design_brief and get_pick_image for picks 1–3.
+Implement the hero and pricing section in src/app/page.tsx using our design tokens. Cite which pick each decision comes from.</pre>
+      </section>
+
+      <section class="doc-section" id="before-after" aria-labelledby="before-after-h">
+        <h2 id="before-after-h">Before / after</h2>
+        <p>
+          <strong>Before:</strong> “Make the homepage look more like these three
+          sites” with three full-page screenshots in chat.<br />
+          <strong>After:</strong> A Cherrypick board with six numbered crops and
+          notes (“keep nav density”, “use this card layout”, “accent only on CTA”)
+          plus a Copy AI prompt block Cursor can follow step by step.
+        </p>
+        <p class="doc-cta-row">
+          <a class="btn-primary" href="/#editor">Open Cherrypick</a>
+          <a class="btn-secondary" href="/guides/mcp-setup/">MCP setup</a>
+        </p>
+      </section>
+    </main>
+    <footer class="site-meta" aria-label="Site footer">
+      <nav class="site-footer-links" aria-label="Tools and guides">
+        <a href="/tools/screenshot-annotator/">Screenshot Annotator</a>
+        <a href="/tools/visual-design-brief/">Visual Design Brief</a>
+        <a href="/tools/ai-design-prompt/">AI Design Prompt</a>
+        <a href="/guides/visual-references-for-cursor/">Cursor guide</a>
+        <a href="/guides/mcp-setup/">MCP setup</a>
+      </nav>
+      <p>
+        <a href="https://tolgahanbora.com">Tolgahan Bora</a>
+      </p>
+    </footer>
+  </body>
+</html>

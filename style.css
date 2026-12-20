@@ -1,7 +1,7 @@
 * {
   box-sizing: border-box;
 }
-body.booting main {
+html.js body.booting main {
   visibility: hidden;
 }
 body {
@@ -330,6 +330,11 @@ aside {
 }
 .asidehead {
   border-bottom: 1px solid #e4e2db;
+  flex-wrap: wrap;
+}
+.asidehead .local-wrap {
+  width: 100%;
+  margin-bottom: 4px;
 }
 #count {
   font: 12px monospace;

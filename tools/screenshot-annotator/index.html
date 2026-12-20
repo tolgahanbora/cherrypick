@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#f8f7f3" />
+    <title>Free Online Screenshot Annotator | Cherrypick</title>
+    <meta
+      name="description"
+      content="Select important regions in screenshots, add clear instructions per pick, and export a visual reference board as PNG — processed locally in your browser."
+    />
+    <link
+      rel="canonical"
+      href="https://cherrypick.tolgahanbora.com/tools/screenshot-annotator/"
+    />
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:title"
+      content="Free Online Screenshot Annotator | Cherrypick"
+    />
+    <meta
+      property="og:description"
+      content="Drag rectangles on screenshots, attach notes, and export an annotated reference board. No account, local-first."
+    />
+    <meta
+      property="og:url"
+      content="https://cherrypick.tolgahanbora.com/tools/screenshot-annotator/"
+    />
+    <meta
+      property="og:image"
+      content="https://cherrypick.tolgahanbora.com/docs/cherrypick-demo.gif"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="Free Online Screenshot Annotator | Cherrypick"
+    />
+    <meta
+      name="twitter:description"
+      content="Region selection and notes on screenshots — export PNG boards locally."
+    />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/site-pages.css" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Cherrypick",
+            "item": "https://cherrypick.tolgahanbora.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Screenshot Annotator",
+            "item": "https://cherrypick.tolgahanbora.com/tools/screenshot-annotator/"
+          }
+        ]
+      }
+    </script>
+    <script defer src="/js/site-nav.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/"
+        ><span class="cherries" aria-hidden="true">🍒</span>cherrypick</a
+      >
+      <button
+        type="button"
+        class="nav-toggle"
+        data-nav-toggle
+        aria-expanded="false"
+        aria-controls="site-nav"
+      >
+        Menu
+      </button>
+      <nav
+        id="site-nav"
+        class="site-nav"
+        data-site-nav
+        aria-label="Site navigation"
+      >
+        <div class="nav-dropdown" data-nav-dropdown>
+          <button
+            type="button"
+            class="nav-trigger"
+            data-nav-trigger
+            aria-expanded="false"
+            aria-haspopup="true"
+          >
+            Tools
+          </button>
+          <ul class="nav-panel" data-nav-panel hidden>
+            <li>
+              <a href="/tools/screenshot-annotator/">Screenshot Annotator</a>
+            </li>
+            <li>
+              <a href="/tools/visual-design-brief/">Visual Design Brief</a>
+            </li>
+            <li><a href="/tools/ai-design-prompt/">AI Design Prompt</a></li>
+          </ul>
+        </div>
+        <div class="nav-dropdown" data-nav-dropdown>
+          <button
+            type="button"
+            class="nav-trigger"
+            data-nav-trigger
+            aria-expanded="false"
+            aria-haspopup="true"
+          >
+            Guides
+          </button>
+          <ul class="nav-panel" data-nav-panel hidden>
+            <li>
+              <a href="/guides/visual-references-for-cursor/"
+                >Visual References for Cursor</a
+              >
+            </li>
+            <li><a href="/guides/mcp-setup/">MCP Setup</a></li>
+          </ul>
+        </div>
+        <a href="/#workflows">Extension &amp; MCP</a>
+        <a href="/#how-it-works">How it works</a>
+        <a
+          class="nav-gh"
+          href="https://github.com/tolgahanbora/cherrypick"
+          rel="noopener noreferrer"
+          >GitHub</a
+        >
+      </nav>
+    </header>
+    <main class="doc-main">
+      <div class="doc-hero">
+        <div>
+          <h1>Annotate screenshots online</h1>
+          <p class="doc-lead">
+            Select the important parts of a screenshot, add instructions for each
+            region, and export a visual reference board your team or AI tools can
+            follow. Cherrypick uses rectangle picks and notes — not generic
+            drawing tools.
+          </p>
+          <div class="doc-cta-row">
+            <a class="btn-primary" href="/#editor">Start annotating screenshots</a>
+          </div>
+        </div>
+        <figure class="doc-visual">
+          <img
+            src="/docs/cherrypick-demo.gif"
+            alt="Cherrypick demo: selecting regions from multiple designs and combining picks with notes on one board"
+            width="800"
+            height="450"
+            loading="eager"
+          />
+        </figure>
+      </div>
+
+      <section class="doc-section" aria-labelledby="how-selection-works">
+        <h2 id="how-selection-works">Screenshot region selection</h2>
+        <p>
+          Upload or paste PNG, JPEG, or WebP images, then drag across a source
+          image to define a pick. Each pick stores a cropped detail, its source
+          name, and your instruction. You can reorder picks, undo a removal, and
+          use coordinate entry when you need pixel-perfect crops. Cherrypick does
+          not include freehand drawing, arrows, or floating text labels on the
+          image itself — clarity comes from crops plus notes.
+        </p>
+      </section>
+
+      <section class="doc-section" aria-labelledby="workflow">
+        <h2 id="workflow">Three-step workflow</h2>
+        <ol class="doc-steps">
+          <li>
+            <strong>Add screenshots</strong> — choose <em>Start my board</em>,
+            drag files in, or paste from the clipboard. The browser extension is
+            optional for capturing regions from other sites.
+          </li>
+          <li>
+            <strong>Pick regions</strong> — drag a rectangle on each source.
+            Write what to keep: spacing, typography, layout, or colors.
+          </li>
+          <li>
+            <strong>Export</strong> — <em>Copy board</em> or <em>Download PNG</em>
+            for one combined image; use <em>Copy AI prompt</em> for structured
+            text on a personal board.
+          </li>
+        </ol>
+      </section>
+
+      <section class="doc-section" aria-labelledby="use-cases">
+        <h2 id="use-cases">Common use cases</h2>
+        <ul>
+          <li>
+            <strong>Designers</strong> — highlight typography, grids, and UI
+            patterns for revision rounds without marking up the whole file.
+          </li>
+          <li>
+            <strong>Developers</strong> — show exact components and states next to
+            implementation notes for handoff.
+          </li>
+          <li>
+            <strong>Design feedback</strong> — one board that combines “keep this
+            header” and “change this card” from different screenshots.
+          </li>
+        </ul>
+      </section>
+
+      <section class="doc-section" aria-labelledby="local">
+        <h2 id="local">Local image processing</h2>
+        <p>
+          Cropping, board layout, and PNG export run in your browser. Personal
+          boards are stored in IndexedDB on your device — Cherrypick does not
+          upload your screenshots to a server. Clear browser data can remove a
+          saved board; use <em>Export backup</em> for a portable
+          <code>.cherrypick</code> file.
+        </p>
+      </section>
+
+      <section class="doc-section" aria-labelledby="related">
+        <h2 id="related">Related tools &amp; guides</h2>
+        <div class="doc-cards">
+          <article class="doc-card">
+            <a href="/tools/visual-design-brief/">Visual Design Brief</a>
+            <p>Combine picks from multiple designs into one brief.</p>
+          </article>
+          <article class="doc-card">
+            <a href="/tools/ai-design-prompt/">AI Design Prompt</a>
+            <p>Export Markdown instructions for coding agents.</p>
+          </article>
+          <article class="doc-card">
+            <a href="/guides/visual-references-for-cursor/">Cursor guide</a>
+            <p>Use boards and prompts in Cursor workflows.</p>
+          </article>
+        </div>
+      </section>
+
+      <p class="doc-cta-row">
+        <a class="btn-primary" href="/#editor">Start annotating screenshots</a>
+      </p>
+    </main>
+    <footer class="site-meta" aria-label="Site footer">
+      <nav class="site-footer-links" aria-label="Tools and guides">
+        <a href="/tools/screenshot-annotator/">Screenshot Annotator</a>
+        <a href="/tools/visual-design-brief/">Visual Design Brief</a>
+        <a href="/tools/ai-design-prompt/">AI Design Prompt</a>
+        <a href="/guides/visual-references-for-cursor/">Cursor guide</a>
+        <a href="/guides/mcp-setup/">MCP setup</a>
+      </nav>
+      <p>
+        <a href="https://tolgahanbora.com">Tolgahan Bora</a>
+        <span class="site-meta-sep" aria-hidden="true">·</span>
+        <a
+          href="https://www.linkedin.com/in/tolgahan-bora"
+          rel="noopener noreferrer"
+          >LinkedIn</a
+        >
+      </p>
+    </footer>
+  </body>
+</html>

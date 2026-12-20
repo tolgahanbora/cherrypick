@@ -949,7 +949,16 @@ async function bootstrap() {
   } finally {
     document.body.classList.remove("booting");
   }
-  if (startTour) CherryOnboarding.start();
+  if (location.hash === "#how-it-works") {
+    CherryOnboarding.start({ fromPersonal: boardMode === "personal" });
+    history.replaceState(
+      null,
+      "",
+      `${location.pathname}${location.search}#editor`,
+    );
+  } else if (startTour) {
+    CherryOnboarding.start();
+  }
 }
 function blobToBase64(blob) {
   return new Promise((resolve, reject) => {

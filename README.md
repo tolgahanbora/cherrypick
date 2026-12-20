@@ -195,7 +195,32 @@ python3 -m http.server 4173 --bind 127.0.0.1
 
 Open **http://localhost:4173**.
 
-Cherrypick uses HTML, CSS, and JavaScript. You can also open `index.html` directly, though clipboard access depends on your browser. The app can be hosted on a static hosting service.
+Cherrypick uses HTML, CSS, and JavaScript. Use a local HTTP server (not `file://`) so root-absolute assets and nested routes work reliably.
+
+### Site pages (SEO)
+
+Static directory routes share `/style.css`, `/site-pages.css`, and `/js/site-nav.js`. The editor remains at `/` (`index.html`).
+
+| URL | Purpose |
+| --- | --- |
+| `/` | Reference board editor |
+| `/tools/screenshot-annotator/` | Screenshot region selection tool page |
+| `/tools/visual-design-brief/` | Visual design brief tool page |
+| `/tools/ai-design-prompt/` | Copy AI prompt tool page |
+| `/guides/visual-references-for-cursor/` | Cursor workflow guide |
+| `/guides/mcp-setup/` | MCP installation guide |
+
+Also at the site root: `robots.txt`, `sitemap.xml`, `404.html`.
+
+Hosting must serve `index.html` for directory paths (e.g. `tools/screenshot-annotator/index.html` → `/tools/screenshot-annotator/`). Most static hosts (Netlify, Cloudflare Pages, nginx `try_files`, GitHub Pages with folders) do this by default.
+
+### Post-deployment checklist
+
+1. Open each canonical URL on production and hard-refresh (including nested tool/guide paths).
+2. Confirm `https://cherrypick.tolgahanbora.com/robots.txt` and `…/sitemap.xml`.
+3. Verify unique `<title>` and meta description per route; canonical matches sitemap.
+4. In Google Search Console (if configured), submit the sitemap and inspect the homepage + one tool URL.
+5. Smoke-test the editor: import, paste, picks, PNG export, Copy AI prompt, backup export — unchanged from pre-SEO release.
 
 ## Your workspace stays in your browser
 

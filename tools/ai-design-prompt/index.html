@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#f8f7f3" />
+    <title>AI UI Design Prompt Generator | Cherrypick</title>
+    <meta
+      name="description"
+      content="Turn visual reference picks and notes into structured Markdown for AI coding tools. No API key — copy text from the browser, attach PNG or MCP for images."
+    />
+    <link
+      rel="canonical"
+      href="https://cherrypick.tolgahanbora.com/tools/ai-design-prompt/"
+    />
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:title"
+      content="AI UI Design Prompt Generator | Cherrypick"
+    />
+    <meta
+      property="og:url"
+      content="https://cherrypick.tolgahanbora.com/tools/ai-design-prompt/"
+    />
+    <meta
+      property="og:image"
+      content="https://cherrypick.tolgahanbora.com/docs/cherrypick-demo.gif"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/site-pages.css" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Cherrypick",
+            "item": "https://cherrypick.tolgahanbora.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "AI Design Prompt",
+            "item": "https://cherrypick.tolgahanbora.com/tools/ai-design-prompt/"
+          }
+        ]
+      }
+    </script>
+    <script defer src="/js/site-nav.js"></script>
+    <script defer src="/js/seo-sample-prompt.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/"
+        ><span class="cherries" aria-hidden="true">🍒</span>cherrypick</a
+      >
+      <button
+        type="button"
+        class="nav-toggle"
+        data-nav-toggle
+        aria-expanded="false"
+        aria-controls="site-nav"
+      >
+        Menu
+      </button>
+      <nav
+        id="site-nav"
+        class="site-nav"
+        data-site-nav
+        aria-label="Site navigation"
+      >
+        <div class="nav-dropdown" data-nav-dropdown>
+          <button
+            type="button"
+            class="nav-trigger"
+            data-nav-trigger
+            aria-expanded="false"
+            aria-haspopup="true"
+          >
+            Tools
+          </button>
+          <ul class="nav-panel" data-nav-panel hidden>
+            <li>
+              <a href="/tools/screenshot-annotator/">Screenshot Annotator</a>
+            </li>
+            <li>
+              <a href="/tools/visual-design-brief/">Visual Design Brief</a>
+            </li>
+            <li><a href="/tools/ai-design-prompt/">AI Design Prompt</a></li>
+          </ul>
+        </div>
+        <div class="nav-dropdown" data-nav-dropdown>
+          <button
+            type="button"
+            class="nav-trigger"
+            data-nav-trigger
+            aria-expanded="false"
+            aria-haspopup="true"
+          >
+            Guides
+          </button>
+          <ul class="nav-panel" data-nav-panel hidden>
+            <li>
+              <a href="/guides/visual-references-for-cursor/"
+                >Visual References for Cursor</a
+              >
+            </li>
+            <li><a href="/guides/mcp-setup/">MCP Setup</a></li>
+          </ul>
+        </div>
+        <a href="/#workflows">Extension &amp; MCP</a>
+        <a href="/#how-it-works">How it works</a>
+        <a
+          class="nav-gh"
+          href="https://github.com/tolgahanbora/cherrypick"
+          rel="noopener noreferrer"
+          >GitHub</a
+        >
+      </nav>
+    </header>
+    <main class="doc-main">
+      <div class="doc-hero">
+        <div>
+          <h1>Create AI design prompts from visual references</h1>
+          <p class="doc-lead">
+            On a personal board with picks, Cherrypick’s <strong>Copy AI
+            prompt</strong> button builds Markdown from your objective, pick order,
+            notes, and crop metadata. It runs entirely in the browser — no AI API
+            key and no server call.
+          </p>
+          <div class="doc-cta-row">
+            <a class="btn-primary" href="/#editor">Create your AI design prompt</a>
+          </div>
+        </div>
+        <figure class="doc-visual">
+          <img
+            src="/docs/cherrypick-demo.gif"
+            alt="Cherrypick board with numbered picks used as visual references for AI instructions"
+            width="800"
+            height="450"
+            loading="eager"
+          />
+        </figure>
+      </div>
+
+      <section class="doc-section" aria-labelledby="how">
+        <h2 id="how">How Copy AI prompt works</h2>
+        <ol class="doc-steps">
+          <li>Choose <em>Start my board</em> and add screenshots.</li>
+          <li>Create picks and write a specific instruction for each.</li>
+          <li>
+            Set <em>Objective for AI tools</em> (for example “Build a responsive
+            SaaS landing page.”).
+          </li>
+          <li>
+            Click <em>Copy AI prompt</em> — text lands on the clipboard. Images are
+            <em>not</em> embedded in that text.
+          </li>
+          <li>
+            Paste the prompt into Cursor, Claude, or ChatGPT. Attach
+            <em>Copy board</em> / <em>Download PNG</em> output for visuals, or use
+            <a href="/guides/mcp-setup/">MCP</a> for agent-side pick images.
+          </li>
+        </ol>
+      </section>
+
+      <section class="doc-section" aria-labelledby="sample">
+        <h2 id="sample">Sample structured prompt</h2>
+        <p>
+          This matches the format generated by the live app (pick numbers, source
+          names, instructions, normalized crop rectangles):
+        </p>
+        <div class="sample-prompt-wrap">
+          <label class="visually-hidden" for="sample-prompt"
+            >Sample AI design prompt</label
+          >
+          <textarea
+            id="sample-prompt"
+            class="sample-prompt"
+            readonly
+            aria-readonly="true"
+          ></textarea>
+          <button type="button" id="copy-sample-prompt" class="copy-sample">
+            Copy sample prompt
+          </button>
+        </div>
+      </section>
+
+      <section class="doc-section" aria-labelledby="clarity">
+        <h2 id="clarity">Text vs images</h2>
+        <ul>
+          <li>
+            <strong>No API required</strong> — prompt assembly is local
+            JavaScript.
+          </li>
+          <li>
+            <strong>Clipboard is text-only</strong> — export PNG separately or use
+            MCP <code>get_pick_image</code> when an agent needs pixels.
+          </li>
+          <li>
+            <strong>MCP is optional</strong> — many teams paste PNG + prompt
+            manually; see the
+            <a href="/guides/visual-references-for-cursor/">Cursor guide</a>.
+          </li>
+        </ul>
+      </section>
+
+      <section class="doc-section" aria-labelledby="related">
+        <h2 id="related">Guides</h2>
+        <div class="doc-cards">
+          <article class="doc-card">
+            <a href="/guides/visual-references-for-cursor/"
+              >Visual references with Cursor</a
+            >
+          </article>
+          <article class="doc-card">
+            <a href="/guides/mcp-setup/">MCP setup</a>
+          </article>
+        </div>
+      </section>
+
+      <p class="doc-cta-row">
+        <a class="btn-primary" href="/#editor">Create your AI design prompt</a>
+      </p>
+    </main>
+    <footer class="site-meta" aria-label="Site footer">
+      <nav class="site-footer-links" aria-label="Tools and guides">
+        <a href="/tools/screenshot-annotator/">Screenshot Annotator</a>
+        <a href="/tools/visual-design-brief/">Visual Design Brief</a>
+        <a href="/tools/ai-design-prompt/">AI Design Prompt</a>
+        <a href="/guides/visual-references-for-cursor/">Cursor guide</a>
+        <a href="/guides/mcp-setup/">MCP setup</a>
+      </nav>
+      <p>
+        <a href="https://tolgahanbora.com">Tolgahan Bora</a>
+        <span class="site-meta-sep" aria-hidden="true">·</span>
+        <a
+          href="https://www.linkedin.com/in/tolgahan-bora"
+          rel="noopener noreferrer"
+          >LinkedIn</a
+        >
+      </p>
+    </footer>
+  </body>
+</html>
