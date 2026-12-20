@@ -24,6 +24,7 @@ export function createBridgeServer(options = {}) {
   const pairingSecret =
     options.pairingSecret ?? crypto.randomBytes(32).toString("hex");
   const snapshotDir = options.snapshotDir ?? resolveSnapshotDir();
+  const payloadLimit = options.maxPayloadBytes ?? maxPayloadBytes();
   const rootReal = fs.realpathSync.native(snapshotDir);
   fs.mkdirSync(rootReal, { recursive: true });
 
@@ -44,13 +45,18 @@ export function createBridgeServer(options = {}) {
     return recent.length <= 30;
   }
 
-  function readBody(req, limit) {
+  function readBody(req, limit, res) {
     return new Promise((resolve, reject) => {
       const chunks = [];
       let size = 0;
+      let rejected = false;
       req.on("data", (c) => {
         size += c.length;
-        if (size > limit) {
+        if (size > limit && !rejected) {
+          rejected = true;
+          if (res && !res.writableEnded) {
+            json(res, 413, { error: "payload_too_large" });
+          }
           reject(new Error("Payload too large."));
           req.destroy();
           return;
@@ -151,7 +157,13 @@ export function createBridgeServer(options = {}) {
           json(res, 401, { error: "unauthorized" });
           return;
         }
-        const raw = await readBody(req, maxPayloadBytes());
+        const declaredLen = Number(req.headers["content-length"] || 0);
+        if (declaredLen > payloadLimit) {
+          json(res, 413, { error: "payload_too_large" });
+          req.resume();
+          return;
+        }
+        const raw = await readBody(req, payloadLimit, res);
         let payload;
         try {
           payload = JSON.parse(raw);
@@ -211,6 +223,11 @@ export function createBridgeServer(options = {}) {
 
       json(res, 404, { error: "not_found" });
     } catch (err) {
+      if (res.writableEnded) return;
+      if (err?.message === "Payload too large.") {
+        json(res, 413, { error: "payload_too_large" });
+        return;
+      }
       json(res, 500, { error: err.message || "server_error" });
     }
   });

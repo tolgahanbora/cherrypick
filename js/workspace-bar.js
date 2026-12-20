@@ -2,10 +2,21 @@
 
 const CherryWorkspaceBar = (() => {
   let wired = false;
+  let personalMode = false;
+
+  function setPersonalMode(on) {
+    personalMode = !!on;
+    const bar = document.getElementById("workspace-bar");
+    if (bar && !personalMode) bar.hidden = true;
+    else if (personalMode) void refresh();
+  }
 
   async function refresh() {
     const bar = document.getElementById("workspace-bar");
-    if (!bar || !window.CherryStorage?.getWorkspace) return;
+    if (!personalMode || !bar || !window.CherryStorage?.getWorkspace) {
+      if (bar) bar.hidden = true;
+      return;
+    }
     const ws = await CherryStorage.getWorkspace();
     const projectSel = document.getElementById("project-switcher");
     const boardSel = document.getElementById("board-switcher");
@@ -55,5 +66,7 @@ const CherryWorkspaceBar = (() => {
     });
   }
 
-  return { refresh, wire };
+  window.CherryWorkspaceBar = { refresh, wire, setPersonalMode };
+
+  return { refresh, wire, setPersonalMode };
 })();

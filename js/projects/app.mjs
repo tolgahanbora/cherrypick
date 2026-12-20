@@ -1,4 +1,11 @@
 import { PROJECT_TEMPLATES, projectFromTemplate } from "/lib/workspace-model.mjs";
+import {
+  parseProjectSnapshotText,
+  detectProjectImportConflicts,
+  remapProjectSnapshotAsCopy,
+  parseBoardBackupText,
+  boardBackupToBoardRecord,
+} from "/lib/project-import.mjs";
 
 const $ = (id) => document.getElementById(id);
 
@@ -146,7 +153,80 @@ async function createFromTemplate() {
   status(`Template “${t.name}” created.`);
 }
 
+async function importProjectFile(file) {
+  if (!file) return;
+  let snapshot;
+  try {
+    snapshot = parseProjectSnapshotText(await file.text());
+  } catch (e) {
+    status(e.message || "Invalid import.");
+    return;
+  }
+  const projects = await CherryStorage.listProjects({ includeArchived: true });
+  const boardIds = await CherryStorage.listAllBoardIds();
+  const conflicts = detectProjectImportConflicts(snapshot, {
+    projectIds: new Set(projects.map((p) => p.id)),
+    boardIds: new Set(boardIds),
+  });
+  if (conflicts.hasConflict) {
+    const ok = confirm(
+      "This file conflicts with existing project or board IDs on this device.\n\nImport as a separate copy with new IDs?",
+    );
+    if (!ok) {
+      status("Import cancelled.");
+      return;
+    }
+    snapshot = remapProjectSnapshotAsCopy(snapshot);
+  }
+  try {
+    const id = await CherryStorage.applyProjectImport(snapshot);
+    await CherryStorage.setActiveProjectAndBoard(
+      id,
+      snapshot.project.boardIds[0],
+    );
+    await render();
+    status(`Imported “${snapshot.project.name}”.`);
+  } catch (e) {
+    status(e.message || "Import failed.");
+  }
+}
+
+async function importBoardFile(file) {
+  const ws = await CherryStorage.getWorkspace();
+  let payload;
+  try {
+    payload = parseBoardBackupText(await file.text());
+  } catch (e) {
+    status(e.message || "Invalid board backup.");
+    return;
+  }
+  const boardId = crypto.randomUUID();
+  const { board, blobEntries } = boardBackupToBoardRecord(
+    payload,
+    ws.activeProjectId,
+    boardId,
+    "Imported board",
+  );
+  try {
+    await CherryStorage.importBoardIntoProject(ws.activeProjectId, board, blobEntries);
+    await render();
+    status("Board imported into active project.");
+  } catch (e) {
+    status(e.message || "Board import failed.");
+  }
+}
+
 function bind() {
+  $("import-project")?.addEventListener("change", (e) => {
+    const f = e.target.files?.[0];
+    e.target.value = "";
+    const name = (f?.name || "").toLowerCase();
+    if (name.endsWith(".cherrypick") && !name.endsWith(".cherrypick-project")) {
+      void importBoardFile(f);
+      return;
+    }
+    void importProjectFile(f);
+  });
   $("new-project")?.addEventListener("click", async () => {
     const name = prompt("Project name");
     if (!name?.trim()) return;

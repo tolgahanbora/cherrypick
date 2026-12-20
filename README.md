@@ -1,12 +1,35 @@
 # 🍒 Cherrypick
 
-**The header from A. The pricing from B. The colors from C.**
+**Visual references for AI-assisted development.**
 
-A free, local-first visual reference board for designers, developers, and AI coding tools. Pick regions from screenshots, add instructions, and export one annotated PNG.
+Crop regions from screenshots, add instructions, and share one annotated board — locally in your browser, no account.
 
-![Cherrypick demo — select details from three designs and combine them into one annotated reference board](docs/cherrypick-demo.gif)
+**Live app:** [cherrypick.tolgahanbora.com](https://cherrypick.tolgahanbora.com/) · **Repo:** [github.com/tolgahanbora/cherrypick](https://github.com/tolgahanbora/cherrypick)
 
-## What’s new in the editor
+![Cherrypick demo](docs/cherrypick-demo.gif)
+
+## Quick start
+
+1. Open the [reference board](https://cherrypick.tolgahanbora.com/).
+2. **Start my board** → upload or paste PNG / JPEG / WebP.
+3. Drag a rectangle on the image → add a note.
+4. **Download PNG** or **Copy AI prompt**.
+
+Optional: [Projects](https://cherrypick.tolgahanbora.com/projects/), [Compare](https://cherrypick.tolgahanbora.com/compare/), [MCP](#ai-agents-mcp), [extension](#browser-extension-region-capture).
+
+> **Release status:** `1.0.0-beta.1` — see [CHANGELOG.md](CHANGELOG.md), [PRODUCTION-READINESS.md](PRODUCTION-READINESS.md).
+
+## Main workflows
+
+| Area | Link | Purpose |
+| --- | --- | --- |
+| Reference board | `/` | Picks, notes, PNG, AI prompt |
+| Projects | `/projects/` | Multiple boards per product |
+| Compare | `/compare/` | Reference vs implementation review |
+| AI / MCP | [guides](https://cherrypick.tolgahanbora.com/guides/mcp-setup/) | Backups + read-only MCP server |
+| Tools & guides | `/tools/*` | SEO docs and tutorials |
+
+## Editor capabilities
 
 - **Capture screen** — `getDisplayMedia` in supported desktop browsers (no extension); one still frame imported as a source.
 - **Pick annotations** — arrows, shapes, freehand, highlights, numbered markers, and text on each crop (vector data, non-destructive).
@@ -34,11 +57,35 @@ Manual `.cherrypick` board export still works and remains compatible with existi
 4. Align manually, run **pixel diff** (changed pixel % is not a design score), compare design tokens, add **review regions**.
 5. **Copy review prompt** or export `.cherrypick-compare` for MCP (`list_comparisons`, `get_design_review_brief`, `get_comparison_images`, …).
 
-Comparison sessions persist in IndexedDB (DB v2) separately from your board.
+Comparison sessions persist in IndexedDB (per project) separately from board blobs.
 
 **Comparison modes:** side by side, overlay, slider, pixel diff, blink (manual). **Alignment:** uniform scale per side; offset/crop fields exist in the data model but the UI is still minimal — align carefully before diffing.
 
 **Limitations:** changed pixel percentage measures RGB deltas, not design correctness. Cherrypick does not call external vision APIs. Very large images are downsampled for diff (max edge 1200px). Pan/zoom sync is partial in the current UI.
+
+## Testing
+
+```sh
+node --test tests/*.test.mjs
+cd mcp-server && npm ci && npm run build && npm test
+cd local-bridge && npm test
+node scripts/validate-routes.mjs
+```
+
+See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Architecture (short)
+
+- **Web:** static HTML/CSS/JS, IndexedDB v3 (`storage.js`)
+- **MCP:** Node 20 stdio server (`mcp-server/`)
+- **Bridge:** optional loopback sync (`local-bridge/`)
+- **Extension:** MV3, localhost import (`extension/`)
+
+## License
+
+MIT — [LICENSE](LICENSE)
+
+---
 
 ## Show exactly what you want to build
 

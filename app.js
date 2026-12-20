@@ -312,6 +312,9 @@ function syncChrome() {
   if (localWrap) localWrap.hidden = boardMode !== "personal";
   const demoBanner = $("demo-banner");
   if (demoBanner) demoBanner.hidden = boardMode !== "demo";
+  const mcpBtn = $("mcp-sync-open");
+  if (mcpBtn) mcpBtn.hidden = boardMode !== "personal";
+  window.CherryWorkspaceBar?.setPersonalMode?.(boardMode === "personal");
 }
 function clearUndoOffers() {
   clearTimeout(undoTimer);
@@ -524,6 +527,7 @@ function addPick(box, note = "") {
   picks.push(pick);
   renderSource();
   renderPicks();
+  syncChrome();
   status("Pick added.");
   schedulePersist({ quiet: false });
   CherryOnboarding.pickAdded?.(pick);
@@ -1262,15 +1266,17 @@ if (aiObjective) {
     } catch {}
   });
 }
-$("copy-ai-prompt")?.addEventListener("click", async () => {
-  try {
-    await navigator.clipboard.writeText(buildAiPromptMarkdown());
-    status(
-      "AI prompt copied. Images are not included — use Copy board, PNG, or MCP.",
+$("copy-ai-prompt")?.addEventListener("click", () => {
+  void navigator.clipboard
+    .writeText(buildAiPromptMarkdown())
+    .then(() =>
+      status(
+        "AI prompt copied. Images are not included — use Copy board, PNG, or MCP.",
+      ),
+    )
+    .catch(() =>
+      status("Clipboard unavailable. Allow clipboard access or copy manually."),
     );
-  } catch {
-    status("Clipboard unavailable. Allow clipboard access or copy manually.");
-  }
 });
 $("undo-remove")?.addEventListener("click", undoRemove);
 $("export-backup")?.addEventListener("click", exportBackupFile);

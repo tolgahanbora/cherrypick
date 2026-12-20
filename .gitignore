@@ -2,3 +2,6 @@
 mcp-server/node_modules/
 mcp-server/dist/
 extension/node_modules/
+*.tgz
+extension/cherrypick-capture.zip
+mcp-server/cherrypick-mcp-server-*.tgz

@@ -81,6 +81,51 @@ test("accepts valid snapshot", async () => {
   await bridge.close();
 });
 
+test("rejects oversized payload", async () => {
+  const { bridge, base } = await startBridge({ maxPayloadBytes: 200 });
+  const body = JSON.stringify({
+    cherrypickProject: 1,
+    project: { id: "big", revision: 1, name: "x".repeat(4000) },
+    boards: [],
+    comparisons: [],
+  });
+  const res = await fetch(`${base}/v1/sync`, {
+    method: "POST",
+    headers: {
+      Origin: ORIGIN,
+      Authorization: "Bearer test-secret-abc",
+      "Content-Type": "application/json",
+    },
+    body,
+  });
+  assert.ok(res.status >= 400);
+  await bridge.close();
+});
+
+test("rejects after pairing revoked", async () => {
+  const { bridge, base } = await startBridge();
+  await fetch(`${base}/v1/revoke`, {
+    method: "POST",
+    headers: { Authorization: "Bearer test-secret-abc" },
+  });
+  const res = await fetch(`${base}/v1/sync`, {
+    method: "POST",
+    headers: {
+      Origin: ORIGIN,
+      Authorization: "Bearer test-secret-abc",
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      cherrypickProject: 1,
+      project: { id: "p3", revision: 1 },
+      boards: [],
+      comparisons: [],
+    }),
+  });
+  assert.equal(res.status, 401);
+  await bridge.close();
+});
+
 test("rejects stale revision", async () => {
   const { bridge, base } = await startBridge();
   const headers = {

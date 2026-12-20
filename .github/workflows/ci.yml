@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: [20, 22]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+          cache-dependency-path: mcp-server/package-lock.json
+      - name: Root unit tests
+        run: node --test tests/*.test.mjs
+      - name: Extension tests
+        run: node --test extension/test/*.test.js
+      - name: Local bridge tests
+        run: npm test
+        working-directory: local-bridge
+      - name: MCP build and test
+        run: |
+          cd mcp-server
+          npm ci
+          npm run build
+          npm test
+      - name: Validate SEO routes
+        run: node scripts/validate-routes.mjs
+      - name: Root unit tests (import)
+        run: node --test tests/project-import.test.mjs
+      - name: MCP package pack
+        run: |
+          cd mcp-server
+          npm pack
+          test -f cherrypick-mcp-server-1.0.0-beta.1.tgz
+      - name: Install Playwright (Chromium)
+        run: npx playwright install chromium
+      - name: E2E (Chromium)
+        run: npx playwright test --project=chromium

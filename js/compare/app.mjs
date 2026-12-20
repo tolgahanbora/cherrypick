@@ -49,7 +49,13 @@ async function setImage(side, blob) {
   const field = side === "ref" ? "referenceImageKey" : "implementationImageKey";
   pair[field] = key;
   session.updatedAt = Date.now();
-  await persist({ [key]: blob });
+  clearTimeout(persistTimer);
+  try {
+    await CherryStorage.saveComparisonSession(session, { [key]: blob });
+  } catch {
+    status("Could not save comparison session locally.");
+    return;
+  }
   imageCache.delete(key);
   await render();
 }
@@ -589,10 +595,12 @@ function bind() {
     void render();
     void persist();
   };
-  $("copy-review-prompt").onclick = async () => {
+  $("copy-review-prompt").onclick = () => {
     const md = buildReviewBriefMarkdown(session, { includeDiff: true });
-    await navigator.clipboard.writeText(md);
-    status("Review prompt copied.");
+    void navigator.clipboard
+      .writeText(md)
+      .then(() => status("Review prompt copied."))
+      .catch(() => status("Clipboard unavailable."));
   };
   $("export-markdown").onclick = $("copy-review-prompt").onclick;
   $("import-backup")?.addEventListener("change", (e) => {

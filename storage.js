@@ -421,7 +421,11 @@ const CherryStorage = (() => {
     const tx = db.transaction([PROJECTS, BOARDS, META], "readwrite");
     tx.objectStore(PROJECTS).put(project, project.id);
     tx.objectStore(BOARDS).put(board, board.id);
-    const ws = await metaGet(db, WORKSPACE_KEY);
+    const ws = await new Promise((resolve, reject) => {
+      const req = tx.objectStore(META).get(WORKSPACE_KEY);
+      req.onsuccess = () => resolve(req.result ?? null);
+      req.onerror = () => reject(req.error);
+    });
     if (ws) {
       ws.activeProjectId = project.id;
       ws.activeBoardId = board.id;
@@ -631,7 +635,86 @@ const CherryStorage = (() => {
     };
   }
 
-  return {
+  async function listAllBoardIds() {
+    await ensureMigrated();
+    const db = await open();
+    const boards = await storeGetAll(db, BOARDS);
+    db.close();
+    return boards.map((b) => b.id);
+  }
+
+  function bytesFromB64(b64, type) {
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new Blob([bytes], { type: type || "image/png" });
+  }
+
+  async function applyProjectImport(snapshot) {
+    await ensureMigrated();
+    const db = await open();
+    const existingProject = await storeGet(db, PROJECTS, snapshot.project.id);
+    if (existingProject) {
+      db.close();
+      throw new Error("Project id already exists. Import as a copy instead.");
+    }
+    const boards = await storeGetAll(db, BOARDS);
+    for (const b of snapshot.boards) {
+      if (boards.some((x) => x.id === b.id)) {
+        db.close();
+        throw new Error("Board id conflict. Import as a copy instead.");
+      }
+    }
+    const index = (await metaGet(db, COMPARISON_INDEX_KEY)) || {
+      v: 1,
+      activeId: null,
+      ids: [],
+    };
+    const tx = db.transaction(
+      [PROJECTS, BOARDS, BLOBS, COMPARISONS, META],
+      "readwrite",
+    );
+    tx.objectStore(PROJECTS).put(snapshot.project, snapshot.project.id);
+    for (const board of snapshot.boards) {
+      tx.objectStore(BOARDS).put(board, board.id);
+    }
+    const blobs = tx.objectStore(BLOBS);
+    for (const [key, b64] of Object.entries(snapshot.images || {})) {
+      blobs.put(bytesFromB64(b64), key);
+    }
+    for (const session of snapshot.comparisons || []) {
+      tx.objectStore(COMPARISONS).put(session, session.id);
+      if (!index.ids.includes(session.id)) index.ids.push(session.id);
+    }
+    tx.objectStore(META).put(index, COMPARISON_INDEX_KEY);
+    await txDone(tx);
+    db.close();
+    return snapshot.project.id;
+  }
+
+  async function importBoardIntoProject(projectId, boardRecord, blobEntries) {
+    await ensureMigrated();
+    const project = await getProject(projectId);
+    if (!project) throw new Error("Project not found.");
+    const db = await open();
+    const existing = await storeGet(db, BOARDS, boardRecord.id);
+    if (existing) {
+      db.close();
+      throw new Error("Board id already exists.");
+    }
+    const tx = db.transaction([BOARDS, BLOBS, PROJECTS], "readwrite");
+    for (const { key, data, type } of blobEntries) {
+      tx.objectStore(BLOBS).put(new Blob([data], { type }), key);
+    }
+    tx.objectStore(BOARDS).put(boardRecord, boardRecord.id);
+    project.boardIds.push(boardRecord.id);
+    project.updatedAt = Date.now();
+    tx.objectStore(PROJECTS).put(project, projectId);
+    await txDone(tx);
+    db.close();
+  }
+
+  const api = {
     load,
     loadWithBlobs,
     loadBoardRecord,
@@ -658,5 +741,10 @@ const CherryStorage = (() => {
     moveBoardToProject,
     buildProjectSnapshot,
     ensureMigrated,
+    listAllBoardIds,
+    applyProjectImport,
+    importBoardIntoProject,
   };
+  if (typeof globalThis !== "undefined") globalThis.CherryStorage = api;
+  return api;
 })();

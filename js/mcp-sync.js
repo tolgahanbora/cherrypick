@@ -156,8 +156,14 @@ const CherryMcpSync = (() => {
       $("mcp-sync-dialog")?.removeAttribute("hidden");
       void checkStatus();
     });
-    $("mcp-sync-close")?.addEventListener("click", () => {
-      $("mcp-sync-dialog")?.setAttribute("hidden", "");
+    const dialog = $("mcp-sync-dialog");
+    const closeDialog = () => dialog?.setAttribute("hidden", "");
+    $("mcp-sync-close")?.addEventListener("click", closeDialog);
+    dialog?.addEventListener("click", (e) => {
+      if (e.target === dialog) closeDialog();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && dialog && !dialog.hasAttribute("hidden")) closeDialog();
     });
     $("mcp-sync-connect")?.addEventListener("click", () => void connect());
     $("mcp-sync-disconnect")?.addEventListener("click", disconnect);
