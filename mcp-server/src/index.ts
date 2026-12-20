@@ -9,8 +9,16 @@ import {
   pickViews,
 } from "./backup.js";
 import { listBoardSummaries, loadBoard } from "./boards.js";
+import { aggregateBoardDesignTokens } from "./board-tokens.js";
 import { buildDesignBrief } from "./brief.js";
+import { cropPickWithAnnotations } from "./annotations-render.js";
 import { cropPickImage } from "./crop.js";
+import {
+  annotationSummary,
+  normalizePickAnnotations,
+  pickDesignTokens,
+} from "./pick-fields.js";
+import sharp from "sharp";
 import { log } from "./log.js";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -140,13 +148,171 @@ export function createServer(): McpServer {
     {
       board: z.string(),
       objective: z.string().optional(),
+      includeAnnotations: z.boolean().optional(),
+      includeDesignTokens: z.boolean().optional(),
+      includeDimensions: z.boolean().optional(),
     },
-    async ({ board, objective }) => {
+    async ({
+      board,
+      objective,
+      includeAnnotations,
+      includeDesignTokens,
+      includeDimensions,
+    }) => {
       try {
         const root = getBackupRoot();
         const loaded = await loadBoard(root, board);
-        const md = buildDesignBrief(loaded.payload, objective);
+        const md = buildDesignBrief(loaded.payload, {
+          objective,
+          includeAnnotations,
+          includeDesignTokens,
+          includeDimensions,
+        });
         return textContent(md);
+      } catch (err) {
+        return toolError(err instanceof Error ? err.message : String(err));
+      }
+    },
+  );
+
+  server.tool(
+    "get_pick_annotations",
+    "Return structured annotations for one pick (empty for older backups).",
+    {
+      board: z.string(),
+      pickId: z.number().int().positive(),
+    },
+    async ({ board, pickId }) => {
+      try {
+        const root = getBackupRoot();
+        const loaded = await loadBoard(root, board);
+        const { pick, view } = findPick(loaded.payload, pickId);
+        const layer = normalizePickAnnotations(pick.annotations);
+        return textContent(
+          JSON.stringify(
+            {
+              board: loaded.id,
+              pickId: view.id,
+              displayNumber: view.displayNumber,
+              annotations: layer,
+              descriptions: annotationSummary(layer),
+            },
+            null,
+            2,
+          ),
+        );
+      } catch (err) {
+        return toolError(err instanceof Error ? err.message : String(err));
+      }
+    },
+  );
+
+  server.tool(
+    "get_pick_design_tokens",
+    "Return stored design tokens for a pick from backup export.",
+    {
+      board: z.string(),
+      pickId: z.number().int().positive(),
+    },
+    async ({ board, pickId }) => {
+      try {
+        const root = getBackupRoot();
+        const loaded = await loadBoard(root, board);
+        const { pick, view } = findPick(loaded.payload, pickId);
+        const tokens = pickDesignTokens(pick);
+        if (!tokens) {
+          return textContent(
+            JSON.stringify({
+              board: loaded.id,
+              pickId: view.id,
+              status: "unavailable",
+              message: "No design tokens stored on this pick. Re-export backup from Cherrypick after extraction.",
+            }),
+          );
+        }
+        return textContent(
+          JSON.stringify(
+            {
+              board: loaded.id,
+              pickId: view.id,
+              status: "ok",
+              tokens,
+            },
+            null,
+            2,
+          ),
+        );
+      } catch (err) {
+        return toolError(
+          err instanceof Error ? err.message : String(err),
+        );
+      }
+    },
+  );
+
+  server.tool(
+    "get_board_design_tokens",
+    "Aggregate palette colors across picks with stored tokens.",
+    { board: z.string() },
+    async ({ board }) => {
+      try {
+        const root = getBackupRoot();
+        const loaded = await loadBoard(root, board);
+        const body = aggregateBoardDesignTokens(loaded.payload);
+        return textContent(
+          JSON.stringify({ board: loaded.id, ...body }, null, 2),
+        );
+      } catch (err) {
+        return toolError(err instanceof Error ? err.message : String(err));
+      }
+    },
+  );
+
+  server.tool(
+    "get_annotated_pick_image",
+    "Return cropped pick PNG with vector annotations rendered when present.",
+    {
+      board: z.string(),
+      pickId: z.number().int().positive(),
+    },
+    async ({ board, pickId }) => {
+      try {
+        const root = getBackupRoot();
+        const loaded = await loadBoard(root, board);
+        const { pick, view } = findPick(loaded.payload, pickId);
+        const source = loaded.payload.board.sources[pick.source];
+        const input = Buffer.from(source.data, "base64");
+        const layer = normalizePickAnnotations(pick.annotations);
+        if (!layer.items.length) {
+          const image = await cropPickImage(source, pick);
+          return {
+            content: [
+              {
+                type: "text" as const,
+                text: `Pick ${view.displayNumber} has no annotations; returning plain crop.`,
+              },
+              {
+                type: "image" as const,
+                data: image.data,
+                mimeType: image.mimeType,
+              },
+            ],
+          };
+        }
+        const image = await cropPickWithAnnotations(sharp, input, pick);
+        return {
+          content: [
+            {
+              type: "text" as const,
+              text: `Pick ${view.displayNumber} (${view.sourceName}) annotated crop.`,
+            },
+            {
+              type: "image" as const,
+              data: image.data,
+              mimeType: image.mimeType,
+            },
+          ],
+        };
       } catch (err) {
         return toolError(err instanceof Error ? err.message : String(err));
       }

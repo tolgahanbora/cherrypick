@@ -712,6 +712,160 @@ body.over .stage {
   }
 }
 
+.heading-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: stretch;
+}
+.upload-like {
+  border: 1px solid #cac9bf;
+  background: #fffefb;
+  border-radius: 6px;
+  padding: 10px 14px;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.pick-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 0 16px 14px;
+}
+.pick-actions button {
+  font: inherit;
+  font-size: 12px;
+  text-decoration: underline;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  padding: 2px 4px;
+}
+.ai-prompt-options {
+  border: 0;
+  margin: 12px 0;
+  padding: 0;
+  font-size: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+.ai-prompt-options legend {
+  width: 100%;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: #34342966;
+}
+.modal[hidden] {
+  display: none !important;
+}
+.modal-card {
+  width: min(960px, 100%);
+  max-height: min(92vh, 880px);
+  overflow: auto;
+  background: #fffefb;
+  border: 1px solid #e4e2db;
+  border-radius: 10px;
+  padding: 18px 20px 20px;
+}
+.modal-wide .modal-card {
+  width: min(980px, 100%);
+}
+.modal-lead {
+  font-size: 14px;
+  color: #5b5a54;
+  margin: 0 0 12px;
+}
+.modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+.capture-preview {
+  min-height: 120px;
+  background: #eeede7;
+  border: 1px solid #e4e2db;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.capture-video {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.annotation-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  align-items: center;
+  margin-bottom: 10px;
+  font-size: 12px;
+}
+.annotation-toolbar button {
+  font: inherit;
+  font-size: 12px;
+  border: 1px solid #cac9bf;
+  background: #fffefb;
+  border-radius: 4px;
+  padding: 4px 8px;
+  cursor: pointer;
+}
+.annotation-toolbar button[aria-pressed="true"] {
+  border-color: #a72e41;
+  color: #a72e41;
+}
+.annotation-canvas {
+  width: 100%;
+  max-height: 52vh;
+  border: 1px solid #e4e2db;
+  border-radius: 8px;
+  touch-action: none;
+  cursor: crosshair;
+}
+body.annotation-open {
+  overflow: hidden;
+}
+.token-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.token-swatch {
+  width: 36px;
+  height: 36px;
+  border-radius: 6px;
+  border: 1px solid #cac9bf;
+  cursor: pointer;
+  padding: 0;
+}
+.modal .code-block {
+  font-size: 11px;
+  padding: 10px;
+  overflow-x: auto;
+  background: #23261f;
+  color: #f8f7f3;
+  border-radius: 8px;
+}
+.btn-primary-inline {
+  background: #a72e41;
+  color: #fff;
+  border: 0;
+  border-radius: 6px;
+  padding: 8px 14px;
+  font-weight: 600;
+}
 .picktop strong,
 #tabs button {
   overflow-wrap: anywhere;

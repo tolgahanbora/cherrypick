@@ -6,6 +6,16 @@ A free, local-first visual reference board for designers, developers, and AI cod
 
 ![Cherrypick demo — select details from three designs and combine them into one annotated reference board](docs/cherrypick-demo.gif)
 
+## What’s new in the editor
+
+- **Capture screen** — `getDisplayMedia` in supported desktop browsers (no extension); one still frame imported as a source.
+- **Pick annotations** — arrows, shapes, freehand, highlights, numbered markers, and text on each crop (vector data, non-destructive).
+- **Design tokens** — local median-cut palette, measured dimensions, labeled heuristics; copy CSS / JSON from each pick.
+- **Copy AI prompt** — optional inclusion of tokens, annotation labels, and crop coordinates.
+- **MCP** — `get_pick_annotations`, `get_pick_design_tokens`, `get_board_design_tokens`, `get_annotated_pick_image`; extended `get_design_brief`.
+
+Older `.cherrypick` backups without annotations or tokens still load.
+
 ## Show exactly what you want to build
 
 You have three designs you like. One has the right typography. Another has a great pricing section. The third gets the colors right.
@@ -108,6 +118,10 @@ See `mcp-server/example-mcp.json` for a copy-paste template.
 | `get_pick_image` | Cropped PNG for that pick (not the full source screenshot) |
 | `get_design_brief` | Markdown brief from pick order and notes |
 | `search_picks` | Search source names and notes |
+| `get_pick_annotations` | Structured vector annotations for a pick |
+| `get_pick_design_tokens` | Stored tokens from backup (or `unavailable`) |
+| `get_board_design_tokens` | Aggregated palette across picks |
+| `get_annotated_pick_image` | Cropped PNG with annotations rendered |
 
 ### 5. Example agent prompt
 

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Free Color Palette Extractor | Cherrypick</title>
+    <meta
+      name="description"
+      content="Extract dominant, background and accent candidate colors from screenshots locally in your browser. No upload to a server."
+    />
+    <link
+      rel="canonical"
+      href="https://cherrypick.tolgahanbora.com/tools/color-palette-extractor/"
+    />
+    <meta property="og:title" content="Free Color Palette Extractor | Cherrypick" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/site-pages.css" />
+    <script type="module" src="/js/features.mjs"></script>
+    <script defer src="/js/site-nav.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/"><span class="cherries" aria-hidden="true">🍒</span>cherrypick</a>
+    </header>
+    <main class="doc-main guide-main">
+      <h1>Extract colors from a screenshot</h1>
+      <p class="doc-lead">
+        Try local color quantization on an image file. For full boards, region picks and
+        notes, use the <a href="/">reference editor</a>.
+      </p>
+      <label class="btn-secondary"
+        >Upload image<input type="file" id="demo-file" accept="image/png,image/jpeg,image/webp" hidden
+      /></label>
+      <div id="demo-swatches" class="token-swatches"></div>
+      <pre id="demo-css" class="code-block"></pre>
+      <p class="doc-cta-row"><a class="btn-primary" href="/#editor">Open Cherrypick editor</a></p>
+    </main>
+    <script type="module">
+      await new Promise((r) =>
+        window.CherryLib ? r() : window.addEventListener("cherry-lib-ready", r, { once: true }),
+      );
+      const input = document.getElementById("demo-file");
+      input?.addEventListener("change", async () => {
+        const file = input.files?.[0];
+        if (!file) return;
+        const img = new Image();
+        img.src = URL.createObjectURL(file);
+        await img.decode();
+        const id = window.CherryLib.sampleImageDataToCanvas(img, 128);
+        const colors = window.CherryLib.extractColorsFromImageData(
+          id.data,
+          id.width,
+          id.height,
+        );
+        const sw = document.getElementById("demo-swatches");
+        sw.replaceChildren();
+        for (const c of colors.palette) {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "token-swatch";
+          b.style.background = c.hex;
+          b.title = c.hex;
+          sw.append(b);
+        }
+        document.getElementById("demo-css").textContent =
+          window.CherryLib.tokensToCssVars({ colors });
+        URL.revokeObjectURL(img.src);
+      });
+    </script>
+  </body>
+</html>

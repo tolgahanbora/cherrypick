@@ -47,6 +47,8 @@
         "license": "https://opensource.org/licenses/MIT"
       }
     </script>
+    <script type="module" src="/js/features.mjs"></script>
+    <script defer src="/js/screen-capture.js"></script>
     <script defer src="/examples.js"></script>
     <script defer src="/storage.js"></script>
     <script defer src="/onboarding.js"></script>
@@ -91,6 +93,12 @@
               <a href="/tools/visual-design-brief/">Visual Design Brief</a>
             </li>
             <li><a href="/tools/ai-design-prompt/">AI Design Prompt</a></li>
+            <li>
+              <a href="/tools/color-palette-extractor/">Color Palette Extractor</a>
+            </li>
+            <li>
+              <a href="/tools/design-token-extractor/">Design Token Extractor</a>
+            </li>
           </ul>
         </div>
         <div class="nav-dropdown" data-nav-dropdown>
@@ -147,14 +155,19 @@
             browser.
           </p>
         </div>
-        <label class="upload"
-          >＋ <span id="upload-label">Start my board</span
-          ><input
-            id="files"
-            type="file"
-            multiple
-            accept="image/png,image/jpeg,image/webp"
-        /></label>
+        <div class="heading-actions">
+          <label class="upload"
+            >＋ <span id="upload-label">Start my board</span
+            ><input
+              id="files"
+              type="file"
+              multiple
+              accept="image/png,image/jpeg,image/webp"
+          /></label>
+          <button type="button" class="upload-like" id="capture-screen">
+            Capture screen
+          </button>
+        </div>
       </div>
       <div class="layout">
         <section class="workspace" aria-label="Reference images">
@@ -278,6 +291,21 @@
               <strong>Download PNG</strong>, or <strong>Export backup</strong> for
               visuals (and the MCP server for agent workflows).
             </p>
+            <fieldset class="ai-prompt-options">
+              <legend>Include in prompt</legend>
+              <label
+                ><input type="checkbox" id="ai-include-tokens" checked />
+                Design tokens</label
+              >
+              <label
+                ><input type="checkbox" id="ai-include-annotations" checked />
+                Annotations</label
+              >
+              <label
+                ><input type="checkbox" id="ai-include-coords" />
+                Normalized crop coordinates</label
+              >
+            </fieldset>
             <button type="button" id="copy-ai-prompt">Copy AI prompt</button>
           </div>
           <div class="actions">
@@ -455,6 +483,73 @@
         <a href="mailto:tolgahanbora@outlook.com">tolgahanbora@outlook.com</a>
       </footer>
     </main>
+    <section
+      id="capture-dialog"
+      class="modal"
+      hidden
+      role="dialog"
+      aria-labelledby="capture-dialog-title"
+    >
+      <div class="modal-card">
+        <h2 id="capture-dialog-title">Capture screen</h2>
+        <p id="capture-message" class="modal-lead"></p>
+        <div id="capture-preview" class="capture-preview"></div>
+        <div class="modal-actions">
+          <button type="button" id="capture-start">Share screen</button>
+          <button type="button" id="capture-grab" hidden>Capture image</button>
+          <button type="button" id="capture-cancel">Cancel</button>
+        </div>
+      </div>
+    </section>
+    <section
+      id="annotation-editor"
+      class="modal modal-wide"
+      hidden
+      role="dialog"
+      aria-labelledby="annotation-editor-title"
+    >
+      <div class="modal-card">
+        <h2 id="annotation-editor-title">Annotate pick</h2>
+        <div class="annotation-toolbar" role="toolbar" aria-label="Annotation tools">
+          <button type="button" data-ann-tool="select" aria-pressed="false">Select</button>
+          <button type="button" data-ann-tool="arrow" aria-pressed="true">Arrow</button>
+          <button type="button" data-ann-tool="rect" aria-pressed="false">Rect</button>
+          <button type="button" data-ann-tool="ellipse" aria-pressed="false">Ellipse</button>
+          <button type="button" data-ann-tool="path" aria-pressed="false">Draw</button>
+          <button type="button" data-ann-tool="highlight" aria-pressed="false">Highlight</button>
+          <button type="button" data-ann-tool="marker" aria-pressed="false">Marker</button>
+          <button type="button" data-ann-tool="text" aria-pressed="false">Text</button>
+          <label>Color <input type="color" id="annotation-color" value="#A72E41" /></label>
+          <label>Stroke <input type="range" id="annotation-stroke" min="1" max="12" value="3" /></label>
+          <label>Opacity <input type="range" id="annotation-opacity" min="0.2" max="1" step="0.05" value="1" /></label>
+          <label>Text <input type="range" id="annotation-font-size" min="10" max="32" value="14" /></label>
+          <button type="button" id="annotation-undo">Undo</button>
+          <button type="button" id="annotation-redo">Redo</button>
+          <button type="button" id="annotation-delete">Delete</button>
+        </div>
+        <canvas id="annotation-canvas" class="annotation-canvas"></canvas>
+        <div class="modal-actions">
+          <button type="button" id="annotation-save" class="btn-primary-inline">Save</button>
+          <button type="button" id="annotation-cancel">Cancel</button>
+        </div>
+      </div>
+    </section>
+    <section
+      id="token-dialog"
+      class="modal"
+      hidden
+      role="dialog"
+      aria-labelledby="token-dialog-title"
+    >
+      <div class="modal-card">
+        <h2 id="token-dialog-title">Design tokens</h2>
+        <p class="modal-lead">Extracted locally from this pick. Click a swatch to copy HEX.</p>
+        <div id="token-dialog-body"></div>
+        <div class="modal-actions">
+          <button type="button" id="token-dialog-close">Close</button>
+        </div>
+      </div>
+    </section>
     <div id="tour-root" hidden>
       <div
         id="tour-card"

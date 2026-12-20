@@ -42,7 +42,7 @@ describe("backup", () => {
 
   it("builds brief in pick list order", () => {
     const payload = loadFixture();
-    const md = buildDesignBrief(payload, "Build a landing page.");
+    const md = buildDesignBrief(payload, { objective: "Build a landing page." });
     expect(md).toContain("## Pick 01");
     expect(md).toContain("Keep the navigation spacing");
     expect(md.indexOf("Pick 01")).toBeLessThan(md.indexOf("Pick 02"));

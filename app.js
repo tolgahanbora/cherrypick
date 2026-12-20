@@ -60,6 +60,25 @@ function revokeAllSources() {
 function newSourceKey() {
   return crypto.randomUUID();
 }
+function serializePick(p) {
+  const out = {
+    source: p.source,
+    x: p.x,
+    y: p.y,
+    w: p.w,
+    h: p.h,
+    id: p.id,
+    note: fitNote(p.note || ""),
+  };
+  if (
+    p.annotations?.v === 1 &&
+    Array.isArray(p.annotations.items) &&
+    p.annotations.items.length
+  )
+    out.annotations = p.annotations;
+  if (p.designTokens?.v === 1) out.designTokens = p.designTokens;
+  return out;
+}
 function buildMeta() {
   return {
     v: 1,
@@ -71,16 +90,37 @@ function buildMeta() {
       name: s.name,
       type: s.blob?.type || "image/png",
     })),
-    picks: picks.map((p) => ({
-      source: p.source,
-      x: p.x,
-      y: p.y,
-      w: p.w,
-      h: p.h,
-      id: p.id,
-      note: p.note,
-    })),
+    picks: picks.map(serializePick),
   };
+}
+function whenLibReady() {
+  return new Promise((resolve) => {
+    if (window.CherryLib) resolve(window.CherryLib);
+    else
+      window.addEventListener("cherry-lib-ready", () => resolve(window.CherryLib), {
+        once: true,
+      });
+  });
+}
+function pickCropPx(pick) {
+  const img = sources[pick.source]?.img;
+  if (!img) return { cropWidthPx: 0, cropHeightPx: 0 };
+  return {
+    cropWidthPx: Math.round(pick.w * img.naturalWidth),
+    cropHeightPx: Math.round(pick.h * img.naturalHeight),
+  };
+}
+function drawPickVisual(ctx, pick, x, y, width, height) {
+  drawCrop(ctx, pick, x, y, width, height);
+  if (pick.annotations?.items?.length && window.CherryLib)
+    window.CherryLib.drawAnnotations(
+      ctx,
+      pick.annotations,
+      x,
+      y,
+      width,
+      height,
+    );
 }
 function stashMeta() {
   if (boardMode !== "personal") return;
@@ -417,7 +457,20 @@ function renderPicks() {
       const body = document.createElement("div");
       body.className = "pickbody";
       const thumb = canvas(200, 132);
-      drawCrop(thumb.getContext("2d"), p, 0, 0, 200, 132);
+      drawPickVisual(thumb.getContext("2d"), p, 0, 0, 200, 132);
+      const actions = document.createElement("div");
+      actions.className = "pick-actions";
+      const annotateBtn = button(
+        "Annotate",
+        () => void openAnnotateForPick(p),
+        "Annotate pick " + pickLabel(index),
+      );
+      const tokenBtn = button(
+        "Design tokens",
+        () => void openTokensForPick(p, index),
+        "Extract design tokens for pick " + pickLabel(index),
+      );
+      actions.append(annotateBtn, tokenBtn);
       const field = document.createElement("div");
       field.className = "note-field";
       const note = document.createElement("textarea");
@@ -446,7 +499,7 @@ function renderPicks() {
       };
       field.append(note, counter);
       body.append(thumb, field);
-      row.append(top, body);
+      row.append(top, body, actions);
       return row;
     }),
   );
@@ -659,8 +712,16 @@ function syncNotesFromDom() {
     if (pick && note) applyNoteInput(note, pick);
   }
 }
+function aiPromptFlags() {
+  return {
+    tokens: $("ai-include-tokens")?.checked !== false,
+    annotations: $("ai-include-annotations")?.checked !== false,
+    coords: $("ai-include-coords")?.checked === true,
+  };
+}
 function buildAiPromptMarkdown() {
   syncNotesFromDom();
+  const flags = aiPromptFlags();
   const fromField = $("ai-objective")?.value?.trim();
   const stored = (() => {
     try {
@@ -681,17 +742,42 @@ function buildAiPromptMarkdown() {
       (p.note || "").trim() ||
       "Follow the cropped visual reference for this section.";
     const title = note.split("\n")[0].trim().slice(0, 80) || sourceName;
-    lines.push(
-      `## Pick ${num} — ${title}`,
-      `Source: ${sourceName}`,
-      `Instruction: ${note}`,
-      `Crop (normalized): x=${p.x.toFixed(4)}, y=${p.y.toFixed(4)}, w=${p.w.toFixed(4)}, h=${p.h.toFixed(4)}`,
-      "",
-    );
+    lines.push(`## Reference ${num} — ${title}`, "", "Instruction:", note, "");
+    const { cropWidthPx, cropHeightPx } = pickCropPx(p);
+    if (cropWidthPx && cropHeightPx) {
+      lines.push(
+        `Reference dimensions (measured): ${cropWidthPx}×${cropHeightPx}px`,
+        "",
+      );
+    }
+    if (flags.tokens && p.designTokens?.colors?.palette?.length) {
+      lines.push("Extracted colors:");
+      for (const c of p.designTokens.colors.palette.slice(0, 6)) {
+        const role =
+          c.hex === p.designTokens.colors.dominant?.hex
+            ? "dominant"
+            : "palette";
+        lines.push(`- ${c.hex} — ${role}`);
+      }
+      lines.push("");
+    }
+    if (flags.annotations && p.annotations?.items?.length && window.CherryLib) {
+      lines.push("Annotations:");
+      for (const a of window.CherryLib.annotationDescriptions(p.annotations))
+        lines.push(`- ${a.label}`);
+      lines.push("");
+    }
+    if (flags.coords) {
+      lines.push(
+        `Crop (normalized): x=${p.x.toFixed(4)}, y=${p.y.toFixed(4)}, w=${p.w.toFixed(4)}, h=${p.h.toFixed(4)}`,
+        "",
+      );
+    }
   });
   lines.push(
     "## Implementation",
     "Follow the existing project's stack and responsive conventions.",
+    "Inspect the supplied reference images before implementing.",
     "",
     "## Images",
     "This clipboard text does not include image bytes. Use Copy board / Download PNG for a combined image, Export backup for agent tools, or the Cherrypick MCP server to fetch cropped pick images.",
@@ -751,7 +837,7 @@ function boardBlob() {
     ctx.fillRect(pad, y, width - 2 * pad, 1);
     ctx.fillStyle = "#e9e9e2";
     ctx.fillRect(pad, y + 18, 365, height - 36);
-    drawCrop(ctx, p, pad, y + 18, 365, height - 36);
+    drawPickVisual(ctx, p, pad, y + 18, 365, height - 36);
     ctx.fillStyle = "#a22c40";
     ctx.font = "bold 18px sans-serif";
     ctx.fillText(
@@ -1018,15 +1104,7 @@ async function buildBackupPayload() {
     active,
     nextPick,
     sources: [],
-    picks: picks.map((p) => ({
-      source: p.source,
-      x: p.x,
-      y: p.y,
-      w: p.w,
-      h: p.h,
-      id: p.id,
-      note: fitNote(p.note || ""),
-    })),
+    picks: picks.map(serializePick),
   };
   for (const s of sources) {
     let blob = s.blob;
@@ -1272,4 +1350,182 @@ document.addEventListener("cherrypick-extension-import", async (e) => {
     respond({ ok: false, error: err?.message || "Import failed." });
   }
 });
+async function openAnnotateForPick(pick) {
+  if (boardMode !== "personal") {
+    status("Start a personal board before annotating picks.");
+    return;
+  }
+  try {
+    await whenLibReady();
+    const mod = await import("/js/annotation-editor.mjs");
+    const img = sources[pick.source]?.img;
+    if (!img) return;
+    mod.openAnnotationEditor({
+      pick,
+      layer: pick.annotations || { v: 1, items: [] },
+      renderBase(ctx, w, h) {
+        const sw = pick.w * img.naturalWidth;
+        const sh = pick.h * img.naturalHeight;
+        ctx.drawImage(
+          img,
+          pick.x * img.naturalWidth,
+          pick.y * img.naturalHeight,
+          sw,
+          sh,
+          0,
+          0,
+          w,
+          h,
+        );
+      },
+      onSave(saved) {
+        pick.annotations = saved;
+        renderPicks();
+        schedulePersist({ quiet: false });
+        status("Annotations saved on this pick.");
+      },
+      onCancel() {
+        status("Annotation edits discarded.");
+      },
+    });
+  } catch {
+    status("Could not open the annotation editor.");
+  }
+}
+async function openTokensForPick(pick) {
+  if (boardMode !== "personal") {
+    status("Start a personal board before extracting tokens.");
+    return;
+  }
+  const lib = await whenLibReady();
+  const img = sources[pick.source]?.img;
+  if (!img) return;
+  status("Extracting design tokens locally…");
+  const sw = pick.w * img.naturalWidth;
+  const sh = pick.h * img.naturalHeight;
+  const max = 256;
+  const cw = Math.max(1, Math.round(Math.min(max, sw)));
+  const ch = Math.max(1, Math.round((sh / sw) * cw));
+  const c = canvas(cw, ch);
+  c.getContext("2d").drawImage(
+    img,
+    pick.x * img.naturalWidth,
+    pick.y * img.naturalHeight,
+    sw,
+    sh,
+    0,
+    0,
+    cw,
+    ch,
+  );
+  pick.designTokens = lib.extractDesignTokensFromSource(c, pickCropPx(pick));
+  const dlg = $("token-dialog");
+  const out = $("token-dialog-body");
+  if (dlg && out) {
+    const palette = pick.designTokens.colors?.palette || [];
+    out.replaceChildren();
+    const swatches = document.createElement("div");
+    swatches.className = "token-swatches";
+    for (const c of palette.slice(0, 8)) {
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "token-swatch";
+      chip.style.background = c.hex;
+      chip.title = `Copy ${c.hex}`;
+      chip.onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(c.hex);
+          status(c.hex + " copied.");
+        } catch {
+          status("Could not copy color.");
+        }
+      };
+      swatches.append(chip);
+    }
+  out.append(swatches);
+    const pre = document.createElement("pre");
+    pre.className = "code-block";
+    pre.textContent = lib.tokensToCssVars(pick.designTokens);
+    out.append(pre);
+    dlg.hidden = false;
+  }
+  renderPicks();
+  schedulePersist({ quiet: false });
+  status("Design tokens extracted for this pick.");
+}
+function closeTokenDialog() {
+  const dlg = $("token-dialog");
+  if (dlg) dlg.hidden = true;
+}
+$("token-dialog-close")?.addEventListener("click", closeTokenDialog);
+let capturePreviewVideo = null;
+async function runScreenCaptureFlow() {
+  const dialog = $("capture-dialog");
+  const preview = $("capture-preview");
+  const msg = $("capture-message");
+  const btnStart = $("capture-start");
+  const btnGrab = $("capture-grab");
+  const btnCancel = $("capture-cancel");
+  if (!dialog || !window.CherryScreenCapture) return;
+  if (!CherryScreenCapture.isSupported()) {
+    status(
+      "Screen capture is not supported here. Use Upload image or Paste screenshot instead.",
+    );
+    return;
+  }
+  const cleanup = () => {
+    CherryScreenCapture.stopStream();
+    if (capturePreviewVideo) {
+      capturePreviewVideo.srcObject = null;
+      capturePreviewVideo.remove();
+      capturePreviewVideo = null;
+    }
+    preview.replaceChildren();
+    dialog.hidden = true;
+    btnGrab.hidden = true;
+  };
+  msg.textContent =
+    "Choose a tab, window, or screen. Cherrypick captures one still frame — no recording is saved.";
+  btnGrab.hidden = true;
+  dialog.hidden = false;
+  btnCancel.onclick = () => {
+    cleanup();
+    status("Screen capture cancelled.");
+  };
+  btnStart.onclick = async () => {
+    try {
+      const { video } = await CherryScreenCapture.startPreview();
+      capturePreviewVideo = video;
+      video.className = "capture-video";
+      preview.replaceChildren(video);
+      btnGrab.hidden = false;
+      msg.textContent = "Preview ready. Choose Capture image when the right frame is visible.";
+    } catch (e) {
+      cleanup();
+      if (e?.name === "NotAllowedError")
+        status("Screen capture permission denied.");
+      else status("Screen capture cancelled or unavailable.");
+    }
+  };
+  btnGrab.onclick = async () => {
+    if (!capturePreviewVideo) return;
+    try {
+      const { blob, width, height } = await CherryScreenCapture.grabFrame(
+        capturePreviewVideo,
+      );
+      cleanup();
+      const file = new File(
+        [blob],
+        "screen-capture-" + Date.now() + ".png",
+        { type: "image/png" },
+      );
+      await importFiles([file]);
+      status(`Screen captured (${width}×${height}). Drag to pick a region.`);
+    } catch {
+      cleanup();
+      status("Could not capture a frame. Try again or upload an image.");
+    }
+  };
+}
+$("capture-screen")?.addEventListener("click", () => void runScreenCaptureFlow());
 bootstrap();

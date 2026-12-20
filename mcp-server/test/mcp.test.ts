@@ -31,9 +31,13 @@ describe("mcp stdio", () => {
       const tools = await client.listTools();
       const names = tools.tools.map((t) => t.name).sort();
       expect(names).toEqual([
+        "get_annotated_pick_image",
         "get_board",
+        "get_board_design_tokens",
         "get_design_brief",
         "get_pick",
+        "get_pick_annotations",
+        "get_pick_design_tokens",
         "get_pick_image",
         "list_boards",
         "search_picks",
