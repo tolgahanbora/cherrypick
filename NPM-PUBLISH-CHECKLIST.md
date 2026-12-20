@@ -1,6 +1,6 @@
 # npm publish checklist — cherrypick-mcp@1.0.0-beta.1
 
-**Do not publish until you explicitly authorize.**
+**Status (2026-12-21):** `cherrypick-mcp@1.0.0-beta.1` is **live on npm**. Do not publish a new version from this checklist without a version bump and maintainer approval.
 
 ## Package identity
 
@@ -11,13 +11,13 @@
 | Bin | `cherrypick-mcp` → `dist/index.js` |
 | Directory | `mcp-server/` |
 
-## Registry availability (2026-12-20)
+## Registry availability
 
-| Candidate | npm registry |
+| Candidate | npm registry (2026-12-21) |
 | --- | --- |
-| `cherrypick-mcp` | **404** (not published; name not reserved until publish succeeds) |
+| `cherrypick-mcp` | **Published** @ `1.0.0-beta.1` |
 | `cherrypick-mcp-server` | **404** |
-| `@cherrypick/mcp-server` | **404** (scoped org must exist for scope) |
+| `@cherrypick/mcp-server` | **404** |
 
 **Chosen:** `cherrypick-mcp` (unscoped, `npx -y cherrypick-mcp`).
 

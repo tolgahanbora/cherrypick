@@ -1,7 +1,7 @@
 # Distribution report — Cherrypick v1.0.0-beta.1
 
-**Prepared:** 2026-12-20  
-**Status:** Artifacts validated locally. **Not published** (npm / Chrome Web Store / GitHub Release).
+**Prepared:** 2026-12-20 · **Launch sync:** 2026-12-21  
+**Status:** **npm published** (`cherrypick-mcp@1.0.0-beta.1`). **GitHub release** public (`v1.0.0-beta.1`). **Chrome Web Store:** submitted for review (not live). Site/README updated for npm install + official demo video.
 
 ---
 
@@ -15,13 +15,13 @@
 | Node | `>=20` |
 | Tarball | `mcp-server/cherrypick-mcp-1.0.0-beta.1.tgz` (~14.7 KB packed) |
 
-### Name candidates (registry check 2026-12-20)
+### Registry (2026-12-21)
 
 | Name | `npm view` |
 | --- | --- |
-| `cherrypick-mcp` | **404** (not published; availability not guaranteed until `npm publish` succeeds) |
-| `cherrypick-mcp-server` | **404** |
-| `@cherrypick/mcp-server` | **404** (requires npm org `@cherrypick`) |
+| `cherrypick-mcp@1.0.0-beta.1` | **Published** — https://www.npmjs.com/package/cherrypick-mcp |
+| `cherrypick-mcp-server` | **404** (unused) |
+| `@cherrypick/mcp-server` | **404** (unused) |
 
 **Note:** Unrelated package `cherrypick@2.0.0` exists (different project).
 
@@ -101,7 +101,7 @@ Privacy URL: https://cherrypick.tolgahanbora.com/guides/extension-privacy/
 
 ## Phase 5 — Website
 
-- Homepage `#workflows`: Web app / Extension / MCP cards with **pending publish** wording (no fake store/npm links).
+- Homepage `#workflows`: npm install + **Chrome Web Store submitted for review** (no fake store URL). Official demo video linked from editor + guides.
 - New guides: `/guides/browser-extension/`, `/guides/extension-privacy/` (sitemap + route validator **18 URLs**).
 
 ---

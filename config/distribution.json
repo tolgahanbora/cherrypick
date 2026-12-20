@@ -1,0 +1,24 @@
+{
+  "productVersion": "1.0.0-beta.1",
+  "siteUrl": "https://cherrypick.tolgahanbora.com/",
+  "repositoryUrl": "https://github.com/tolgahanbora/cherrypick",
+  "mcp": {
+    "npmPackage": "cherrypick-mcp",
+    "npmVersion": "1.0.0-beta.1",
+    "npxCommand": "npx -y cherrypick-mcp@1.0.0-beta.1",
+    "npmUrl": "https://www.npmjs.com/package/cherrypick-mcp"
+  },
+  "chromeWebStore": {
+    "status": "submitted_for_review",
+    "statusLabel": "Submitted for review",
+    "listingUrl": null
+  },
+  "demoVideo": {
+    "youtubeId": "Wcply0JZdU0",
+    "watchUrl": "https://www.youtube.com/watch?v=Wcply0JZdU0",
+    "embedPrivacyUrl": "https://www.youtube-nocookie.com/embed/Wcply0JZdU0",
+    "title": "Cherrypick product demo",
+    "durationLabel": "65 sec",
+    "thumbnailUrl": "https://img.youtube.com/vi/Wcply0JZdU0/hqdefault.jpg"
+  }
+}

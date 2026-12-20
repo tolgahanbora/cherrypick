@@ -1,12 +1,16 @@
 # 🍒 Cherrypick
 
-**Visual references for AI-assisted development.**
+**Turn visual references into AI-ready design instructions.**
 
-Crop regions from screenshots, add instructions, and share one annotated board — locally in your browser, no account.
+Crop regions from screenshots, add notes and design tokens, and share one annotated board — locally in your browser, no account.
 
-**Live app:** [cherrypick.tolgahanbora.com](https://cherrypick.tolgahanbora.com/) · **Repo:** [github.com/tolgahanbora/cherrypick](https://github.com/tolgahanbora/cherrypick)
+**Live app:** [cherrypick.tolgahanbora.com](https://cherrypick.tolgahanbora.com/) · **Repo:** [github.com/tolgahanbora/cherrypick](https://github.com/tolgahanbora/cherrypick) · **Beta:** `v1.0.0-beta.1`
 
-![Cherrypick demo](docs/cherrypick-demo.gif)
+[![Watch the 65-second product demo](https://img.youtube.com/vi/Wcply0JZdU0/hqdefault.jpg)](https://www.youtube.com/watch?v=Wcply0JZdU0)
+
+*Or open the [reference board](https://cherrypick.tolgahanbora.com/) and choose **Watch 65-sec demo**.*
+
+![Cherrypick board export](docs/cherrypick-demo.gif)
 
 ## Quick start
 
@@ -137,14 +141,14 @@ Cherrypick boards can drive **Cursor**, **Claude Code**, **Codex**, and other MC
 
 Requirements: **Node.js 20+**.
 
-After npm publish (package name **`cherrypick-mcp`**):
+**Recommended** — install from npm (package [`cherrypick-mcp`](https://www.npmjs.com/package/cherrypick-mcp)):
 
 ```sh
 export CHERRYPICK_BACKUP_DIR="$HOME/cherrypick-backups"
 npx -y cherrypick-mcp@1.0.0-beta.1
 ```
 
-Until publish: `cd mcp-server && npm ci && npm run build && npm pack` — see [NPM-PUBLISH-CHECKLIST.md](NPM-PUBLISH-CHECKLIST.md).
+**Alternative** — build from this repo: `cd mcp-server && npm ci && npm run build && node dist/cli.js` (or `npm pack` for a local tarball).
 
 The server is read-only, uses **stdio**, and logs to **stderr** (stdout is reserved for MCP). Missing or invalid `CHERRYPICK_BACKUP_DIR` exits with a setup message.
 

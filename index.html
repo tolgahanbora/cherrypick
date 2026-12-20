@@ -7,7 +7,7 @@
     <title>Cherrypick — Free Visual Reference Board for AI &amp; Design</title>
     <meta
       name="description"
-      content="Pick regions from screenshots, add design instructions, and build visual reference boards. Export PNG and AI prompts locally — open source, no account. Upload, paste, optional extension and MCP."
+      content="Turn visual references into AI-ready design instructions. Pick regions from screenshots, add notes and tokens, export PNG or MCP backups — local-first, open source, no account."
     />
     <link rel="canonical" href="https://cherrypick.tolgahanbora.com/" />
     <meta property="og:type" content="website" />
@@ -17,7 +17,7 @@
     />
     <meta
       property="og:description"
-      content="Region selection, notes, PNG export, and Copy AI prompt — processed locally in your browser."
+      content="Turn visual references into AI-ready design instructions. Region picks, notes, tokens, PNG export, MCP — local-first in your browser."
     />
     <meta property="og:url" content="https://cherrypick.tolgahanbora.com/" />
     <meta
@@ -43,8 +43,19 @@
         "applicationCategory": "DesignApplication",
         "operatingSystem": "Any",
         "isAccessibleForFree": true,
-        "description": "Local-first visual reference board with screenshot region selection, notes, PNG export, and AI prompt copy.",
+        "description": "Turn visual references into AI-ready design instructions — region picks, notes, design tokens, PNG export, and MCP backups.",
         "license": "https://opensource.org/licenses/MIT"
+      }
+    </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "VideoObject",
+        "name": "Cherrypick product demo",
+        "description": "65-second walkthrough of the reference board, picks, and AI workflow.",
+        "thumbnailUrl": "https://img.youtube.com/vi/Wcply0JZdU0/hqdefault.jpg",
+        "contentUrl": "https://www.youtube.com/watch?v=Wcply0JZdU0",
+        "embedUrl": "https://www.youtube-nocookie.com/embed/Wcply0JZdU0"
       }
     </script>
     <script type="module" src="/js/features.mjs"></script>
@@ -56,6 +67,7 @@
     <script defer src="/onboarding.js"></script>
     <script defer src="/app.js"></script>
     <script defer src="/js/site-nav.js"></script>
+    <script defer src="/js/demo-video.js"></script>
   </head>
   <body class="booting">
     <header class="site-header">
@@ -178,11 +190,15 @@
         <div>
           <h1>Reference board<span>.</span></h1>
           <p>
-            <strong>Quick start:</strong> add a screenshot → drag a region → write a
-            note → download PNG. Everything stays in your browser.
+            Turn visual references into <strong>AI-ready design instructions</strong>.
+            Add a screenshot → drag a region → write a note → download PNG or
+            <strong>Copy AI prompt</strong>. Everything stays in your browser.
           </p>
         </div>
         <div class="heading-actions">
+          <button type="button" class="watch-demo" id="watch-demo">
+            Watch 65-sec demo
+          </button>
           <label class="upload"
             >＋ <span id="upload-label">Start my board</span
             ><input
@@ -391,8 +407,8 @@
             <h3>Browser extension</h3>
             <p>
               Capture a region from any normal web page and send it to this board.
-              <strong>Chrome Web Store listing pending</strong> — until then, load
-              the release ZIP unpacked (see guide).
+              <strong>Chrome Web Store: submitted for review</strong> — until the
+              listing is verified, load the release ZIP unpacked (see guide).
             </p>
             <ol class="workflow-steps">
               <li>Open <a href="/">Cherrypick</a> (this site).</li>
@@ -411,8 +427,8 @@
             </p>
             <p><code>npx -y cherrypick-mcp@1.0.0-beta.1</code></p>
             <p class="workflow-note">
-              Set <code>CHERRYPICK_BACKUP_DIR</code> to your backup folder. Package
-              publish pending — tarball install documented in the guide.
+              Set <code>CHERRYPICK_BACKUP_DIR</code> to your backup folder. Install
+              from npm with <code>npx</code> (manual build from repo is optional).
             </p>
             <a class="workflow-link" href="/guides/mcp-setup/"
               >MCP setup (Cursor, Claude, Codex)</a
@@ -504,6 +520,30 @@
         <a href="mailto:tolgahanbora@outlook.com">tolgahanbora@outlook.com</a>
       </footer>
     </main>
+    <section
+      id="demo-video-dialog"
+      class="modal"
+      hidden
+      role="dialog"
+      aria-labelledby="demo-video-title"
+      aria-modal="true"
+    >
+      <div class="modal-card demo-video-card">
+        <h2 id="demo-video-title">Product demo</h2>
+        <div id="demo-video-stage" class="demo-video-stage"></div>
+        <div class="modal-actions">
+          <a
+            id="demo-video-external"
+            class="link-btn"
+            href="https://www.youtube.com/watch?v=Wcply0JZdU0"
+            rel="noopener noreferrer"
+            target="_blank"
+            >Open on YouTube</a
+          >
+          <button type="button" id="demo-video-close">Close</button>
+        </div>
+      </div>
+    </section>
     <section
       id="mcp-sync-dialog"
       class="modal"

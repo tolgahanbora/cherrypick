@@ -183,17 +183,31 @@
 
       <section class="doc-section" id="install">
         <h2 id="install-heading">Installation (recommended)</h2>
+        <p class="doc-callout">
+          <strong>Product demo:</strong>
+          <a
+            href="https://www.youtube.com/watch?v=Wcply0JZdU0"
+            rel="noopener noreferrer"
+            >65-second Cherrypick walkthrough on YouTube</a
+          >
+          (MCP and extension sections included).
+        </p>
         <p>
-          After the package is published to npm, use
-          <code>npx</code> (no global install). Replace the backup path with your
-          folder of export files.
+          Install from
+          <a
+            href="https://www.npmjs.com/package/cherrypick-mcp"
+            rel="noopener noreferrer"
+            >npm</a
+          >
+          with <code>npx</code> (no global install). Replace the backup path with
+          your folder of export files.
         </p>
         <pre class="code-block">export CHERRYPICK_BACKUP_DIR="$HOME/cherrypick-backups"
 npx -y cherrypick-mcp@1.0.0-beta.1</pre>
         <p>
-          <strong>Pending first publish:</strong> use
-          <code>npm pack</code> from the repo’s <code>mcp-server/</code> folder or
-          clone and <code>npm run build</code> (see
+          <strong>Alternative:</strong> build from the repo —
+          <code>cd mcp-server && npm ci && npm run build && node dist/cli.js</code>
+          or <code>npm pack</code> for a local tarball (see
           <a href="https://github.com/tolgahanbora/cherrypick/tree/main/mcp-server"
             >mcp-server README</a
           >). Installing MCP does <strong>not</strong> grant access to browser

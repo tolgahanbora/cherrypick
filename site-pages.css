@@ -1,4 +1,13 @@
 /* Documentation & tool landing pages */
+.doc-callout {
+  font-size: 14px;
+  padding: 12px 14px;
+  margin: 0 0 1.25rem;
+  border: 1px solid #e4e2db;
+  border-radius: 8px;
+  background: #faf9f4;
+  color: #42433d;
+}
 .site-header {
   min-height: 68px;
   border-bottom: 1px solid #dcdcd4;

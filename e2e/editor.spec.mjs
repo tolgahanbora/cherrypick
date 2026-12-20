@@ -39,6 +39,21 @@ test.describe("Reference editor", () => {
     await expect(page.locator("#status")).toContainText(/PNG/i, { timeout: 10_000 });
   });
 
+  for (const width of [390, 768, 1440]) {
+    test(`product demo at ${width}px viewport`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto("/");
+      await waitBoot(page);
+      await expect(page.locator("#watch-demo")).toBeVisible();
+      await page.locator("#watch-demo").click();
+      const dialog = page.locator("#demo-video-dialog");
+      await expect(dialog).toBeVisible();
+      await expect(page.locator(".demo-video-thumb")).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(dialog).toBeHidden();
+    });
+  }
+
   test("pick reorder control exists", async ({ page }) => {
     await startPersonalBoard(page);
     await page.locator("#manual").click();

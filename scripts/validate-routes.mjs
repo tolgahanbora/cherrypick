@@ -25,7 +25,15 @@ for (const url of locs) {
   }
 }
 
-const staticAssets = ["/style.css", "/storage.js", "/app.js", "/robots.txt", "/404.html"];
+const staticAssets = [
+  "/style.css",
+  "/storage.js",
+  "/app.js",
+  "/robots.txt",
+  "/404.html",
+  "/config/distribution.json",
+  "/js/demo-video.js",
+];
 for (const p of staticAssets) {
   if (!fs.existsSync(path.join(root, p.slice(1)))) {
     console.error("Missing asset", p);

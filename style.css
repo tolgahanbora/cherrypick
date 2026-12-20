@@ -748,6 +748,75 @@ body.over .stage {
   font-size: 14px;
   cursor: pointer;
 }
+.watch-demo {
+  border: 1px solid #cac9bf;
+  background: #fffefb;
+  border-radius: 6px;
+  padding: 10px 14px;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  color: inherit;
+}
+.watch-demo:hover,
+.upload-like:hover {
+  border-color: #a72e41;
+}
+body.modal-open {
+  overflow: hidden;
+}
+.demo-video-card {
+  width: min(720px, 100%);
+}
+.demo-video-stage {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: #1a1a18;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.demo-video-thumb {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  background: #1a1a18;
+  position: relative;
+}
+.demo-video-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  opacity: 0.92;
+}
+.demo-video-play-label {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: #fffefb;
+  border: 1px solid #e4e2db;
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: 0 6px 24px #34342940;
+  pointer-events: none;
+}
+html.reduce-motion .demo-video-thumb img,
+html.reduce-motion .demo-video-play-label {
+  transition: none;
+}
+.demo-video-iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
 .pick-actions {
   display: flex;
   flex-wrap: wrap;

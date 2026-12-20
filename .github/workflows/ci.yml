@@ -21,7 +21,11 @@ jobs:
         with:
           node-version: ${{ matrix.node-version }}
           cache: npm
-          cache-dependency-path: mcp-server/package-lock.json
+          cache-dependency-path: |
+            package-lock.json
+            mcp-server/package-lock.json
+      - name: Install root dev dependencies
+        run: npm ci
       - name: Root unit tests
         run: node --test tests/*.test.mjs
       - name: Extension tests
