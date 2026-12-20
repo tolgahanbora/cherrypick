@@ -948,6 +948,225 @@ body.annotation-open {
   color: #f8f7f3;
   border-radius: 8px;
 }
+
+/* Local MCP sync dialog */
+.mcp-sync-card {
+  width: min(440px, 100%);
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.mcp-sync-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 20px 0;
+}
+.mcp-sync-header h2 {
+  margin: 0;
+  font-size: 1.15rem;
+  letter-spacing: -0.02em;
+}
+.mcp-sync-badge {
+  flex-shrink: 0;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  padding: 4px 8px;
+  border-radius: 999px;
+  border: 1px solid #e4e2db;
+  background: #f3f2ec;
+  color: #5b5a54;
+}
+.mcp-sync-badge[data-variant="connected"],
+.mcp-sync-badge[data-variant="synced"] {
+  border-color: #c5dcc8;
+  background: #eef6ef;
+  color: #2d5a34;
+}
+.mcp-sync-badge[data-variant="syncing"] {
+  border-color: #ddd4b8;
+  background: #faf6ea;
+  color: #6b5a2e;
+}
+.mcp-sync-badge[data-variant="error"] {
+  border-color: #e8c4c9;
+  background: #fdf0f2;
+  color: #8b2e3a;
+}
+.mcp-sync-lead {
+  margin: 10px 20px 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #5b5a54;
+}
+.mcp-sync-lead code {
+  font-size: 0.92em;
+}
+.mcp-sync-status {
+  margin: 14px 20px 0;
+  padding: 10px 12px;
+  font-size: 13px;
+  line-height: 1.45;
+  border-radius: 8px;
+  border: 1px solid #e4e2db;
+  background: #faf9f4;
+  color: #42433d;
+  min-height: 2.75rem;
+}
+.mcp-sync-status:empty {
+  display: none;
+}
+#mcp-sync-panel[data-state="connected"] .mcp-sync-status,
+#mcp-sync-panel[data-state="synced"] .mcp-sync-status {
+  border-color: #c5dcc8;
+  background: #f4faf5;
+}
+#mcp-sync-panel[data-state="error"] .mcp-sync-status {
+  border-color: #e8c4c9;
+  background: #fdf6f7;
+}
+.mcp-sync-section {
+  padding: 16px 20px 0;
+  border-top: 1px solid #ebe9e2;
+  margin-top: 16px;
+}
+.mcp-sync-section:first-of-type {
+  margin-top: 14px;
+}
+.mcp-sync-section-title {
+  margin: 0 0 10px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #7a7972;
+}
+.mcp-sync-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.mcp-sync-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+}
+.mcp-sync-label {
+  font-weight: 600;
+  color: #343429;
+}
+.mcp-sync-input {
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  font-size: 14px;
+  padding: 9px 11px;
+  border: 1px solid #cac9bf;
+  border-radius: 6px;
+  background: #fff;
+  color: inherit;
+}
+.mcp-sync-input:focus {
+  outline: 2px solid #a72e4140;
+  outline-offset: 1px;
+  border-color: #a72e41;
+}
+.mcp-sync-hint {
+  font-size: 12px;
+  line-height: 1.4;
+  color: #7a7972;
+}
+.mcp-sync-checks {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.mcp-sync-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #42433d;
+  cursor: pointer;
+}
+.mcp-sync-check input {
+  margin-top: 3px;
+  flex-shrink: 0;
+  accent-color: #a72e41;
+}
+.mcp-sync-footer {
+  margin-top: 18px;
+  padding: 14px 20px 18px;
+  border-top: 1px solid #ebe9e2;
+  background: #f8f7f3;
+  border-radius: 0 0 10px 10px;
+}
+.mcp-sync-meta {
+  margin: 0 0 12px;
+}
+.mcp-sync-meta-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+}
+.mcp-sync-meta dt {
+  margin: 0;
+  font-weight: 600;
+  color: #5b5a54;
+}
+.mcp-sync-meta dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  color: #343429;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.mcp-sync-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.mcp-sync-btn {
+  font: inherit;
+  font-size: 13px;
+  padding: 8px 14px;
+  border-radius: 6px;
+  border: 1px solid #cac9bf;
+  background: #fffefb;
+  cursor: pointer;
+  color: inherit;
+}
+.mcp-sync-btn:hover {
+  border-color: #a72e41;
+}
+.mcp-sync-btn-primary {
+  background: #a72e41;
+  border-color: #a72e41;
+  color: #fffefb;
+  font-weight: 600;
+}
+.mcp-sync-btn-primary:hover {
+  background: #922739;
+  border-color: #922739;
+}
+.mcp-sync-btn-ghost {
+  border-color: transparent;
+  background: transparent;
+  text-decoration: underline;
+  padding-left: 8px;
+  padding-right: 8px;
+}
+.mcp-sync-btn-ghost:hover {
+  border-color: transparent;
+}
 .btn-primary-inline {
   background: #a72e41;
   color: #fff;

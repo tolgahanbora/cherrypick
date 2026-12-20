@@ -550,37 +550,106 @@
       hidden
       role="dialog"
       aria-labelledby="mcp-sync-title"
+      aria-modal="true"
     >
-      <div class="modal-card" id="mcp-sync-panel" data-state="disconnected">
-        <h2 id="mcp-sync-title">Local MCP sync</h2>
-        <p class="modal-lead">
+      <div class="modal-card mcp-sync-card" id="mcp-sync-panel" data-state="disconnected">
+        <header class="mcp-sync-header">
+          <h2 id="mcp-sync-title">Local MCP sync</h2>
+          <span
+            class="mcp-sync-badge"
+            id="mcp-sync-badge"
+            data-variant="disconnected"
+            >Not connected</span
+          >
+        </header>
+        <p class="mcp-sync-lead">
           Optional one-way sync to a loopback bridge on your machine. Manual
           <code>.cherrypick</code> export always works without the bridge.
         </p>
-        <label
-          >Bridge URL
-          <input type="url" id="mcp-bridge-url" value="http://127.0.0.1:9473"
-        /></label>
-        <label
-          >Pairing secret
-          <input type="password" id="mcp-pairing-secret" autocomplete="off"
-        /></label>
-        <label
-          ><input type="checkbox" id="mcp-sync-project-allow" /> Allow syncing
-          the active project from this browser</label
-        >
-        <label
-          ><input type="checkbox" id="mcp-autosync" /> Auto-sync after saves
-          (this project only)</label
-        >
-        <p id="mcp-sync-status" role="status"></p>
-        <p class="modal-lead">Last sync: <span id="mcp-sync-last">—</span></p>
-        <div class="modal-actions">
-          <button type="button" id="mcp-sync-connect">Connect</button>
-          <button type="button" id="mcp-sync-now">Sync now</button>
-          <button type="button" id="mcp-sync-disconnect">Disconnect</button>
-          <button type="button" id="mcp-sync-close">Close</button>
-        </div>
+        <p
+          id="mcp-sync-status"
+          class="mcp-sync-status"
+          role="status"
+          aria-live="polite"
+        ></p>
+        <section class="mcp-sync-section" aria-labelledby="mcp-sync-bridge-heading">
+          <h3 id="mcp-sync-bridge-heading" class="mcp-sync-section-title">Bridge</h3>
+          <div class="mcp-sync-fields">
+            <label class="mcp-sync-field" for="mcp-bridge-url">
+              <span class="mcp-sync-label">Bridge URL</span>
+              <input
+                class="mcp-sync-input"
+                type="url"
+                id="mcp-bridge-url"
+                value="http://127.0.0.1:9473"
+                autocomplete="off"
+                spellcheck="false"
+              />
+            </label>
+            <label class="mcp-sync-field" for="mcp-pairing-secret">
+              <span class="mcp-sync-label">Pairing secret</span>
+              <input
+                class="mcp-sync-input"
+                type="password"
+                id="mcp-pairing-secret"
+                autocomplete="off"
+                placeholder="From cherrypick-bridge terminal"
+              />
+              <span class="mcp-sync-hint"
+                >Shown once when you start the local bridge on loopback.</span
+              >
+            </label>
+          </div>
+        </section>
+        <section class="mcp-sync-section" aria-labelledby="mcp-sync-project-heading">
+          <h3 id="mcp-sync-project-heading" class="mcp-sync-section-title">
+            This project
+          </h3>
+          <div class="mcp-sync-checks">
+            <label class="mcp-sync-check">
+              <input type="checkbox" id="mcp-sync-project-allow" />
+              <span>Allow syncing the active project from this browser</span>
+            </label>
+            <label class="mcp-sync-check">
+              <input type="checkbox" id="mcp-autosync" />
+              <span>Auto-sync after saves (this project only)</span>
+            </label>
+          </div>
+        </section>
+        <footer class="mcp-sync-footer">
+          <dl class="mcp-sync-meta">
+            <div class="mcp-sync-meta-row">
+              <dt>Last sync</dt>
+              <dd id="mcp-sync-last">—</dd>
+            </div>
+          </dl>
+          <div class="mcp-sync-actions">
+            <button
+              type="button"
+              class="mcp-sync-btn mcp-sync-btn-primary"
+              id="mcp-sync-connect"
+            >
+              Connect
+            </button>
+            <button type="button" class="mcp-sync-btn" id="mcp-sync-now">
+              Sync now
+            </button>
+            <button
+              type="button"
+              class="mcp-sync-btn mcp-sync-btn-ghost"
+              id="mcp-sync-disconnect"
+            >
+              Disconnect
+            </button>
+            <button
+              type="button"
+              class="mcp-sync-btn mcp-sync-btn-ghost"
+              id="mcp-sync-close"
+            >
+              Close
+            </button>
+          </div>
+        </footer>
       </div>
     </section>
     <section

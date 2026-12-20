@@ -10,9 +10,40 @@ const CherryMcpSync = (() => {
     return document.getElementById(id);
   }
 
+  const BADGE_LABELS = {
+    disconnected: "Not connected",
+    connected: "Connected",
+    syncing: "Syncing…",
+    synced: "Synced",
+    error: "Error",
+  };
+
+  function setPanelState(state) {
+    $("mcp-sync-panel")?.setAttribute("data-state", state);
+    const badge = $("mcp-sync-badge");
+    if (badge) {
+      badge.textContent = BADGE_LABELS[state] || BADGE_LABELS.disconnected;
+      badge.dataset.variant = state;
+    }
+  }
+
   function status(text) {
     const el = $("mcp-sync-status");
     if (el) el.textContent = text;
+  }
+
+  function formatSyncTime(iso) {
+    if (!iso || iso === "—") return "—";
+    try {
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return iso;
+      return d.toLocaleString(undefined, {
+        dateStyle: "medium",
+        timeStyle: "short",
+      });
+    } catch {
+      return iso;
+    }
   }
 
   function bridgeUrl() {
@@ -62,8 +93,8 @@ const CherryMcpSync = (() => {
       status("Pairing failed — check secret and that the page origin is allowed.");
       return;
     }
-    status("Connected — choose a project and use Sync now.");
-    $("mcp-sync-panel")?.setAttribute("data-state", "connected");
+    status("Connected. Enable project sync and use Sync now when ready.");
+    setPanelState("connected");
   }
 
   async function syncNow() {
@@ -78,7 +109,7 @@ const CherryMcpSync = (() => {
       status("Enable sync for the selected project first.");
       return;
     }
-    $("mcp-sync-panel")?.setAttribute("data-state", "syncing");
+    setPanelState("syncing");
     try {
       const snapshot = await CherryStorage.buildProjectSnapshot(ws.activeProjectId);
       const res = await fetch(`${bridgeUrl()}/v1/sync`, {
@@ -93,7 +124,7 @@ const CherryMcpSync = (() => {
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         status(data.error || "Sync failed.");
-        $("mcp-sync-panel")?.setAttribute("data-state", "error");
+        setPanelState("error");
         return;
       }
       const project = await CherryStorage.getProject(ws.activeProjectId);
@@ -105,20 +136,24 @@ const CherryMcpSync = (() => {
         await CherryStorage.saveProject(project);
       }
       status(`Synced at ${data.syncedAt || "now"} (revision ${data.revision}).`);
-      $("mcp-sync-last") &&
-        ($("mcp-sync-last").textContent = data.syncedAt || new Date().toISOString());
-      $("mcp-sync-panel")?.setAttribute("data-state", "synced");
+      const last = $("mcp-sync-last");
+      if (last) {
+        last.textContent = formatSyncTime(
+          data.syncedAt || new Date().toISOString(),
+        );
+      }
+      setPanelState("synced");
     } catch {
       status(
         "Sync blocked — browsers may refuse HTTPS→loopback. Use http://localhost for dev or export manually.",
       );
-      $("mcp-sync-panel")?.setAttribute("data-state", "error");
+      setPanelState("error");
     }
   }
 
   function disconnect() {
     sessionStorage.removeItem(SECRET_SESSION_KEY);
-    $("mcp-sync-panel")?.setAttribute("data-state", "disconnected");
+    setPanelState("disconnected");
     status("Disconnected. Pairing secret cleared from this tab.");
   }
 
@@ -154,10 +189,14 @@ const CherryMcpSync = (() => {
   function init() {
     $("mcp-sync-open")?.addEventListener("click", () => {
       $("mcp-sync-dialog")?.removeAttribute("hidden");
+      document.body.classList.add("modal-open");
       void checkStatus();
     });
     const dialog = $("mcp-sync-dialog");
-    const closeDialog = () => dialog?.setAttribute("hidden", "");
+    const closeDialog = () => {
+      dialog?.setAttribute("hidden", "");
+      document.body.classList.remove("modal-open");
+    };
     $("mcp-sync-close")?.addEventListener("click", closeDialog);
     dialog?.addEventListener("click", (e) => {
       if (e.target === dialog) closeDialog();
