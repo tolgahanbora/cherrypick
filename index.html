@@ -17,6 +17,7 @@
         ><span class="cherries" aria-hidden="true">🍒</span>cherrypick</a
       >
       <div class="header-end">
+        <a class="link-btn" href="#workflows">Extension &amp; MCP</a>
         <button type="button" id="how-it-works" class="link-btn">
           How it works
         </button>
@@ -190,6 +191,77 @@
         </aside>
       </div>
       <p id="status" role="status" aria-live="polite"></p>
+      <section class="site-workflows" id="workflows" aria-labelledby="workflows-heading">
+        <h2 id="workflows-heading">Extension, backups &amp; AI agents</h2>
+        <p class="workflows-lead">
+          The board in this tab is the app. Setup below lives in the
+          <a
+            href="https://github.com/tolgahanbora/cherrypick"
+            rel="noopener noreferrer"
+            >GitHub repo</a
+          >
+          — load the extension once, then use these workflows from the sidebar when
+          you have a personal board.
+        </p>
+        <div class="workflow-grid">
+          <article class="workflow-card">
+            <h3>Browser extension</h3>
+            <p>
+              Capture a region from any normal web page and send it here. Chrome /
+              Edge → <strong>Load unpacked</strong> → choose the
+              <code>extension/</code> folder from the repo.
+            </p>
+            <ol class="workflow-steps">
+              <li>Run Cherrypick at this URL (e.g. port <code>4173</code>).</li>
+              <li>Pin <strong>Cherrypick Capture</strong> → Capture region.</li>
+              <li>Confirm import when prompted — your current board is kept.</li>
+            </ol>
+            <a
+              class="workflow-link"
+              href="https://github.com/tolgahanbora/cherrypick#browser-extension-region-capture"
+              rel="noopener noreferrer"
+              >Full extension install guide</a
+            >
+          </article>
+          <article class="workflow-card">
+            <h3>Copy AI prompt</h3>
+            <p>
+              On a personal board with picks, use <strong>Copy AI prompt</strong> in
+              the sidebar (text only — no images on the clipboard). Set an
+              objective, then paste into ChatGPT, Claude, or Cursor.
+            </p>
+            <p class="workflow-note">
+              Pair with <strong>Copy board</strong> or <strong>Download PNG</strong>
+              when the model needs visuals.
+            </p>
+          </article>
+          <article class="workflow-card">
+            <h3>Export backup &amp; MCP</h3>
+            <p>
+              Agents cannot read IndexedDB. Use <strong>Export backup</strong>
+              (sidebar) to save a <code>.cherrypick</code> file, then point the MCP
+              server at that folder for Cursor, Claude Code, or Codex.
+            </p>
+            <ol class="workflow-steps">
+              <li><code>cd mcp-server && npm install && npm run build</code></li>
+              <li>
+                Set <code>CHERRYPICK_BACKUP_DIR</code> to your backup folder.
+              </li>
+              <li>
+                Add the server to
+                <code>.cursor/mcp.json</code> (see
+                <code>mcp-server/example-mcp.json</code>).
+              </li>
+            </ol>
+            <a
+              class="workflow-link"
+              href="https://github.com/tolgahanbora/cherrypick#ai-agents-mcp"
+              rel="noopener noreferrer"
+              >MCP setup &amp; tools</a
+            >
+          </article>
+        </div>
+      </section>
       <p class="site-support">
         Cherrypick is open source.
         <a

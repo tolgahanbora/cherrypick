@@ -40,6 +40,9 @@ header {
   cursor: pointer;
   color: #42433d;
 }
+a.link-btn {
+  display: inline-block;
+}
 .local-wrap {
   display: inline-flex;
   align-items: center;
@@ -541,6 +544,82 @@ button:disabled {
   min-height: 24px;
   color: #6d453a;
   font-size: 13px;
+}
+.site-workflows {
+  margin-top: 36px;
+  padding-top: 28px;
+  border-top: 1px solid #e4e2db;
+  max-width: 56rem;
+}
+.site-workflows h2 {
+  margin: 0 0 8px;
+  font-size: 1.25rem;
+  letter-spacing: -0.03em;
+}
+.workflows-lead {
+  margin: 0 0 20px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #5b5a54;
+  max-width: 40em;
+}
+.workflows-lead a {
+  color: #6d453a;
+  font-weight: 600;
+}
+.workflow-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+}
+.workflow-card {
+  margin: 0;
+  padding: 16px 18px;
+  border: 1px solid #e4e2db;
+  border-radius: 10px;
+  background: #fffefb;
+}
+.workflow-card h3 {
+  margin: 0 0 8px;
+  font-size: 15px;
+  letter-spacing: -0.02em;
+}
+.workflow-card p {
+  margin: 0 0 10px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #5b5a54;
+}
+.workflow-card p:last-child {
+  margin-bottom: 0;
+}
+.workflow-note {
+  font-size: 12px !important;
+  color: #7a7a72 !important;
+}
+.workflow-steps {
+  margin: 0 0 12px;
+  padding-left: 1.2em;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #5b5a54;
+}
+.workflow-steps li {
+  margin-bottom: 4px;
+}
+.workflow-card code {
+  font: 11px/1.4 ui-monospace, monospace;
+  background: #f3f2ec;
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+.workflow-link {
+  font-size: 12px;
+  font-weight: 600;
+  color: #6d453a;
+}
+.workflow-link:hover {
+  text-decoration: underline;
 }
 .site-support {
   margin-top: 22px;
