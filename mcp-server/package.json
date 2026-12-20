@@ -26,7 +26,10 @@
   "files": ["dist", "README.md", "example-mcp.json"],
   "type": "module",
   "bin": {
-    "cherrypick-mcp": "./dist/cli.js"
+    "cherrypick-mcp": "dist/cli.js"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "exports": {
     ".": "./dist/index.js"
