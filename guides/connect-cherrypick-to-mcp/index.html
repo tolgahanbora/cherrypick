@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Connect Cherrypick to MCP | Cherrypick</title>
+    <meta
+      name="description"
+      content="Manual .cherrypick backup vs optional local bridge sync for Cursor, Claude Code and Codex MCP."
+    />
+    <link
+      rel="canonical"
+      href="https://cherrypick.tolgahanbora.com/guides/connect-cherrypick-to-mcp/"
+    />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/site-pages.css" />
+    <script defer src="/js/site-nav.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/"><span class="cherries" aria-hidden="true">🍒</span>cherrypick</a>
+    </header>
+    <main class="doc-main guide-main">
+      <h1>Connect Cherrypick to MCP</h1>
+      <h2>Manual workflow (always available)</h2>
+      <ol class="doc-steps">
+        <li>Export <code>.cherrypick</code> or <code>.cherrypick-project</code> from the app.</li>
+        <li>Set <code>CHERRYPICK_BACKUP_DIR</code> to that folder.</li>
+        <li>Run the read-only <code>mcp-server</code> via stdio in your agent.</li>
+      </ol>
+      <h2>Optional local bridge (explicit opt-in)</h2>
+      <ol class="doc-steps">
+        <li>
+          <code>cd local-bridge && npm start</code> — loopback only; copy the pairing secret.
+        </li>
+        <li>
+          In Cherrypick choose <strong>Local MCP sync</strong>, allow the active project, connect,
+          then <strong>Sync now</strong>.
+        </li>
+        <li>
+          Point MCP at the same snapshot directory (
+          <code>CHERRYPICK_SNAPSHOT_DIR</code> or <code>CHERRYPICK_BACKUP_DIR</code>).
+        </li>
+        <li>Use tools such as <code>list_projects</code> and <code>get_project_board</code>.</li>
+      </ol>
+      <h2>Browser compatibility</h2>
+      <p>
+        Loopback requests from <strong>HTTPS production</strong> may be blocked by private network
+        access rules. Local development on <code>http://localhost</code> is more likely to work.
+        When sync fails, use manual export — the MCP server cannot read unsaved IndexedDB data.
+      </p>
+      <h2>Security</h2>
+      <ul>
+        <li>Pairing secret stays in <code>sessionStorage</code> by default (tab session).</li>
+        <li>Only projects you explicitly allow are synchronized.</li>
+        <li>Bridge binds to <code>127.0.0.1</code> only; validated Origin and Host headers.</li>
+      </ul>
+      <p class="doc-cta-row">
+        <a class="btn-primary" href="/projects/">Projects</a>
+        <a class="btn-secondary" href="/guides/mcp-setup/">MCP setup</a>
+      </p>
+    </main>
+  </body>
+</html>

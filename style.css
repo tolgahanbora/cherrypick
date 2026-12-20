@@ -129,6 +129,27 @@ main {
   margin: auto;
   padding: 42px max(5vw, 24px);
 }
+.workspace-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  align-items: center;
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border: 1px solid #e0ddd3;
+  border-radius: 8px;
+  background: #fff;
+}
+.workspace-field {
+  font-size: 0.85rem;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.workspace-field select {
+  max-width: 12rem;
+}
+
 .heading,
 .toolbar,
 .asidehead,

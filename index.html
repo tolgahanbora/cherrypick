@@ -51,6 +51,8 @@
     <script defer src="/js/screen-capture.js"></script>
     <script defer src="/examples.js"></script>
     <script defer src="/storage.js"></script>
+    <script defer src="/js/workspace-bar.js"></script>
+    <script defer src="/js/mcp-sync.js"></script>
     <script defer src="/onboarding.js"></script>
     <script defer src="/app.js"></script>
     <script defer src="/js/site-nav.js"></script>
@@ -99,6 +101,13 @@
             <li>
               <a href="/tools/design-token-extractor/">Design Token Extractor</a>
             </li>
+            <li><a href="/tools/visual-diff/">Visual Diff</a></li>
+            <li>
+              <a href="/tools/screenshot-comparison/">Screenshot Comparison</a>
+            </li>
+            <li>
+              <a href="/tools/responsive-design-comparison/">Responsive Comparison</a>
+            </li>
           </ul>
         </div>
         <div class="nav-dropdown" data-nav-dropdown>
@@ -118,8 +127,16 @@
               >
             </li>
             <li><a href="/guides/mcp-setup/">MCP Setup</a></li>
+            <li>
+              <a href="/guides/ai-design-review-with-cursor/">AI Design Review</a>
+            </li>
+            <li>
+              <a href="/guides/connect-cherrypick-to-mcp/">Connect to MCP</a>
+            </li>
           </ul>
         </div>
+        <a href="/projects/">Projects</a>
+        <a href="/compare/">Compare</a>
         <a href="#workflows">Extension &amp; MCP</a>
         <button type="button" id="how-it-works" class="link-btn">
           How it works
@@ -146,6 +163,17 @@
         you refresh. Choose <strong>Start my board</strong> to add your own
         screenshots.
       </p>
+      <div id="workspace-bar" class="workspace-bar" hidden>
+        <label class="workspace-field"
+          >Project
+          <select id="project-switcher" aria-label="Active project"></select
+        ></label>
+        <label class="workspace-field"
+          >Board <select id="board-switcher" aria-label="Active board"></select
+        ></label>
+        <a class="link-btn" href="/projects/">All projects</a>
+        <button type="button" id="mcp-sync-open" class="link-btn">Local MCP sync</button>
+      </div>
       <div class="heading" id="editor">
         <div>
           <h1>Reference board<span>.</span></h1>
@@ -469,7 +497,11 @@
           <a href="/tools/screenshot-annotator/">Screenshot Annotator</a>
           <a href="/tools/visual-design-brief/">Visual Design Brief</a>
           <a href="/tools/ai-design-prompt/">AI Design Prompt</a>
+          <a href="/compare/">Compare</a>
+          <a href="/tools/visual-diff/">Visual diff</a>
+          <a href="/tools/screenshot-comparison/">Screenshot comparison</a>
           <a href="/guides/visual-references-for-cursor/">Cursor guide</a>
+          <a href="/guides/ai-design-review-with-cursor/">AI design review</a>
           <a href="/guides/mcp-setup/">MCP setup</a>
         </nav>
         <a href="https://tolgahanbora.com">Tolgahan Bora</a>
@@ -483,6 +515,45 @@
         <a href="mailto:tolgahanbora@outlook.com">tolgahanbora@outlook.com</a>
       </footer>
     </main>
+    <section
+      id="mcp-sync-dialog"
+      class="modal"
+      hidden
+      role="dialog"
+      aria-labelledby="mcp-sync-title"
+    >
+      <div class="modal-card" id="mcp-sync-panel" data-state="disconnected">
+        <h2 id="mcp-sync-title">Local MCP sync</h2>
+        <p class="modal-lead">
+          Optional one-way sync to a loopback bridge on your machine. Manual
+          <code>.cherrypick</code> export always works without the bridge.
+        </p>
+        <label
+          >Bridge URL
+          <input type="url" id="mcp-bridge-url" value="http://127.0.0.1:9473"
+        /></label>
+        <label
+          >Pairing secret
+          <input type="password" id="mcp-pairing-secret" autocomplete="off"
+        /></label>
+        <label
+          ><input type="checkbox" id="mcp-sync-project-allow" /> Allow syncing
+          the active project from this browser</label
+        >
+        <label
+          ><input type="checkbox" id="mcp-autosync" /> Auto-sync after saves
+          (this project only)</label
+        >
+        <p id="mcp-sync-status" role="status"></p>
+        <p class="modal-lead">Last sync: <span id="mcp-sync-last">—</span></p>
+        <div class="modal-actions">
+          <button type="button" id="mcp-sync-connect">Connect</button>
+          <button type="button" id="mcp-sync-now">Sync now</button>
+          <button type="button" id="mcp-sync-disconnect">Disconnect</button>
+          <button type="button" id="mcp-sync-close">Close</button>
+        </div>
+      </div>
+    </section>
     <section
       id="capture-dialog"
       class="modal"

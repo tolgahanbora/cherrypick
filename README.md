@@ -16,6 +16,30 @@ A free, local-first visual reference board for designers, developers, and AI cod
 
 Older `.cherrypick` backups without annotations or tokens still load.
 
+## Multi-project workspace
+
+- **Projects** (`/projects/`) — create, duplicate, archive, export and search projects.
+- **Multiple boards** per project — switch active board from the reference editor header.
+- **Migration** — existing single-board IndexedDB data becomes **My workspace → Main board** on first load (DB v3).
+- **Project export** — `.cherrypick-project` JSON (boards, comparisons, embedded images).
+- **Optional local bridge** — `local-bridge/` writes authorized snapshots to disk for MCP `list_projects` (see [Connect to MCP](/guides/connect-cherrypick-to-mcp/)).
+
+Manual `.cherrypick` board export still works and remains compatible with existing MCP tools.
+
+## Visual comparison workflow
+
+1. Collect references on the **reference board** (`/`).
+2. Implement with your AI coding tool.
+3. Open **Compare** (`/compare/`) and load reference vs implementation screenshots per viewport (mobile, tablet, desktop).
+4. Align manually, run **pixel diff** (changed pixel % is not a design score), compare design tokens, add **review regions**.
+5. **Copy review prompt** or export `.cherrypick-compare` for MCP (`list_comparisons`, `get_design_review_brief`, `get_comparison_images`, …).
+
+Comparison sessions persist in IndexedDB (DB v2) separately from your board.
+
+**Comparison modes:** side by side, overlay, slider, pixel diff, blink (manual). **Alignment:** uniform scale per side; offset/crop fields exist in the data model but the UI is still minimal — align carefully before diffing.
+
+**Limitations:** changed pixel percentage measures RGB deltas, not design correctness. Cherrypick does not call external vision APIs. Very large images are downsampled for diff (max edge 1200px). Pan/zoom sync is partial in the current UI.
+
 ## Show exactly what you want to build
 
 You have three designs you like. One has the right typography. Another has a great pricing section. The third gets the colors right.
@@ -122,6 +146,39 @@ See `mcp-server/example-mcp.json` for a copy-paste template.
 | `get_pick_design_tokens` | Stored tokens from backup (or `unavailable`) |
 | `get_board_design_tokens` | Aggregated palette across picks |
 | `get_annotated_pick_image` | Cropped PNG with annotations rendered |
+| `list_comparisons` | List `.cherrypick-compare` comparison exports |
+| `get_comparison` | Session metadata and viewport pairs |
+| `list_review_regions` | Review regions for a comparison |
+| `get_review_region` | Notes, crops, priority, status |
+| `get_comparison_images` | Reference / implementation PNGs for a viewport |
+| `get_visual_diff` | Stored diff stats from the export (not a design score) |
+| `get_design_review_brief` | Markdown brief for implementation review |
+| `get_responsive_review` | Grouped notes by mobile / tablet / desktop |
+
+Place comparison backups in the same `CHERRYPICK_BACKUP_DIR` folder as board files.
+
+### Project snapshot tools (local bridge or `.cherrypick-project` export)
+
+| Tool | Purpose |
+| --- | --- |
+| `list_projects` | Snapshot files on disk |
+| `get_project` | Metadata and board list |
+| `list_project_boards` | Boards in a snapshot |
+| `get_project_board` | Pick metadata for one board |
+| `get_project_design_brief` | Markdown brief from snapshot board |
+| `list_project_comparisons` | Comparisons included in snapshot |
+| `get_project_review` | Combined comparison review markdown |
+| `get_project_sync_status` | Revision / last bridge receive time (not live browser) |
+
+### Local bridge (optional)
+
+```sh
+export CHERRYPICK_SNAPSHOT_DIR=~/cherrypick-backups
+cd local-bridge
+npm start
+```
+
+Pair from **Local MCP sync** in the web app. Sync is **one-way** (browser → disk), **opt-in per project**, and uses a **session pairing secret** by default.
 
 ### 5. Example agent prompt
 

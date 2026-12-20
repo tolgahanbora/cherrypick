@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>AI Design Review with Cursor | Cherrypick</title>
+    <meta
+      name="description"
+      content="Export a Cherrypick comparison session, copy a review prompt, and let Cursor inspect reference vs implementation screenshots via MCP."
+    />
+    <link
+      rel="canonical"
+      href="https://cherrypick.tolgahanbora.com/guides/ai-design-review-with-cursor/"
+    />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/site-pages.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/"><span class="cherries" aria-hidden="true">🍒</span>cherrypick</a>
+    </header>
+    <main class="doc-main guide-main">
+      <h1>AI design review with Cursor</h1>
+      <ol class="doc-steps">
+        <li>Build references on the <a href="/">reference board</a>.</li>
+        <li>Implement in your repo with Cursor.</li>
+        <li>
+          Capture implementation screenshots into
+          <a href="/compare/">Compare</a> (per viewport).
+        </li>
+        <li>Add review regions, notes, and priorities.</li>
+        <li>Export <code>.cherrypick-compare</code> backup to your MCP folder.</li>
+        <li>
+          In Cursor, enable Cherrypick MCP and ask the agent to call
+          <code>get_design_review_brief</code> and
+          <code>get_comparison_images</code>.
+        </li>
+      </ol>
+      <p>
+        Cherrypick does not run AI vision itself — it prepares prompts, measurements,
+        and images for your coding agent.
+      </p>
+      <p class="doc-cta-row">
+        <a class="btn-primary" href="/compare/">Open Compare</a>
+        <a class="btn-secondary" href="/guides/mcp-setup/">MCP setup</a>
+      </p>
+    </main>
+  </body>
+</html>

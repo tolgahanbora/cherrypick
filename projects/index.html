@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Projects | Cherrypick</title>
+    <meta
+      name="description"
+      content="Manage multiple Cherrypick projects, boards and comparison sessions locally in your browser."
+    />
+    <link rel="canonical" href="https://cherrypick.tolgahanbora.com/projects/" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/site-pages.css" />
+    <link rel="stylesheet" href="/projects/projects.css" />
+    <script defer src="/storage.js"></script>
+    <script defer src="/js/site-nav.js"></script>
+    <script type="module" src="/js/projects/app.mjs"></script>
+  </head>
+  <body class="projects-page">
+    <header class="site-header">
+      <a class="brand" href="/"><span class="cherries" aria-hidden="true">🍒</span>cherrypick</a>
+      <nav class="site-nav" data-site-nav aria-label="Site">
+        <a href="/projects/" aria-current="page">Projects</a>
+        <a href="/">Reference board</a>
+        <a href="/compare/">Compare</a>
+      </nav>
+    </header>
+    <main>
+      <h1>Project library</h1>
+      <p class="doc-lead">
+        Organize reference boards and comparisons by project. Everything stays on this device.
+      </p>
+      <div class="projects-toolbar">
+        <input type="search" id="project-search" placeholder="Search projects" aria-label="Search" />
+        <select id="project-sort" aria-label="Sort">
+          <option value="updated">Last edited</option>
+          <option value="created">Created</option>
+          <option value="name">Name</option>
+        </select>
+        <button type="button" id="view-grid" aria-pressed="true">Grid</button>
+        <button type="button" id="view-list" aria-pressed="false">List</button>
+        <button type="button" id="new-project">New project</button>
+        <button type="button" id="from-template">From template</button>
+        <label><input type="checkbox" id="show-archived" /> Archived</label>
+      </div>
+      <div id="project-list" class="projects-grid" aria-live="polite"></div>
+      <p id="projects-status" role="status"></p>
+    </main>
+  </body>
+</html>

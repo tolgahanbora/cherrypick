@@ -188,6 +188,7 @@ async function flushPersist({ deletes = [], quiet = false } = {}) {
       stashMeta();
     } while (persistAgain);
     if (!quiet) status("Saved locally.");
+    window.CherryMcpSync?.scheduleAutoSync?.();
   } catch {
     status("Could not save locally. Your work stays in this tab.");
   } finally {
@@ -887,6 +888,38 @@ $("save").onclick = async () => {
     status("Export failed. Try a smaller board.");
   }
 };
+async function switchBoard(boardId, projectId) {
+  if (boardMode === "personal") await flushPersist({ quiet: true });
+  revokeAllSources();
+  sources.length = 0;
+  picks.length = 0;
+  nextPick = 1;
+  active = 0;
+  const board = await CherryStorage.loadBoardRecord(boardId);
+  if (!board) {
+    status("Board not found.");
+    return;
+  }
+  const meta = {
+    v: 1,
+    active: board.active,
+    nextPick: board.nextPick,
+    sources: board.sources,
+    picks: board.picks,
+  };
+  const blobs = board.sources.length
+    ? await CherryStorage.loadBoardWithBlobs(board)
+    : new Map();
+  if (board.sources.length && !blobs) {
+    status("Missing images for this board.");
+    return;
+  }
+  await restoreBoard(meta, blobs || new Map());
+  const pid = projectId || board.projectId;
+  await CherryStorage.setActiveProjectAndBoard(pid, boardId);
+  window.CherryWorkspaceBar?.refresh?.();
+  status("Switched board.");
+}
 async function restoreBoard(meta, blobs) {
   boardMode = "personal";
   clearUndoOffers();
@@ -1034,6 +1067,8 @@ async function bootstrap() {
     status("Saved board could not be restored.");
   } finally {
     document.body.classList.remove("booting");
+    window.CherryWorkspaceBar?.wire?.();
+    window.CherryWorkspaceBar?.refresh?.();
   }
   if (location.hash === "#how-it-works") {
     CherryOnboarding.start({ fromPersonal: boardMode === "personal" });
@@ -1252,6 +1287,14 @@ $("new-board").onclick = async () => {
     )
   )
     return;
+  const name = prompt("Board name", "Untitled board");
+  if (name === null) return;
+  await flushPersist({ quiet: true });
+  const ws = await CherryStorage.getWorkspace();
+  const board = await CherryStorage.createBoardInProject(
+    ws.activeProjectId,
+    name.trim() || "Untitled board",
+  );
   const deletes = sources.map((s) => s.key);
   revokeAllSources();
   sources.length = 0;
@@ -1267,9 +1310,17 @@ $("new-board").onclick = async () => {
   try {
     localStorage.removeItem(STASH_KEY);
   } catch {}
+  await CherryStorage.setActiveProjectAndBoard(ws.activeProjectId, board.id);
+  for (const key of deletes) {
+    try {
+      await CherryStorage.getBlob(key);
+    } catch {}
+  }
   await flushPersist({ deletes, quiet: false });
+  window.CherryWorkspaceBar?.refresh?.();
   status("New board started.");
 };
+window.CherryEditor = { switchBoard };
 function persistOnHide() {
   clearTimeout(persistTimer);
   void flushPersist({ quiet: true });

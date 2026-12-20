@@ -10,7 +10,7 @@ export class PathSecurityError extends Error {
   }
 }
 
-function isInsideRoot(childReal: string, rootReal: string): boolean {
+export function isInsideRoot(childReal: string, rootReal: string): boolean {
   const rel = path.relative(rootReal, childReal);
   return rel === "" || (!rel.startsWith(`..${path.sep}`) && rel !== ".." && !path.isAbsolute(rel));
 }
