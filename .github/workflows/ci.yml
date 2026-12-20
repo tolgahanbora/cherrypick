@@ -41,6 +41,8 @@ jobs:
           npm test
       - name: Validate SEO routes
         run: node scripts/validate-routes.mjs
+      - name: Validate site nav manifest
+        run: node scripts/check-nav-manifest.mjs
       - name: Root unit tests (import)
         run: node --test tests/project-import.test.mjs
       - name: MCP package pack

@@ -315,6 +315,12 @@ function syncChrome() {
   const mcpBtn = $("mcp-sync-open");
   if (mcpBtn) mcpBtn.hidden = boardMode !== "personal";
   window.CherryWorkspaceBar?.setPersonalMode?.(boardMode === "personal");
+  const src = $("source");
+  const stageEmpty = $("stage-empty");
+  if (stageEmpty) {
+    const hasSrc = !!(src?.getAttribute("src") || src?.src);
+    stageEmpty.hidden = boardMode === "demo" || hasSrc;
+  }
 }
 function clearUndoOffers() {
   clearTimeout(undoTimer);
@@ -1508,7 +1514,7 @@ async function openTokensForPick(pick) {
     pre.className = "code-block";
     pre.textContent = lib.tokensToCssVars(pick.designTokens);
     out.append(pre);
-    dlg.hidden = false;
+    window.CherryModal?.open(dlg);
   }
   renderPicks();
   schedulePersist({ quiet: false });
@@ -1516,7 +1522,7 @@ async function openTokensForPick(pick) {
 }
 function closeTokenDialog() {
   const dlg = $("token-dialog");
-  if (dlg) dlg.hidden = true;
+  if (dlg) window.CherryModal?.close(dlg);
 }
 $("token-dialog-close")?.addEventListener("click", closeTokenDialog);
 let capturePreviewVideo = null;
@@ -1542,13 +1548,13 @@ async function runScreenCaptureFlow() {
       capturePreviewVideo = null;
     }
     preview.replaceChildren();
-    dialog.hidden = true;
+    window.CherryModal?.close(dialog);
     btnGrab.hidden = true;
   };
   msg.textContent =
     "Choose a tab, window, or screen. Cherrypick captures one still frame — no recording is saved.";
   btnGrab.hidden = true;
-  dialog.hidden = false;
+  window.CherryModal?.open(dialog);
   btnCancel.onclick = () => {
     cleanup();
     status("Screen capture cancelled.");
@@ -1589,4 +1595,24 @@ async function runScreenCaptureFlow() {
   };
 }
 $("capture-screen")?.addEventListener("click", () => void runScreenCaptureFlow());
+$("empty-capture")?.addEventListener("click", () => void runScreenCaptureFlow());
+document.querySelector("[data-empty-upload]")?.addEventListener("change", (e) => {
+  const input = e.target;
+  const files = input?.files;
+  if (files?.length) void importFiles([...files]);
+  if (input) input.value = "";
+});
+document.addEventListener("DOMContentLoaded", () => {
+  if (!window.CherryModal) return;
+  for (const id of [
+    "demo-video-dialog",
+    "mcp-sync-dialog",
+    "capture-dialog",
+    "token-dialog",
+    "annotation-editor",
+  ]) {
+    const el = $(id);
+    if (el) CherryModal.bind(el);
+  }
+});
 bootstrap();

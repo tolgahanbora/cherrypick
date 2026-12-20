@@ -18,8 +18,107 @@
   </head>
   <body>
     <header class="site-header">
-      <a class="brand" href="/"><span class="cherries" aria-hidden="true">🍒</span>cherrypick</a>
-    </header>
+  <a class="brand" href="/"
+    ><span class="cherries" aria-hidden="true">🍒</span>cherrypick</a
+  >
+  <button
+    type="button"
+    class="nav-toggle"
+    data-nav-toggle
+    aria-expanded="false"
+    aria-controls="site-nav"
+  >
+    Menu
+  </button>
+  <nav
+    id="site-nav"
+    class="site-nav"
+    data-site-nav
+    aria-label="Site navigation"
+  >
+    <a class="nav-app-link" data-nav-route="/" href="/">Reference board</a>
+    <a class="nav-app-link" data-nav-route="/projects/" href="/projects/">Projects</a>
+    <a class="nav-app-link" data-nav-route="/compare/" href="/compare/">Compare</a>
+    <div class="nav-dropdown" data-nav-dropdown>
+      <button
+        type="button"
+        class="nav-trigger"
+        id="nav-tools-trigger"
+        data-nav-trigger
+        aria-expanded="false"
+        aria-haspopup="true"
+        aria-controls="nav-tools-panel"
+      >
+        Tools
+      </button>
+      <ul class="nav-panel" id="nav-tools-panel" data-nav-panel hidden>
+        <li class="nav-panel-label">Reference board</li>
+        <li>
+          <a href="/tools/screenshot-annotator/">Screenshot Annotator</a>
+        </li>
+        <li>
+          <a href="/tools/visual-design-brief/">Visual Design Brief</a>
+        </li>
+        <li><a href="/tools/ai-design-prompt/">AI Design Prompt</a></li>
+        <li>
+          <a href="/tools/color-palette-extractor/">Color Palette Extractor</a>
+        </li>
+        <li>
+          <a href="/tools/design-token-extractor/">Design Token Extractor</a>
+        </li>
+        <li class="nav-panel-label">Compare</li>
+        <li><a href="/tools/visual-diff/">Visual Diff</a></li>
+        <li>
+          <a href="/tools/screenshot-comparison/">Screenshot Comparison</a>
+        </li>
+        <li>
+          <a href="/tools/responsive-design-comparison/">Responsive Comparison</a>
+        </li>
+      </ul>
+    </div>
+    <div class="nav-dropdown" data-nav-dropdown>
+      <button
+        type="button"
+        class="nav-trigger"
+        id="nav-guides-trigger"
+        data-nav-trigger
+        aria-expanded="false"
+        aria-haspopup="true"
+        aria-controls="nav-guides-panel"
+      >
+        Guides
+      </button>
+      <ul class="nav-panel" id="nav-guides-panel" data-nav-panel hidden>
+        <li class="nav-panel-label">Cursor &amp; review</li>
+        <li>
+          <a href="/guides/visual-references-for-cursor/"
+            >Visual References for Cursor</a
+          >
+        </li>
+        <li>
+          <a href="/guides/ai-design-review-with-cursor/">AI Design Review</a>
+        </li>
+        <li class="nav-panel-label">Extension &amp; MCP</li>
+        <li><a href="/guides/browser-extension/">Browser extension</a></li>
+        <li><a href="/guides/mcp-setup/">MCP Setup</a></li>
+        <li>
+          <a href="/guides/connect-cherrypick-to-mcp/">Connect to MCP</a>
+        </li>
+        <li>
+          <a href="/guides/extension-privacy/">Extension privacy</a>
+        </li>
+      </ul>
+    </div>
+    <a href="/#workflows">Extension &amp; MCP</a>
+    <a href="/#how-it-works" class="link-btn">How it works</a>
+    <a
+      class="nav-gh"
+      href="https://github.com/tolgahanbora/cherrypick"
+      rel="noopener noreferrer"
+      >GitHub</a
+    >
+  </nav>
+</header>
     <main class="doc-main guide-main">
       <h1>Design token extractor</h1>
       <p class="doc-lead">
@@ -40,6 +139,41 @@
         <a class="btn-primary" href="/#editor">Extract tokens on a pick</a>
         <a class="btn-secondary" href="/tools/color-palette-extractor/">Try palette demo</a>
       </p>
+    
+      <section class="doc-section" aria-labelledby="workflow-related">
+        <h2 id="workflow-related">Related in this workflow</h2>
+        <ul class="doc-related-list">
+          <li><a href="/">Reference board</a> — crop regions and notes</li>
+          <li><a href="/compare/">Compare</a> — reference vs implementation review</li>
+          <li><a href="/guides/visual-references-for-cursor/">Visual references for Cursor</a></li>
+        </ul>
+      </section>
     </main>
+      <footer class="site-meta site-footer-global" aria-label="Site footer">
+  <nav class="site-footer-links" aria-label="Apps and tools">
+    <a href="/">Reference board</a>
+    <a href="/projects/">Projects</a>
+    <a href="/compare/">Compare</a>
+    <a href="/tools/screenshot-annotator/">Screenshot Annotator</a>
+    <a href="/tools/visual-design-brief/">Visual Design Brief</a>
+    <a href="/tools/ai-design-prompt/">AI Design Prompt</a>
+    <a href="/tools/visual-diff/">Visual diff</a>
+    <a href="/guides/visual-references-for-cursor/">Cursor guide</a>
+    <a href="/guides/mcp-setup/">MCP setup</a>
+    <a href="/guides/browser-extension/">Extension</a>
+    <a href="/guides/connect-cherrypick-to-mcp/">Connect MCP</a>
+  </nav>
+  <p class="site-footer-creator">
+    <a href="https://tolgahanbora.com">Tolgahan Bora</a>
+    <span class="site-meta-sep" aria-hidden="true">·</span>
+    <a
+      href="https://www.linkedin.com/in/tolgahan-bora"
+      rel="noopener noreferrer"
+      >LinkedIn</a
+    >
+    <span class="site-meta-sep" aria-hidden="true">·</span>
+    <a href="mailto:tolgahanbora@outlook.com">tolgahanbora@outlook.com</a>
+  </p>
+</footer>
   </body>
 </html>

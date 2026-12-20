@@ -21,6 +21,7 @@ test.describe("Compare workspace", () => {
     await expect(page.locator("#effective-res")).toContainText("Implementation");
     await page.getByRole("button", { name: "Slider" }).click();
     await page.locator("#slider-position").fill("0.3");
+    await page.locator("details.compare-advanced summary").click();
     await page.getByRole("button", { name: "Compute pixel diff" }).click();
     await expect(page.locator("#diff-stats")).toContainText("Changed pixels", {
       timeout: 15_000,

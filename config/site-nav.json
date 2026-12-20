@@ -1,0 +1,28 @@
+{
+  "requiredLinks": [
+    "/",
+    "/projects/",
+    "/compare/",
+    "/tools/screenshot-annotator/",
+    "/guides/mcp-setup/",
+    "/guides/connect-cherrypick-to-mcp/"
+  ],
+  "tools": [
+    "/tools/screenshot-annotator/",
+    "/tools/visual-design-brief/",
+    "/tools/ai-design-prompt/",
+    "/tools/color-palette-extractor/",
+    "/tools/design-token-extractor/",
+    "/tools/visual-diff/",
+    "/tools/screenshot-comparison/",
+    "/tools/responsive-design-comparison/"
+  ],
+  "guides": [
+    "/guides/visual-references-for-cursor/",
+    "/guides/ai-design-review-with-cursor/",
+    "/guides/browser-extension/",
+    "/guides/mcp-setup/",
+    "/guides/connect-cherrypick-to-mcp/",
+    "/guides/extension-privacy/"
+  ]
+}

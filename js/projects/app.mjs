@@ -48,24 +48,56 @@ async function render() {
       (p.tags || []).some((t) => t.toLowerCase().includes(q)),
   );
   const sorted = sortProjects(filtered, sortMode);
-  listEl.classList.toggle("projects-grid", $("view-grid")?.getAttribute("aria-pressed") === "true");
+  const gridView = $("view-grid")?.getAttribute("aria-pressed") === "true";
+  listEl.className = gridView ? "projects-grid" : "projects-list";
   listEl.replaceChildren();
-  if (!sorted.length) {
+
+  if (!projects.length) {
     const empty = document.createElement("div");
-    empty.className = "projects-empty";
+    empty.className = "cp-empty-state projects-empty";
     empty.innerHTML =
-      "<p>No projects yet.</p><p><a href=\"/\">Open the reference board</a> or create a project.</p>";
+      "<strong>No projects on this device</strong><p>Group reference boards and comparisons by product or client.</p>";
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "cp-btn cp-btn-primary";
+    btn.textContent = "Create your first project";
+    btn.onclick = () => $("new-project")?.click();
+    const actions = document.createElement("div");
+    actions.className = "cp-empty-actions";
+    actions.append(btn);
+    empty.append(actions);
     listEl.append(empty);
     return;
   }
+
+  if (!sorted.length) {
+    const empty = document.createElement("div");
+    empty.className = "cp-empty-state projects-empty";
+    empty.innerHTML =
+      "<strong>No matches</strong><p>Try another search term or show archived projects.</p>";
+    listEl.append(empty);
+    return;
+  }
+
   for (const p of sorted) {
     const card = document.createElement("article");
     card.className = "project-card";
-    const img = document.createElement("img");
-    img.className = "project-thumb";
-    img.alt = "";
+    const thumbWrap = document.createElement("div");
+    thumbWrap.className = "project-thumb-wrap";
     const url = await thumbForProject(p);
-    if (url) img.src = url;
+    if (url) {
+      const img = document.createElement("img");
+      img.className = "project-thumb";
+      img.alt = "";
+      img.src = url;
+      thumbWrap.append(img);
+    } else {
+      const ph = document.createElement("div");
+      ph.className = "project-thumb project-thumb-placeholder";
+      ph.setAttribute("aria-hidden", "true");
+      ph.textContent = "No preview";
+      thumbWrap.append(ph);
+    }
     const boards = await CherryStorage.listBoardsForProject(p.id);
     const comparisons = await CherryStorage.listComparisonSessionsForProject(p.id);
     const h = document.createElement("h2");
@@ -73,48 +105,44 @@ async function render() {
     const meta = document.createElement("p");
     meta.className = "project-meta";
     meta.textContent = `${boards.length} board(s) · ${comparisons.length} comparison(s) · ${new Date(p.updatedAt).toLocaleDateString()}`;
-    const open = document.createElement("a");
-    open.href = "/";
-    open.textContent = "Open board";
-    open.className = "btn-primary";
-    open.onclick = async (e) => {
-      e.preventDefault();
+    const primary = document.createElement("button");
+    primary.type = "button";
+    primary.className = "cp-btn cp-btn-primary";
+    primary.textContent = "Open board";
+    primary.onclick = async () => {
       const first = boards[0];
-      if (!first) return;
+      if (!first) {
+        status("This project has no boards yet. Open the reference board to add one.");
+        return;
+      }
       await CherryStorage.setActiveProjectAndBoard(p.id, first.id);
       location.href = "/";
     };
-    const actions = document.createElement("div");
-    actions.style.marginTop = "10px";
-    actions.style.display = "flex";
-    actions.style.flexWrap = "wrap";
-    actions.style.gap = "6px";
+    const compare = document.createElement("a");
+    compare.href = "/compare/";
+    compare.className = "cp-btn";
+    compare.textContent = "Compare";
+    compare.onclick = async (e) => {
+      e.preventDefault();
+      const ws = await CherryStorage.getWorkspace();
+      const boardId = boards[0]?.id ?? ws.activeBoardId;
+      await CherryStorage.setActiveProjectAndBoard(p.id, boardId);
+      location.href = "/compare/";
+    };
+    const secondary = document.createElement("div");
+    secondary.className = "project-card-secondary";
     const dup = document.createElement("button");
     dup.type = "button";
+    dup.className = "cp-btn cp-btn-ghost";
     dup.textContent = "Duplicate";
     dup.onclick = async () => {
       await CherryStorage.duplicateProject(p.id);
       await render();
       status("Project duplicated.");
     };
-    const arch = document.createElement("button");
-    arch.type = "button";
-    arch.textContent = p.archivedAt ? "Restore" : "Archive";
-    arch.onclick = async () => {
-      p.archivedAt = p.archivedAt ? null : Date.now();
-      await CherryStorage.saveProject(p);
-      await render();
-    };
-    const del = document.createElement("button");
-    del.type = "button";
-    del.textContent = "Delete";
-    del.onclick = async () => {
-      if (!confirm(`Delete “${p.name}” and all boards on this device?`)) return;
-      await CherryStorage.deleteProject(p.id);
-      await render();
-    };
     const exp = document.createElement("button");
     exp.type = "button";
+    exp.className = "cp-btn cp-btn-ghost";
     exp.textContent = "Export";
     exp.onclick = async () => {
       const snap = await CherryStorage.buildProjectSnapshot(p.id);
@@ -124,10 +152,35 @@ async function render() {
       a.download = `${p.name.replace(/\s+/g, "-").slice(0, 40)}.cherrypick-project`;
       a.click();
     };
-    actions.append(open, dup, arch, exp, del);
-    card.append(img, h, meta, actions);
+    secondary.append(dup, exp);
+    const danger = document.createElement("div");
+    danger.className = "project-card-danger";
+    const arch = document.createElement("button");
+    arch.type = "button";
+    arch.className = "cp-btn cp-btn-ghost";
+    arch.textContent = p.archivedAt ? "Restore" : "Archive";
+    arch.onclick = async () => {
+      p.archivedAt = p.archivedAt ? null : Date.now();
+      await CherryStorage.saveProject(p);
+      await render();
+    };
+    const del = document.createElement("button");
+    del.type = "button";
+    del.className = "cp-btn cp-btn-danger";
+    del.textContent = "Delete";
+    del.onclick = async () => {
+      if (!confirm(`Delete “${p.name}” and all boards on this device?`)) return;
+      await CherryStorage.deleteProject(p.id);
+      await render();
+    };
+    danger.append(arch, del);
+    const actions = document.createElement("div");
+    actions.className = "project-card-actions";
+    actions.append(primary, compare, secondary, danger);
+    card.append(thumbWrap, h, meta, actions);
     if (p.description) {
       const d = document.createElement("p");
+      d.className = "project-desc";
       d.textContent = p.description;
       card.insertBefore(d, meta);
     }
@@ -245,8 +298,6 @@ function bind() {
   $("view-list")?.addEventListener("click", () => {
     $("view-list")?.setAttribute("aria-pressed", "true");
     $("view-grid")?.setAttribute("aria-pressed", "false");
-    const list = $("project-list");
-    if (list) list.className = "";
     void render();
   });
 }

@@ -19,45 +19,110 @@
     <script type="module" src="/js/compare/app.mjs"></script>
   </head>
   <body class="compare-page">
+    <a class="skip-link" href="#compare-main">Skip to comparison</a>
     <header class="site-header">
-      <a class="brand" href="/"
-        ><span class="cherries" aria-hidden="true">🍒</span>cherrypick</a
-      >
+  <a class="brand" href="/"
+    ><span class="cherries" aria-hidden="true">🍒</span>cherrypick</a
+  >
+  <button
+    type="button"
+    class="nav-toggle"
+    data-nav-toggle
+    aria-expanded="false"
+    aria-controls="site-nav"
+  >
+    Menu
+  </button>
+  <nav
+    id="site-nav"
+    class="site-nav"
+    data-site-nav
+    aria-label="Site navigation"
+  >
+    <a class="nav-app-link" data-nav-route="/" href="/">Reference board</a>
+    <a class="nav-app-link" data-nav-route="/projects/" href="/projects/">Projects</a>
+    <a class="nav-app-link" data-nav-route="/compare/" href="/compare/">Compare</a>
+    <div class="nav-dropdown" data-nav-dropdown>
       <button
         type="button"
-        class="nav-toggle"
-        data-nav-toggle
+        class="nav-trigger"
+        id="nav-tools-trigger"
+        data-nav-trigger
         aria-expanded="false"
-        aria-controls="site-nav"
+        aria-haspopup="true"
+        aria-controls="nav-tools-panel"
       >
-        Menu
+        Tools
       </button>
-      <nav id="site-nav" class="site-nav" data-site-nav aria-label="Site">
-        <a href="/">Reference board</a>
-        <div class="nav-dropdown" data-nav-dropdown>
-          <button type="button" class="nav-trigger" data-nav-trigger aria-expanded="false">
-            Tools
-          </button>
-          <ul class="nav-panel" data-nav-panel hidden>
-            <li><a href="/tools/visual-diff/">Visual Diff</a></li>
-            <li><a href="/tools/screenshot-comparison/">Screenshot Comparison</a></li>
-            <li>
-              <a href="/tools/responsive-design-comparison/">Responsive Comparison</a>
-            </li>
-          </ul>
-        </div>
-        <a href="/compare/" aria-current="page">Compare</a>
-        <a href="/guides/ai-design-review-with-cursor/">AI review guide</a>
-        <a href="/#workflows">Extension &amp; MCP</a>
-        <a
-          class="nav-gh"
-          href="https://github.com/tolgahanbora/cherrypick"
-          rel="noopener noreferrer"
-          >GitHub</a
-        >
-      </nav>
-    </header>
-    <main>
+      <ul class="nav-panel" id="nav-tools-panel" data-nav-panel hidden>
+        <li class="nav-panel-label">Reference board</li>
+        <li>
+          <a href="/tools/screenshot-annotator/">Screenshot Annotator</a>
+        </li>
+        <li>
+          <a href="/tools/visual-design-brief/">Visual Design Brief</a>
+        </li>
+        <li><a href="/tools/ai-design-prompt/">AI Design Prompt</a></li>
+        <li>
+          <a href="/tools/color-palette-extractor/">Color Palette Extractor</a>
+        </li>
+        <li>
+          <a href="/tools/design-token-extractor/">Design Token Extractor</a>
+        </li>
+        <li class="nav-panel-label">Compare</li>
+        <li><a href="/tools/visual-diff/">Visual Diff</a></li>
+        <li>
+          <a href="/tools/screenshot-comparison/">Screenshot Comparison</a>
+        </li>
+        <li>
+          <a href="/tools/responsive-design-comparison/">Responsive Comparison</a>
+        </li>
+      </ul>
+    </div>
+    <div class="nav-dropdown" data-nav-dropdown>
+      <button
+        type="button"
+        class="nav-trigger"
+        id="nav-guides-trigger"
+        data-nav-trigger
+        aria-expanded="false"
+        aria-haspopup="true"
+        aria-controls="nav-guides-panel"
+      >
+        Guides
+      </button>
+      <ul class="nav-panel" id="nav-guides-panel" data-nav-panel hidden>
+        <li class="nav-panel-label">Cursor &amp; review</li>
+        <li>
+          <a href="/guides/visual-references-for-cursor/"
+            >Visual References for Cursor</a
+          >
+        </li>
+        <li>
+          <a href="/guides/ai-design-review-with-cursor/">AI Design Review</a>
+        </li>
+        <li class="nav-panel-label">Extension &amp; MCP</li>
+        <li><a href="/guides/browser-extension/">Browser extension</a></li>
+        <li><a href="/guides/mcp-setup/">MCP Setup</a></li>
+        <li>
+          <a href="/guides/connect-cherrypick-to-mcp/">Connect to MCP</a>
+        </li>
+        <li>
+          <a href="/guides/extension-privacy/">Extension privacy</a>
+        </li>
+      </ul>
+    </div>
+    <a href="/#workflows">Extension &amp; MCP</a>
+    <a href="/#how-it-works" class="link-btn">How it works</a>
+    <a
+      class="nav-gh"
+      href="https://github.com/tolgahanbora/cherrypick"
+      rel="noopener noreferrer"
+      >GitHub</a
+    >
+  </nav>
+</header>
+    <main id="compare-main">
       <div class="compare-head">
         <div>
           <h1>Compare</h1>
@@ -65,65 +130,95 @@
             Reference vs implementation — measured pixel diff is not a design
             quality score.
           </p>
+          <p id="compare-project" class="compare-context" role="status"></p>
         </div>
         <div class="compare-head-actions">
-          <label class="btn-like"
-            >Import backup<input
+          <label class="btn-like cp-btn"
+            >Import session<input
               type="file"
               id="import-backup"
               accept=".cherrypick-compare,application/json"
               hidden /></label
           >
-          <button type="button" id="export-review-backup">Export backup</button>
-          <button type="button" id="export-json">Export JSON</button>
-          <button type="button" id="copy-review-prompt">Copy review prompt</button>
+          <button type="button" class="cp-btn cp-btn-primary" id="export-session">
+            Export session
+          </button>
+          <button type="button" class="cp-btn" id="copy-review-prompt">Copy review prompt</button>
         </div>
+      </div>
+      <div class="compare-slots">
+        <article class="compare-slot-card" aria-labelledby="ref-slot-title">
+          <h2 id="ref-slot-title" class="compare-slot-title">Reference</h2>
+          <p class="compare-slot-hint">Design target or approved mock</p>
+          <div class="compare-slot-actions">
+            <label class="cp-btn cp-btn-primary"
+              >Upload<input type="file" id="ref-file" accept="image/png,image/jpeg,image/webp" hidden /></label
+            >
+            <button type="button" class="cp-btn" id="ref-paste">Paste</button>
+            <button type="button" class="cp-btn" id="ref-capture">Capture</button>
+            <button type="button" class="cp-btn" id="ref-board">From board</button>
+          </div>
+        </article>
+        <article class="compare-slot-card" aria-labelledby="impl-slot-title">
+          <h2 id="impl-slot-title" class="compare-slot-title">Implementation</h2>
+          <p class="compare-slot-hint">Built UI or screenshot to review</p>
+          <div class="compare-slot-actions">
+            <label class="cp-btn cp-btn-primary"
+              >Upload<input type="file" id="impl-file" accept="image/png,image/jpeg,image/webp" hidden /></label
+            >
+            <button type="button" class="cp-btn" id="impl-paste">Paste</button>
+            <button type="button" class="cp-btn" id="impl-capture">Capture</button>
+            <button type="button" class="cp-btn" id="impl-board">From board</button>
+          </div>
+        </article>
       </div>
       <div id="pair-warning" class="compare-warning" hidden></div>
       <div id="dim-warning" class="compare-warning" hidden></div>
-      <div class="viewport-tabs" id="viewport-tabs" role="tablist"></div>
+      <h2 class="visually-hidden" id="viewport-tabs-label">Viewport</h2>
+      <div
+        class="viewport-tabs"
+        id="viewport-tabs"
+        role="tablist"
+        aria-labelledby="viewport-tabs-label"
+      ></div>
       <div class="compare-toolbar" role="toolbar" aria-label="Comparison mode">
         <button type="button" data-mode="side" aria-pressed="true">Side by side</button>
         <button type="button" data-mode="overlay" aria-pressed="false">Overlay</button>
         <button type="button" data-mode="slider" aria-pressed="false">Slider</button>
         <button type="button" data-mode="diff" aria-pressed="false">Pixel diff</button>
-        <button type="button" id="blink-toggle" class="compare-blink-off" aria-pressed="false">Blink</button>
-        <button type="button" id="swap-images">Swap</button>
-        <button type="button" id="fit-view">Fit</button>
-        <button type="button" id="reset-align">Reset alignment</button>
+        <button type="button" id="blink-toggle" class="compare-blink-off" aria-pressed="false">
+          Blink
+        </button>
+        <button type="button" id="swap-images" class="cp-btn">Swap</button>
+        <button type="button" id="reset-align" class="cp-btn">Reset alignment</button>
       </div>
-      <div class="image-slot-actions">
-        <strong>Reference</strong>
-        <label
-          >Upload<input type="file" id="ref-file" accept="image/png,image/jpeg,image/webp" hidden
-        /></label>
-        <button type="button" id="ref-paste">Paste</button>
-        <button type="button" id="ref-capture">Capture</button>
-        <button type="button" id="ref-board">From board</button>
-        <strong>Implementation</strong>
-        <label
-          >Upload<input type="file" id="impl-file" accept="image/png,image/jpeg,image/webp" hidden
-        /></label>
-        <button type="button" id="impl-paste">Paste</button>
-        <button type="button" id="impl-capture">Capture</button>
-        <button type="button" id="impl-board">From board</button>
-      </div>
-      <div id="alignment-panel" class="compare-warning">
-        Alignment (per side): crop uses normalized rect; offset px; uniform scale
-        <div class="compare-controls-row">
-          <label>Ref scale <input type="number" id="ref-scale" min="0.2" max="3" step="0.05" value="1" /></label>
-          <label>Impl scale <input type="number" id="impl-scale" min="0.2" max="3" step="0.05" value="1" /></label>
-          <button type="button" id="run-diff">Compute pixel diff</button>
-          <button type="button" id="run-tokens">Compare design tokens</button>
+      <details class="compare-advanced">
+        <summary>Advanced alignment &amp; token tools</summary>
+        <div id="alignment-panel" class="compare-advanced-body">
+          <p>Uniform scale per side before trusting pixel diff.</p>
+          <div class="compare-controls-row">
+            <label>Ref scale <input type="number" id="ref-scale" min="0.2" max="3" step="0.05" value="1" /></label>
+            <label>Impl scale <input type="number" id="impl-scale" min="0.2" max="3" step="0.05" value="1" /></label>
+            <button type="button" class="cp-btn" id="run-diff">Compute pixel diff</button>
+            <button type="button" class="cp-btn" id="run-tokens">Compare design tokens</button>
+            <button type="button" class="cp-btn" id="export-json">Export metadata JSON</button>
+          </div>
         </div>
-      </div>
+      </details>
       <div class="compare-layout">
-        <section aria-label="Comparison workspace">
+        <section
+          id="compare-workspace"
+          aria-label="Comparison workspace"
+          role="tabpanel"
+          tabindex="0"
+        >
           <span id="effective-res" class="compare-labels"></span>
           <div class="compare-stage-wrap">
             <canvas id="compare-canvas" class="compare-stage" aria-label="Comparison canvas"></canvas>
           </div>
-          <label class="compare-controls-row"
+          <label
+            class="compare-controls-row mode-control"
+            data-show-mode="overlay"
             >Overlay opacity
             <input
               class="slider-input"
@@ -134,7 +229,9 @@
               step="0.05"
               value="0.5"
           /></label>
-          <label class="compare-controls-row"
+          <label
+            class="compare-controls-row mode-control"
+            data-show-mode="slider"
             >Slider position
             <input
               class="slider-input"
@@ -145,22 +242,50 @@
               step="0.01"
               value="0.5"
           /></label>
-          <label class="compare-controls-row"
+          <label class="compare-controls-row mode-control" data-show-mode="diff"
             >Diff threshold
             <input type="range" id="diff-threshold" min="4" max="80" value="24"
           /></label>
-          <p id="diff-stats" class="compare-controls-row" role="status"></p>
-          <div id="token-compare-out" class="compare-warning" hidden></div>
+          <p id="diff-stats" class="compare-controls-row mode-control" data-show-mode="diff" role="status"></p>
+          <div id="token-compare-out" class="compare-warning mode-control" data-show-mode="diff" hidden></div>
         </section>
         <aside class="compare-sidebar" aria-label="Review regions">
           <h2 class="label-row">Review regions</h2>
-          <button type="button" id="add-region">Add review region</button>
-          <div id="review-list"></div>
-          <button type="button" id="export-png">Export comparison PNG</button>
-          <button type="button" id="export-markdown">Copy Markdown brief</button>
+          <button type="button" class="cp-btn" id="add-region">Add review region</button>
+          <div id="review-list" class="review-list"></div>
+          <p id="review-empty" class="compare-sidebar-empty" hidden>
+            No regions yet — add titles and notes for handoff.
+          </p>
+          <button type="button" class="cp-btn" id="export-png">Export comparison PNG</button>
         </aside>
       </div>
       <p id="compare-status" role="status" aria-live="polite"></p>
     </main>
+    <footer class="site-meta site-footer-global" aria-label="Site footer">
+  <nav class="site-footer-links" aria-label="Apps and tools">
+    <a href="/">Reference board</a>
+    <a href="/projects/">Projects</a>
+    <a href="/compare/">Compare</a>
+    <a href="/tools/screenshot-annotator/">Screenshot Annotator</a>
+    <a href="/tools/visual-design-brief/">Visual Design Brief</a>
+    <a href="/tools/ai-design-prompt/">AI Design Prompt</a>
+    <a href="/tools/visual-diff/">Visual diff</a>
+    <a href="/guides/visual-references-for-cursor/">Cursor guide</a>
+    <a href="/guides/mcp-setup/">MCP setup</a>
+    <a href="/guides/browser-extension/">Extension</a>
+    <a href="/guides/connect-cherrypick-to-mcp/">Connect MCP</a>
+  </nav>
+  <p class="site-footer-creator">
+    <a href="https://tolgahanbora.com">Tolgahan Bora</a>
+    <span class="site-meta-sep" aria-hidden="true">·</span>
+    <a
+      href="https://www.linkedin.com/in/tolgahan-bora"
+      rel="noopener noreferrer"
+      >LinkedIn</a
+    >
+    <span class="site-meta-sep" aria-hidden="true">·</span>
+    <a href="mailto:tolgahanbora@outlook.com">tolgahanbora@outlook.com</a>
+  </p>
+</footer>
   </body>
 </html>

@@ -72,21 +72,24 @@
     stage.append(iframe);
   }
 
-  function openDialog() {
-    lastFocus = document.activeElement;
-    dialog.removeAttribute("hidden");
-    document.body.classList.add("modal-open");
-    closeBtn?.focus();
-  }
-
-  function closeDialog() {
-    dialog.setAttribute("hidden", "");
-    document.body.classList.remove("modal-open");
+  function afterClose() {
     teardownIframe();
     loadConfig()
       .then((c) => mountThumbnail(c.demoVideo))
       .catch(() => {});
-    if (lastFocus && typeof lastFocus.focus === "function") lastFocus.focus();
+  }
+
+  function openDialog() {
+    window.CherryModal?.open(dialog);
+  }
+
+  function closeDialog() {
+    window.CherryModal?.close(dialog);
+    afterClose();
+  }
+
+  if (window.CherryModal) {
+    CherryModal.bind(dialog, { onClose: afterClose });
   }
 
   trigger.addEventListener("click", async () => {
@@ -102,17 +105,6 @@
       openDialog();
     } catch {
       window.open("https://www.youtube.com/watch?v=Wcply0JZdU0", "_blank", "noopener,noreferrer");
-    }
-  });
-
-  closeBtn?.addEventListener("click", closeDialog);
-  dialog.addEventListener("click", (e) => {
-    if (e.target === dialog) closeDialog();
-  });
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && !dialog.hasAttribute("hidden")) {
-      e.preventDefault();
-      closeDialog();
     }
   });
 

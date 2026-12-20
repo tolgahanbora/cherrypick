@@ -1,3 +1,6 @@
+@import url("/css/tokens.css");
+@import url("/css/components.css");
+
 * {
   box-sizing: border-box;
 }
@@ -6,8 +9,8 @@ html.js body.booting main {
 }
 body {
   margin: 0;
-  background: #f8f7f3;
-  color: #20211e;
+  background: var(--cp-bg, #f8f7f3);
+  color: var(--cp-text, #20211e);
   font:
     15px/1.45 -apple-system,
     BlinkMacSystemFont,
@@ -296,6 +299,7 @@ aside {
   place-items: center;
 }
 .frame {
+  position: relative;
   position: relative;
   max-width: 100%;
   width: fit-content;

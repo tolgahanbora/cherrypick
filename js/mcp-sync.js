@@ -231,22 +231,13 @@ const CherryMcpSync = (() => {
   }
 
   function init() {
+    const dialog = $("mcp-sync-dialog");
     $("mcp-sync-open")?.addEventListener("click", () => {
-      $("mcp-sync-dialog")?.removeAttribute("hidden");
-      document.body.classList.add("modal-open");
+      window.CherryModal?.open(dialog);
       void checkStatus();
     });
-    const dialog = $("mcp-sync-dialog");
-    const closeDialog = () => {
-      dialog?.setAttribute("hidden", "");
-      document.body.classList.remove("modal-open");
-    };
-    $("mcp-sync-close")?.addEventListener("click", closeDialog);
-    dialog?.addEventListener("click", (e) => {
-      if (e.target === dialog) closeDialog();
-    });
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && dialog && !dialog.hasAttribute("hidden")) closeDialog();
+    $("mcp-sync-close")?.addEventListener("click", () => {
+      window.CherryModal?.close(dialog);
     });
     $("mcp-sync-connect")?.addEventListener("click", () => void connect());
     $("mcp-sync-disconnect")?.addEventListener("click", disconnect);

@@ -17,29 +17,132 @@
     <script type="module" src="/js/projects/app.mjs"></script>
   </head>
   <body class="projects-page">
+    <a class="skip-link" href="#projects-main">Skip to project library</a>
     <header class="site-header">
-      <a class="brand" href="/"><span class="cherries" aria-hidden="true">🍒</span>cherrypick</a>
-      <nav class="site-nav" data-site-nav aria-label="Site">
-        <a href="/projects/" aria-current="page">Projects</a>
-        <a href="/">Reference board</a>
-        <a href="/compare/">Compare</a>
-      </nav>
-    </header>
-    <main>
+  <a class="brand" href="/"
+    ><span class="cherries" aria-hidden="true">🍒</span>cherrypick</a
+  >
+  <button
+    type="button"
+    class="nav-toggle"
+    data-nav-toggle
+    aria-expanded="false"
+    aria-controls="site-nav"
+  >
+    Menu
+  </button>
+  <nav
+    id="site-nav"
+    class="site-nav"
+    data-site-nav
+    aria-label="Site navigation"
+  >
+    <a class="nav-app-link" data-nav-route="/" href="/">Reference board</a>
+    <a class="nav-app-link" data-nav-route="/projects/" href="/projects/">Projects</a>
+    <a class="nav-app-link" data-nav-route="/compare/" href="/compare/">Compare</a>
+    <div class="nav-dropdown" data-nav-dropdown>
+      <button
+        type="button"
+        class="nav-trigger"
+        id="nav-tools-trigger"
+        data-nav-trigger
+        aria-expanded="false"
+        aria-haspopup="true"
+        aria-controls="nav-tools-panel"
+      >
+        Tools
+      </button>
+      <ul class="nav-panel" id="nav-tools-panel" data-nav-panel hidden>
+        <li class="nav-panel-label">Reference board</li>
+        <li>
+          <a href="/tools/screenshot-annotator/">Screenshot Annotator</a>
+        </li>
+        <li>
+          <a href="/tools/visual-design-brief/">Visual Design Brief</a>
+        </li>
+        <li><a href="/tools/ai-design-prompt/">AI Design Prompt</a></li>
+        <li>
+          <a href="/tools/color-palette-extractor/">Color Palette Extractor</a>
+        </li>
+        <li>
+          <a href="/tools/design-token-extractor/">Design Token Extractor</a>
+        </li>
+        <li class="nav-panel-label">Compare</li>
+        <li><a href="/tools/visual-diff/">Visual Diff</a></li>
+        <li>
+          <a href="/tools/screenshot-comparison/">Screenshot Comparison</a>
+        </li>
+        <li>
+          <a href="/tools/responsive-design-comparison/">Responsive Comparison</a>
+        </li>
+      </ul>
+    </div>
+    <div class="nav-dropdown" data-nav-dropdown>
+      <button
+        type="button"
+        class="nav-trigger"
+        id="nav-guides-trigger"
+        data-nav-trigger
+        aria-expanded="false"
+        aria-haspopup="true"
+        aria-controls="nav-guides-panel"
+      >
+        Guides
+      </button>
+      <ul class="nav-panel" id="nav-guides-panel" data-nav-panel hidden>
+        <li class="nav-panel-label">Cursor &amp; review</li>
+        <li>
+          <a href="/guides/visual-references-for-cursor/"
+            >Visual References for Cursor</a
+          >
+        </li>
+        <li>
+          <a href="/guides/ai-design-review-with-cursor/">AI Design Review</a>
+        </li>
+        <li class="nav-panel-label">Extension &amp; MCP</li>
+        <li><a href="/guides/browser-extension/">Browser extension</a></li>
+        <li><a href="/guides/mcp-setup/">MCP Setup</a></li>
+        <li>
+          <a href="/guides/connect-cherrypick-to-mcp/">Connect to MCP</a>
+        </li>
+        <li>
+          <a href="/guides/extension-privacy/">Extension privacy</a>
+        </li>
+      </ul>
+    </div>
+    <a href="/#workflows">Extension &amp; MCP</a>
+    <a href="/#how-it-works" class="link-btn">How it works</a>
+    <a
+      class="nav-gh"
+      href="https://github.com/tolgahanbora/cherrypick"
+      rel="noopener noreferrer"
+      >GitHub</a
+    >
+  </nav>
+</header>
+    <main id="projects-main">
       <h1>Project library</h1>
       <p class="doc-lead">
         Organize reference boards and comparisons by project. Everything stays on this device.
       </p>
-      <div class="projects-toolbar">
-        <input type="search" id="project-search" placeholder="Search projects" aria-label="Search" />
-        <select id="project-sort" aria-label="Sort">
+      <div class="projects-toolbar" role="search">
+        <label class="projects-field">
+          <span class="projects-field-label">Search</span>
+          <input type="search" id="project-search" placeholder="Name, tag, or description" />
+        </label>
+        <label class="projects-field">
+          <span class="projects-field-label">Sort</span>
+          <select id="project-sort" aria-label="Sort projects">
           <option value="updated">Last edited</option>
           <option value="created">Created</option>
           <option value="name">Name</option>
         </select>
-        <button type="button" id="view-grid" aria-pressed="true">Grid</button>
-        <button type="button" id="view-list" aria-pressed="false">List</button>
-        <button type="button" id="new-project">New project</button>
+        </label>
+        <div class="cp-segmented" role="group" aria-label="Layout">
+          <button type="button" id="view-grid" aria-pressed="true">Grid</button>
+          <button type="button" id="view-list" aria-pressed="false">List</button>
+        </div>
+        <button type="button" id="new-project" class="cp-btn cp-btn-primary">New project</button>
         <label class="btn-like"
           >Import project<input type="file" id="import-project" accept=".cherrypick-project,application/json" hidden /></label
         >
@@ -49,5 +152,31 @@
       <div id="project-list" class="projects-grid" aria-live="polite"></div>
       <p id="projects-status" role="status"></p>
     </main>
+    <footer class="site-meta site-footer-global" aria-label="Site footer">
+  <nav class="site-footer-links" aria-label="Apps and tools">
+    <a href="/">Reference board</a>
+    <a href="/projects/">Projects</a>
+    <a href="/compare/">Compare</a>
+    <a href="/tools/screenshot-annotator/">Screenshot Annotator</a>
+    <a href="/tools/visual-design-brief/">Visual Design Brief</a>
+    <a href="/tools/ai-design-prompt/">AI Design Prompt</a>
+    <a href="/tools/visual-diff/">Visual diff</a>
+    <a href="/guides/visual-references-for-cursor/">Cursor guide</a>
+    <a href="/guides/mcp-setup/">MCP setup</a>
+    <a href="/guides/browser-extension/">Extension</a>
+    <a href="/guides/connect-cherrypick-to-mcp/">Connect MCP</a>
+  </nav>
+  <p class="site-footer-creator">
+    <a href="https://tolgahanbora.com">Tolgahan Bora</a>
+    <span class="site-meta-sep" aria-hidden="true">·</span>
+    <a
+      href="https://www.linkedin.com/in/tolgahan-bora"
+      rel="noopener noreferrer"
+      >LinkedIn</a
+    >
+    <span class="site-meta-sep" aria-hidden="true">·</span>
+    <a href="mailto:tolgahanbora@outlook.com">tolgahanbora@outlook.com</a>
+  </p>
+</footer>
   </body>
 </html>

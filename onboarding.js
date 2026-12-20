@@ -358,7 +358,14 @@ const CherryOnboarding = (() => {
     $("tour-continue")?.addEventListener("click", continueStep2);
     $("tour-done-step")?.addEventListener("click", completeStep3);
     $("tour-done-close")?.addEventListener("click", () => finish(false));
-    $("how-it-works")?.addEventListener("click", () => {
+    const howLink = document.querySelector('a[href="/#how-it-works"], #how-it-works');
+    howLink?.addEventListener("click", (e) => {
+      const onHome =
+        location.pathname === "/" ||
+        location.pathname === "" ||
+        location.pathname.endsWith("/index.html");
+      if (!onHome) return;
+      e.preventDefault();
       const fromPersonal = hooks.getBoardMode?.() === "personal";
       start({ fromPersonal });
     });

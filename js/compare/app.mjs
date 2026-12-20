@@ -93,15 +93,46 @@ async function initSession() {
   await CherryStorage.saveComparisonSession(session, {});
 }
 
+function syncModeControls() {
+  const mode = session.comparisonSettings.mode;
+  const blink = session.comparisonSettings.blinkEnabled;
+  document.querySelectorAll(".mode-control").forEach((el) => {
+    const modes = (el.getAttribute("data-show-mode") || "").split(/\s+/);
+    const show = modes.includes(mode) || (blink && modes.includes("blink"));
+    el.hidden = !show;
+  });
+}
+
+async function showProjectContext() {
+  const el = $("compare-project");
+  if (!el || !session?.projectId) {
+    if (el) el.textContent = "";
+    return;
+  }
+  try {
+    const projects = await CherryStorage.listProjects({ includeArchived: true });
+    const p = projects.find((x) => x.id === session.projectId);
+    el.textContent = p ? `Active project: ${p.name}` : "";
+  } catch {
+    el.textContent = "";
+  }
+}
+
 function renderViewportTabs() {
   const root = $("viewport-tabs");
+  const panel = $("compare-workspace");
   root.replaceChildren(
     ...session.viewportPairs.map((p) => {
       const b = document.createElement("button");
       b.type = "button";
       b.role = "tab";
+      b.id = `viewport-tab-${p.id}`;
+      b.setAttribute("aria-controls", "compare-workspace");
       b.textContent = p.label;
-      b.classList.toggle("active", p.id === session.activeViewportId);
+      const active = p.id === session.activeViewportId;
+      b.classList.toggle("active", active);
+      b.setAttribute("aria-selected", String(active));
+      b.tabIndex = active ? 0 : -1;
       b.onclick = () => {
         session.activeViewportId = p.id;
         heatmap = null;
@@ -111,6 +142,7 @@ function renderViewportTabs() {
       return b;
     }),
   );
+  if (panel) panel.setAttribute("aria-labelledby", `viewport-tab-${session.activeViewportId}`);
 }
 
 function dimensionWarning(refImg, implImg) {
@@ -233,6 +265,7 @@ function stopBlink() {
   blinkTimer = null;
   session.comparisonSettings.blinkEnabled = false;
   $("blink-toggle")?.setAttribute("aria-pressed", "false");
+  syncModeControls();
 }
 function startBlink() {
   stopBlink();
@@ -242,6 +275,7 @@ function startBlink() {
   }
   session.comparisonSettings.blinkEnabled = true;
   $("blink-toggle")?.setAttribute("aria-pressed", "true");
+  syncModeControls();
   blinkTimer = setInterval(async () => {
     blinkShowRef = !blinkShowRef;
     session.comparisonSettings.mode = "overlay";
@@ -263,22 +297,67 @@ function startBlink() {
 }
 
 async function render() {
+  await showProjectContext();
   renderViewportTabs();
   renderReviewList();
+  syncModeControls();
   await renderCanvas();
 }
 
 function renderReviewList() {
   const pair = activePair();
   const list = $("review-list");
+  const empty = $("review-empty");
   const regions = session.reviewRegions.filter((r) => r.viewportPairId === pair.id);
+  if (empty) empty.hidden = regions.length > 0;
   list.replaceChildren(
     ...regions.map((r) => {
       const div = document.createElement("div");
       div.className = "review-item";
-      div.innerHTML = `<strong>${escapeHtml(r.title)}</strong><br/>${r.priority} · ${r.status}`;
+      const title = document.createElement("input");
+      title.type = "text";
+      title.className = "review-field";
+      title.value = r.title || "";
+      title.setAttribute("aria-label", "Region title");
+      title.oninput = () => {
+        r.title = title.value;
+        session.updatedAt = Date.now();
+        void persist();
+      };
+      const row = document.createElement("div");
+      row.className = "review-meta-row";
+      const pri = document.createElement("select");
+      pri.setAttribute("aria-label", "Priority");
+      for (const v of ["Low", "Medium", "High"]) {
+        const o = document.createElement("option");
+        o.value = v;
+        o.textContent = v;
+        if (r.priority === v) o.selected = true;
+        pri.append(o);
+      }
+      pri.onchange = () => {
+        r.priority = pri.value;
+        session.updatedAt = Date.now();
+        void persist();
+      };
+      const st = document.createElement("select");
+      st.setAttribute("aria-label", "Status");
+      for (const v of ["Open", "In progress", "Done"]) {
+        const o = document.createElement("option");
+        o.value = v;
+        o.textContent = v;
+        if (r.status === v) o.selected = true;
+        st.append(o);
+      }
+      st.onchange = () => {
+        r.status = st.value;
+        session.updatedAt = Date.now();
+        void persist();
+      };
+      row.append(pri, st);
       const note = document.createElement("textarea");
       note.rows = 2;
+      note.placeholder = "Notes for handoff";
       note.value = r.notes || "";
       note.oninput = () => {
         r.notes = note.value;
@@ -287,13 +366,14 @@ function renderReviewList() {
       };
       const del = document.createElement("button");
       del.type = "button";
+      del.className = "cp-btn cp-btn-ghost";
       del.textContent = "Remove";
       del.onclick = () => {
         session.reviewRegions = session.reviewRegions.filter((x) => x.id !== r.id);
         void render();
         void persist();
       };
-      div.append(note, del);
+      div.append(title, row, note, del);
       return div;
     }),
   );
@@ -340,7 +420,12 @@ async function computeDiff() {
   session.comparisonSettings.mode = "diff";
   session.updatedAt = Date.now();
   void persist();
+  syncModeControls();
   await renderCanvas();
+  const pct = (heatmap.changedRatio * 100).toFixed(2);
+  status(
+    `Pixel diff: ${heatmap.changedPixels.toLocaleString()} changed pixels (${pct}% of compared area). This is not a design quality score.`,
+  );
 }
 
 async function compareTokens() {
@@ -467,6 +552,7 @@ function bindModes() {
       document.querySelectorAll("[data-mode]").forEach((b) =>
         b.setAttribute("aria-pressed", String(b === btn)),
       );
+      syncModeControls();
       void renderCanvas();
     };
   });
@@ -602,20 +688,13 @@ function bind() {
       .then(() => status("Review prompt copied."))
       .catch(() => status("Clipboard unavailable."));
   };
-  $("export-markdown").onclick = $("copy-review-prompt").onclick;
   $("import-backup")?.addEventListener("change", (e) => {
     const f = e.target.files?.[0];
     e.target.value = "";
     if (f) void importBackup(f);
   });
-  $("export-review-backup").onclick = () => void exportBackup();
-  $("export-json").onclick = () => exportJsonMetadata();
-  $("fit-view").onclick = () => {
-    session.comparisonSettings.zoom = 1;
-    session.comparisonSettings.panX = 0;
-    session.comparisonSettings.panY = 0;
-    void renderCanvas();
-  };
+  $("export-session")?.addEventListener("click", () => void exportBackup());
+  $("export-json")?.addEventListener("click", () => exportJsonMetadata());
   $("export-png").onclick = async () => {
     const canvas = $("compare-canvas");
     const blob = await new Promise((r) => canvas.toBlob(r, "image/png"));

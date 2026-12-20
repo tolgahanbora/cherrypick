@@ -10,6 +10,7 @@
     "test:all": "npm run test && npm run test:routes && cd mcp-server && npm test && cd ../local-bridge && npm test"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.49.1"
   }
 }

@@ -13,7 +13,7 @@ test("create project and open board", async ({ page }) => {
   await page
     .locator("article.project-card")
     .filter({ has: page.getByRole("heading", { name: "E2E Project" }) })
-    .getByRole("link", { name: "Open board" })
+    .getByRole("button", { name: "Open board" })
     .click();
   await page.waitForURL("**/");
   await waitBoot(page);

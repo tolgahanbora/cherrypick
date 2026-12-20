@@ -27,11 +27,16 @@ for (const url of locs) {
 
 const staticAssets = [
   "/style.css",
+  "/css/tokens.css",
+  "/css/components.css",
   "/storage.js",
   "/app.js",
+  "/js/modal.js",
+  "/js/site-nav.js",
   "/robots.txt",
   "/404.html",
   "/config/distribution.json",
+  "/config/site-nav.json",
   "/js/demo-video.js",
 ];
 for (const p of staticAssets) {

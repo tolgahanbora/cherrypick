@@ -1,0 +1,34 @@
+:root {
+  --cp-bg: #f8f7f3;
+  --cp-surface: #fffefb;
+  --cp-surface-muted: #faf9f4;
+  --cp-canvas: #eeede7;
+  --cp-text: #20211e;
+  --cp-text-soft: #42433d;
+  --cp-text-muted: #5b5a54;
+  --cp-text-faint: #7a7972;
+  --cp-border: #e4e2db;
+  --cp-border-strong: #cac9bf;
+  --cp-header-border: #dcdcd4;
+  --cp-accent: #a72e41;
+  --cp-accent-hover: #922739;
+  --cp-accent-soft: #b42d3a;
+  --cp-cta-dark: #23261f;
+  --cp-success-bg: #f4faf5;
+  --cp-success-border: #c5dcc8;
+  --cp-success-text: #2d5a34;
+  --cp-warn-bg: #fdf8ef;
+  --cp-warn-border: #e0c4a8;
+  --cp-danger-bg: #fdf6f7;
+  --cp-danger-border: #e8c4c9;
+  --cp-danger-text: #8b2e3a;
+  --cp-radius-sm: 6px;
+  --cp-radius-md: 8px;
+  --cp-radius-lg: 10px;
+  --cp-space-xs: 6px;
+  --cp-space-sm: 10px;
+  --cp-space-md: 14px;
+  --cp-space-lg: 20px;
+  --cp-shadow-modal: 0 6px 24px #34342940;
+  --cp-focus-ring: 2px solid #a72e4140;
+}
