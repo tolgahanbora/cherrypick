@@ -22,8 +22,9 @@ const targets = [
 
 for (const { dir, files } of targets) {
   fs.mkdirSync(dir, { recursive: true });
+  const profile = dir.includes(`${path.sep}extension${path.sep}icons`) ? "extension" : "site";
   for (const [name, size] of files) {
-    fs.writeFileSync(path.join(dir, name), writeCherryPng(size));
-    console.log("wrote", path.join(dir, name), size);
+    fs.writeFileSync(path.join(dir, name), writeCherryPng(size, { profile }));
+    console.log("wrote", path.join(dir, name), size, profile);
   }
 }
