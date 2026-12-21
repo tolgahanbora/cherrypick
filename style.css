@@ -177,6 +177,7 @@ main {
 }
 .heading {
   margin-bottom: 28px;
+  align-items: flex-end;
 }
 .heading p {
   color: #65645e;
@@ -688,8 +689,34 @@ button:disabled {
   padding: 7px 12px;
   font-size: 12px;
 }
-.site-nav .chrome-cta--compact {
+.site-nav a.chrome-cta,
+.site-nav a.chrome-cta--compact {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 7px 12px;
+  border-radius: 8px;
+  background: #1a73e8;
+  border: 1px solid #1a73e8;
+  color: #fff !important;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  box-shadow: 0 1px 2px rgba(26, 115, 232, 0.2);
   white-space: nowrap;
+}
+.site-nav a.chrome-cta:hover,
+.site-nav a.chrome-cta--compact:hover {
+  background: #1765cc;
+  border-color: #1765cc;
+  text-decoration: none;
+}
+.site-nav a.chrome-cta:focus-visible,
+.site-nav a.chrome-cta--compact:focus-visible {
+  outline: 2px solid #6d453a;
+  outline-offset: 2px;
 }
 @media (max-width: 720px) {
   .site-nav .chrome-cta--compact {
@@ -774,6 +801,12 @@ body.over .stage {
     align-items: start;
     flex-direction: column;
   }
+  .heading-actions {
+    width: 100%;
+  }
+  .heading-actions-group {
+    grid-template-columns: 1fr;
+  }
   .toolbar,
   .asidehead {
     padding: 12px;
@@ -785,28 +818,47 @@ body.over .stage {
 
 .heading-actions {
   display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
+  flex-direction: column;
   align-items: stretch;
+  gap: 8px;
+  flex-shrink: 0;
+  width: min(100%, 22rem);
+}
+.heading-actions-group {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  align-items: stretch;
+}
+.heading-actions .upload,
+.heading-actions .upload-like,
+.heading-actions .watch-demo {
+  min-height: 44px;
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 12px;
+  font-size: 14px;
+  line-height: 1.2;
+  text-align: center;
+  border-radius: 7px;
+  box-sizing: border-box;
+}
+.heading-actions .upload {
+  padding: 10px 12px;
 }
 .upload-like {
   border: 1px solid #cac9bf;
   background: #fffefb;
-  border-radius: 6px;
-  padding: 10px 14px;
-  font: inherit;
-  font-size: 14px;
   cursor: pointer;
 }
 .watch-demo {
   border: 1px solid #cac9bf;
   background: #fffefb;
-  border-radius: 6px;
-  padding: 10px 14px;
-  font: inherit;
-  font-size: 14px;
   cursor: pointer;
   color: inherit;
+  width: 100%;
 }
 .watch-demo:hover,
 .upload-like:hover {

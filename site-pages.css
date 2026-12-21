@@ -122,6 +122,33 @@
 .site-nav .nav-gh {
   font-weight: 600;
 }
+/* Nav link reset must not flatten the Chrome Web Store CTA */
+.site-nav a.chrome-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 7px 12px;
+  border-radius: 8px;
+  background: #1a73e8;
+  border: 1px solid #1a73e8;
+  color: #fff !important;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  box-shadow: 0 1px 2px rgba(26, 115, 232, 0.2);
+  white-space: nowrap;
+}
+.site-nav a.chrome-cta:hover {
+  background: #1765cc;
+  border-color: #1765cc;
+  text-decoration: none;
+}
+.site-nav a.chrome-cta:focus-visible {
+  outline: 2px solid #6d453a;
+  outline-offset: 2px;
+}
 
 .doc-main {
   max-width: 68rem;
