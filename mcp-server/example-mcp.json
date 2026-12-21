@@ -2,7 +2,7 @@
   "mcpServers": {
     "cherrypick": {
       "command": "npx",
-      "args": ["-y", "cherrypick-mcp@1.0.0-beta.1"],
+      "args": ["-y", "cherrypick-mcp@1.0.0-beta.2"],
       "env": {
         "CHERRYPICK_BACKUP_DIR": "${userHome}/cherrypick-backups"
       }

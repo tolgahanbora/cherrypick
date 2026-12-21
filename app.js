@@ -537,6 +537,7 @@ function addPick(box, note = "") {
   status("Pick added.");
   schedulePersist({ quiet: false });
   CherryOnboarding.pickAdded?.(pick);
+  if (boardMode === "personal") void window.CherryAnalytics?.track("pick_created");
 }
 function point(e) {
   const r = $("frame").getBoundingClientRect();
@@ -658,7 +659,10 @@ async function importFiles(files) {
       status(skipped + " skipped. Use PNG, JPEG or WebP.");
     return;
   }
-  if (boardMode === "demo") enterPersonalBoard(loaded);
+  if (boardMode === "demo") {
+    enterPersonalBoard(loaded);
+    void window.CherryAnalytics?.track("board_created");
+  }
   else applyImport(loaded, sources.length);
   status(
     loaded.length +
@@ -893,6 +897,7 @@ $("save").onclick = async () => {
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 30000);
     status("Board exported as PNG.");
+    if (boardMode === "personal") void window.CherryAnalytics?.track("png_exported");
     CherryOnboarding.exportSucceeded?.();
   } catch {
     status("Export failed. Try a smaller board.");
@@ -1222,6 +1227,7 @@ async function exportBackupFile() {
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 30000);
     status("Backup exported. Store the file somewhere you trust.");
+    void window.CherryAnalytics?.track("backup_exported");
   } catch (e) {
     status(e.message || "Could not export backup.");
   }
@@ -1275,11 +1281,10 @@ if (aiObjective) {
 $("copy-ai-prompt")?.addEventListener("click", () => {
   void navigator.clipboard
     .writeText(buildAiPromptMarkdown())
-    .then(() =>
-      status(
-        "AI prompt copied. Images are not included — use Copy board, PNG, or MCP.",
-      ),
-    )
+    .then(() => {
+      status("AI prompt copied. Images are not included — use Copy board, PNG, or MCP.");
+      if (boardMode === "personal") void window.CherryAnalytics?.track("ai_prompt_copied");
+    })
     .catch(() =>
       status("Clipboard unavailable. Allow clipboard access or copy manually."),
     );
@@ -1331,6 +1336,7 @@ $("new-board").onclick = async () => {
   await flushPersist({ deletes, quiet: false });
   window.CherryWorkspaceBar?.refresh?.();
   status("New board started.");
+  void window.CherryAnalytics?.track("board_created");
 };
 window.CherryEditor = { switchBoard };
 function persistOnHide() {

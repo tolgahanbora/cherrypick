@@ -1,0 +1,30 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.tolgahanbora/cherrypick",
+  "title": "Cherrypick",
+  "description": "Read local Cherrypick visual references, design briefs, comparisons and project snapshots.",
+  "repository": {
+    "url": "https://github.com/tolgahanbora/cherrypick",
+    "source": "github"
+  },
+  "version": "1.0.0-beta.2",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "cherrypick-mcp",
+      "version": "1.0.0-beta.2",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "CHERRYPICK_BACKUP_DIR",
+          "description": "Absolute path to your local folder of exported Cherrypick backups.",
+          "format": "string",
+          "isRequired": true,
+          "isSecret": false
+        }
+      ]
+    }
+  ]
+}

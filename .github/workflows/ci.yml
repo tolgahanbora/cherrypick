@@ -47,7 +47,7 @@ jobs:
         run: |
           cd mcp-server
           npm pack
-          test -f cherrypick-mcp-1.0.0-beta.1.tgz
+          test -f "cherrypick-mcp-$(node -p 'require("./package.json").version').tgz"
       - name: Install Playwright (Chromium)
         run: npx playwright install chromium
       - name: E2E (Chromium)

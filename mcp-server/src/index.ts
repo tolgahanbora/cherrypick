@@ -46,7 +46,7 @@ function toolError(message: string) {
 export function createServer(): McpServer {
   const server = new McpServer({
     name: "cherrypick",
-    version: "1.0.0-beta.1",
+    version: "1.0.0-beta.2",
   });
 
   server.tool(

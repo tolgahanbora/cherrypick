@@ -17,7 +17,7 @@ Cherrypick stores boards in **browser IndexedDB**. MCP does **not** read the liv
 
 ```sh
 export CHERRYPICK_BACKUP_DIR="$HOME/cherrypick-backups"
-npx -y cherrypick-mcp@1.0.0-beta.1
+npx -y cherrypick-mcp@1.0.0-beta.2
 ```
 
 Logs go to **stderr**; stdout is reserved for MCP.
@@ -31,7 +31,7 @@ Add to `.cursor/mcp.json` or `~/.cursor/mcp.json` ([Cursor MCP docs](https://cur
   "mcpServers": {
     "cherrypick": {
       "command": "npx",
-      "args": ["-y", "cherrypick-mcp@1.0.0-beta.1"],
+      "args": ["-y", "cherrypick-mcp@1.0.0-beta.2"],
       "env": {
         "CHERRYPICK_BACKUP_DIR": "/absolute/path/to/cherrypick-backups"
       }
@@ -46,7 +46,7 @@ Replace `CHERRYPICK_BACKUP_DIR` with your backup folder.
 
 ```sh
 export CHERRYPICK_BACKUP_DIR="$HOME/cherrypick-backups"
-claude mcp add cherrypick -- npx -y cherrypick-mcp@1.0.0-beta.1
+claude mcp add cherrypick -- npx -y cherrypick-mcp@1.0.0-beta.2
 ```
 
 See [Claude Code MCP](https://docs.anthropic.com/en/docs/claude-code/mcp).
@@ -58,7 +58,7 @@ In `config.toml` ([Codex MCP](https://developers.openai.com/codex/mcp)):
 ```toml
 [mcp_servers.cherrypick]
 command = "npx"
-args = ["-y", "cherrypick-mcp@1.0.0-beta.1"]
+args = ["-y", "cherrypick-mcp@1.0.0-beta.2"]
 
 [mcp_servers.cherrypick.env]
 CHERRYPICK_BACKUP_DIR = "/absolute/path/to/cherrypick-backups"
@@ -72,7 +72,7 @@ npm ci
 npm pack
 mkdir -p /tmp/cp-mcp-test && cd /tmp/cp-mcp-test
 npm init -y
-npm install /path/to/cherrypick-mcp-1.0.0-beta.1.tgz
+npm install /path/to/cherrypick-mcp-1.0.0-beta.2.tgz
 export CHERRYPICK_BACKUP_DIR=/path/to/fixtures
 npx cherrypick-mcp
 ```

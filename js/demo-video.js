@@ -61,6 +61,7 @@
   function loadEmbed(v) {
     if (!stage || loaded) return;
     loaded = true;
+    void window.CherryAnalytics?.track("demo_video_play_clicked");
     stage.replaceChildren();
     const iframe = document.createElement("iframe");
     iframe.title = v.title;

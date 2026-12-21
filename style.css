@@ -1305,3 +1305,15 @@ body.tour-active .tour-card {
     justify-content: space-between;
   }
 }
+
+/* Optional, non-blocking usage analytics preference. */
+.analytics-preferences {
+  margin: 1rem auto 0;
+  max-width: 44rem;
+  padding: 0 1rem;
+  font-size: .85rem;
+  text-align: left;
+}
+.analytics-preferences summary { cursor: pointer; text-decoration: underline; }
+.analytics-preferences p { margin: .6rem 0; }
+.analytics-preferences label { display: flex; align-items: center; gap: .5rem; }
