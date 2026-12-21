@@ -1,163 +1,118 @@
-# 🍒 Cherrypick
+<p align="center">
+  <img src="docs/assets/readme/hero-light.png" alt="Cherrypick — Visual context for AI coding" width="800" />
+</p>
 
-**Turn visual references into AI-ready design instructions.**
+<h1 align="center">Cherrypick</h1>
 
-Crop regions from screenshots, add notes and design tokens, and share one annotated board — locally in your browser, no account.
+<p align="center">
+  Cherrypick turns screenshots and visual references into structured design context for AI coding agents.
+  Select the parts of a design you want, annotate them, extract design tokens, compare implementations, and connect reference boards to coding agents through MCP.
+</p>
 
-**Live app:** [cherrypick.tolgahanbora.com](https://cherrypick.tolgahanbora.com/) · **Repo:** [github.com/tolgahanbora/cherrypick](https://github.com/tolgahanbora/cherrypick) · **Beta:** `v1.0.0-beta.1`
+<p align="center">
+  <strong>Free</strong> · <strong>open source</strong> · <strong>local-first</strong> · <strong>no account</strong> for the core web app
+</p>
 
-[![Available in the Chrome Web Store](https://developer.chrome.com/static/docs/webstore/branding/image/EGRky98m7724SEO-v1-D2fT4AlXtiUxw5rTPQ0I)](https://chromewebstore.google.com/detail/ngjfjfeeigljikffpkfglpfndknmhfni)
-[![Watch the 65-second product demo](https://img.youtube.com/vi/Wcply0JZdU0/hqdefault.jpg)](https://www.youtube.com/watch?v=Wcply0JZdU0)
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/tolgahanbora/cherrypick?style=flat-square" alt="MIT License" /></a>
+  <a href="https://github.com/tolgahanbora/cherrypick/releases"><img src="https://img.shields.io/github/v/release/tolgahanbora/cherrypick?include_prereleases&amp;label=release&amp;style=flat-square" alt="GitHub release" /></a>
+  <a href="https://github.com/tolgahanbora/cherrypick/actions/workflows/ci.yml"><img src="https://github.com/tolgahanbora/cherrypick/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="https://www.npmjs.com/package/cherrypick-mcp"><img src="https://img.shields.io/npm/v/cherrypick-mcp?label=mcp&amp;style=flat-square" alt="npm cherrypick-mcp version" /></a>
+  <a href="https://www.npmjs.com/package/cherrypick-mcp"><img src="https://img.shields.io/npm/dm/cherrypick-mcp?style=flat-square" alt="npm weekly downloads" /></a>
+</p>
 
-*Or open the [reference board](https://cherrypick.tolgahanbora.com/) and choose **Watch 65-sec demo**.*
+<p align="center">
+  <a href="https://cherrypick.tolgahanbora.com/">Open Web App</a>
+  ·
+  <a href="https://chromewebstore.google.com/detail/ngjfjfeeigljikffpkfglpfndknmhfni">Add to Chrome</a>
+  ·
+  <a href="https://cherrypick.tolgahanbora.com/guides/mcp-setup/">MCP Setup</a>
+  ·
+  <a href="https://www.youtube.com/watch?v=Wcply0JZdU0">Watch Demo</a>
+  ·
+  <a href="#documentation">Documentation</a>
+</p>
 
-![Cherrypick board export](docs/cherrypick-demo.gif)
+<p align="center">
+  <a href="https://chromewebstore.google.com/detail/ngjfjfeeigljikffpkfglpfndknmhfni">
+    <img src="docs/assets/readme/chrome-web-store-badge.png" alt="Get Cherrypick Capture on the Chrome Web Store" height="48" />
+  </a>
+</p>
+
+<p align="center">
+  <img src="docs/assets/readme/product-preview.webp" alt="Cherrypick reference board with sources, region picks, and notes" width="900" />
+</p>
+
+<p align="center">
+  <em>Web app <code>1.0.0-beta.1</code> · MCP package <code>cherrypick-mcp@1.0.0-beta.2</code> · See <a href="CHANGELOG.md">CHANGELOG</a> for release notes.</em>
+</p>
 
 ## Quick start
 
-1. Open the [reference board](https://cherrypick.tolgahanbora.com/).
-2. **Start my board** → upload or paste PNG / JPEG / WebP.
-3. Drag a rectangle on the image → add a note.
-4. **Download PNG** or **Copy AI prompt**.
+1. Open the **[reference board](https://cherrypick.tolgahanbora.com/)**.
+2. **Add images** — upload, paste, or capture the screen (extension optional).
+3. Drag a region → add a note → **Download PNG** or **Copy AI prompt**.
+4. For agents: **Export backup** → point MCP at the folder — see [MCP setup](#mcp-for-coding-agents) below.
 
-Optional: [Projects](https://cherrypick.tolgahanbora.com/projects/), [Compare](https://cherrypick.tolgahanbora.com/compare/), [MCP](#ai-agents-mcp), [extension](#browser-extension-region-capture).
+## How it works
 
-> **Release status:** `1.0.0-beta.1` — see [CHANGELOG.md](CHANGELOG.md), [PRODUCTION-READINESS.md](PRODUCTION-READINESS.md).
+<p align="center">
+  <img src="docs/assets/readme/workflow.png" alt="Cherrypick workflow: Capture, Pick, Annotate, Build" width="720" />
+</p>
 
-## Main workflows
-
-| Area | Link | Purpose |
-| --- | --- | --- |
-| Reference board | `/` | Picks, notes, PNG, AI prompt |
-| Projects | `/projects/` | Multiple boards per product |
-| Compare | `/compare/` | Reference vs implementation review |
-| AI / MCP | [guides](https://cherrypick.tolgahanbora.com/guides/mcp-setup/) | Backups + read-only MCP server |
-| Tools & guides | `/tools/*` | SEO docs and tutorials |
-
-## Editor capabilities
-
-- **Capture screen** — `getDisplayMedia` in supported desktop browsers (no extension); one still frame imported as a source.
-- **Pick annotations** — arrows, shapes, freehand, highlights, numbered markers, and text on each crop (vector data, non-destructive).
-- **Design tokens** — local median-cut palette, measured dimensions, labeled heuristics; copy CSS / JSON from each pick.
-- **Copy AI prompt** — optional inclusion of tokens, annotation labels, and crop coordinates.
-- **MCP** — `get_pick_annotations`, `get_pick_design_tokens`, `get_board_design_tokens`, `get_annotated_pick_image`; extended `get_design_brief`.
-
-Older `.cherrypick` backups without annotations or tokens still load.
-
-## Multi-project workspace
-
-- **Projects** (`/projects/`) — create, duplicate, archive, export and search projects.
-- **Multiple boards** per project — switch active board from the reference editor header.
-- **Migration** — existing single-board IndexedDB data becomes **My workspace → Main board** on first load (DB v3).
-- **Project export** — `.cherrypick-project` JSON (boards, comparisons, embedded images).
-- **Optional local bridge** — `local-bridge/` writes authorized snapshots to disk for MCP `list_projects` (see [Connect to MCP](/guides/connect-cherrypick-to-mcp/)).
-
-Manual `.cherrypick` board export still works and remains compatible with existing MCP tools.
-
-## Visual comparison workflow
-
-1. Collect references on the **reference board** (`/`).
-2. Implement with your AI coding tool.
-3. Open **Compare** (`/compare/`) and load reference vs implementation screenshots per viewport (mobile, tablet, desktop).
-4. Align manually, run **pixel diff** (changed pixel % is not a design score), compare design tokens, add **review regions**.
-5. **Copy review prompt** or export `.cherrypick-compare` for MCP (`list_comparisons`, `get_design_review_brief`, `get_comparison_images`, …).
-
-Comparison sessions persist in IndexedDB (per project) separately from board blobs.
-
-**Comparison modes:** side by side, overlay, slider, pixel diff, blink (manual). **Alignment:** uniform scale per side; offset/crop fields exist in the data model but the UI is still minimal — align carefully before diffing.
-
-**Limitations:** changed pixel percentage measures RGB deltas, not design correctness. Cherrypick does not call external vision APIs. Very large images are downsampled for diff (max edge 1200px). Pan/zoom sync is partial in the current UI.
-
-## Testing
-
-```sh
-node --test tests/*.test.mjs
-cd mcp-server && npm ci && npm run build && npm test
-cd local-bridge && npm test
-node scripts/validate-routes.mjs
-```
-
-See [CONTRIBUTING.md](CONTRIBUTING.md).
-
-## Architecture (short)
-
-- **Web:** static HTML/CSS/JS, IndexedDB v3 (`storage.js`)
-- **MCP:** Node 20 stdio server (`mcp-server/`)
-- **Bridge:** optional loopback sync (`local-bridge/`)
-- **Extension:** MV3, localhost import (`extension/`)
-
-## License
-
-MIT — [LICENSE](LICENSE)
-
----
-
-## Show exactly what you want to build
-
-You have three designs you like. One has the right typography. Another has a great pricing section. The third gets the colors right.
-
-Cherrypick brings those references together. Select the parts you want, explain what to keep, and share a board that puts your instructions beside the relevant visuals.
-
-Send it to your designer, discuss it with your team, or paste it into ChatGPT, Claude, Cursor, or Codex.
-
-## From screenshots to a design brief
-
-1. **Add your references.** Choose **Start my board** and import PNG, JPEG, or WebP images. You can also drag files into the app or paste images from your clipboard.
-2. **Pick the useful parts.** Drag a rectangle around a headline, card, navigation bar, color palette, or any other detail.
-3. **Add a clear instruction.** Try “Keep this spacing,” “Use this card layout,” or “Match these colors.”
-4. **Share the board.** Choose **Copy board** to paste it into another tool, or **Download PNG** to save it.
-
-Your first import creates a personal workspace. Add more images as your ideas develop.
-
-## Built for visual decisions
-
-- **Combine multiple references.** Bring selected regions from different designs into one board.
-- **Keep notes beside the details.** Each pick includes its source name, number, and instruction.
-- **Export a single image.** Share a PNG containing both the visual references and your brief.
-- **Continue after a refresh.** Your images, picks, notes, and active source are saved in your browser.
-- **Make precise selections.** Use pointer selection or enter crop coordinates with the keyboard.
-- **Start with a working example.** Explore three original sample layouts and a ready-made board.
-- **Start fresh when needed.** Choose **New board** to clear your personal workspace.
-
-## Use it in your workflow
-
-| When you are… | Use Cherrypick to… |
+| Step | What you do |
 | --- | --- |
-| Building with an AI coding tool | Show the exact components and styling you want |
-| Briefing a designer | Combine visual references with specific instructions |
-| Reviewing design options | Pick the strongest details from each direction |
-| Working with a client | Turn scattered screenshots into a focused revision brief |
+| **Capture** | Import screenshots, paste images, use native screen capture, or capture webpage regions with [Cherrypick Capture](https://chromewebstore.google.com/detail/ngjfjfeeigljikffpkfglpfndknmhfni). |
+| **Pick** | Select specific components and meaningful visual details on each source. |
+| **Annotate** | Add notes, arrows, highlights, markers, and locally extracted design tokens. |
+| **Build** | Copy a structured prompt, export a visual board, or connect a coding agent through MCP. |
 
-## AI agents (MCP)
+## Core features
 
-Cherrypick boards can drive **Cursor**, **Claude Code**, **Codex**, and other MCP clients. Agents cannot read your browser IndexedDB directly; export a **`.cherrypick` backup** (personal board → **Export backup**) into a folder on disk, then point the MCP server at that folder.
+| Feature | Purpose |
+| --- | --- |
+| Reference boards | Combine visual references into a structured brief |
+| Screenshot annotations | Communicate precise implementation details |
+| Design tokens | Extract palettes and useful measurements (local processing) |
+| AI-ready prompts | Turn visual decisions into structured instructions |
+| Projects | Organize multiple boards per product |
+| Visual comparison | Review reference vs implementation |
+| Browser extension | Capture webpage regions into your board (optional) |
+| MCP integration | Give agents access to **exported** references on disk |
 
-**Official MCP Registry:** [`io.github.tolgahanbora/cherrypick`](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.tolgahanbora%2Fcherrypick/versions/latest) · [registry.modelcontextprotocol.io](https://registry.modelcontextprotocol.io/) · npm [`cherrypick-mcp@1.0.0-beta.2`](https://www.npmjs.com/package/cherrypick-mcp/v/1.0.0-beta.2)
+<p align="center">
+  <img src="docs/assets/readme/features-annotation.webp" alt="Annotated picks on the Cherrypick board" width="480" />
+  &nbsp;&nbsp;
+  <img src="docs/assets/readme/features-extension.webp" alt="Cherrypick Capture extension icon" width="160" />
+</p>
 
-### 1. Export backups from the web app
+## Product demo
 
-1. Open your personal board in Cherrypick.
-2. Choose **Export backup** (files stay on your device and may contain private screenshots and notes).
-3. Save `.cherrypick` files to a dedicated folder, for example `~/cherrypick-backups`.
+<p align="center">
+  <a href="https://www.youtube.com/watch?v=Wcply0JZdU0">
+    <img src="docs/assets/readme/demo-thumbnail.webp" alt="Play the 65-second Cherrypick product demo on YouTube" width="640" />
+  </a>
+</p>
 
-### 2. Install the MCP server
+<p align="center">
+  <a href="https://www.youtube.com/watch?v=Wcply0JZdU0"><strong>Watch the 65-second demo</strong></a> — board, picks, compare, extension, and MCP overview.
+</p>
 
-Requirements: **Node.js 20+**.
+## MCP for coding agents
 
-**Recommended** — install from npm (package [`cherrypick-mcp`](https://www.npmjs.com/package/cherrypick-mcp)):
+Coding agents **cannot** read live browser IndexedDB. Cherrypick provides a **read-only** MCP server over **stdio** that reads backups you export to a folder on disk.
 
-```sh
-export CHERRYPICK_BACKUP_DIR="$HOME/cherrypick-backups"
-npx -y cherrypick-mcp@1.0.0-beta.2
-```
+| | |
+| --- | --- |
+| **npm package** | [`cherrypick-mcp@1.0.0-beta.2`](https://www.npmjs.com/package/cherrypick-mcp/v/1.0.0-beta.2) |
+| **Registry** | [`io.github.tolgahanbora/cherrypick`](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.tolgahanbora%2Fcherrypick/versions/latest) |
+| **Requires** | Node.js **20+**, `CHERRYPICK_BACKUP_DIR` pointing at exported `.cherrypick` / comparison / project files |
 
-**Alternative** — build from this repo: `cd mcp-server && npm ci && npm run build && node dist/cli.js` (or `npm pack` for a local tarball).
+### 1. Export backups
 
-The server is read-only, uses **stdio**, and logs to **stderr** (stdout is reserved for MCP). Missing or invalid `CHERRYPICK_BACKUP_DIR` exits with a setup message.
+On your personal board: **Export backup** → save `.cherrypick` files to e.g. `~/cherrypick-backups` (files may contain private screenshots and notes).
 
-### 3. Configure your client
-
-**Cursor** — `.cursor/mcp.json` or `~/.cursor/mcp.json` ([docs](https://cursor.com/docs/context/mcp)):
+### 2. Quick setup (Cursor)
 
 ```json
 {
@@ -173,14 +128,20 @@ The server is read-only, uses **stdio**, and logs to **stderr** (stdout is reser
 }
 ```
 
-**Claude Code** ([docs](https://docs.anthropic.com/en/docs/claude-code/mcp)):
+Full guide: **[MCP setup](https://cherrypick.tolgahanbora.com/guides/mcp-setup/)** · **[Connect to MCP](https://cherrypick.tolgahanbora.com/guides/connect-cherrypick-to-mcp/)**
+
+<details>
+<summary><strong>Claude Code</strong></summary>
 
 ```sh
 export CHERRYPICK_BACKUP_DIR="$HOME/cherrypick-backups"
 claude mcp add cherrypick -- npx -y cherrypick-mcp@1.0.0-beta.2
 ```
 
-**Codex** — `config.toml` ([docs](https://developers.openai.com/codex/mcp)):
+</details>
+
+<details>
+<summary><strong>Codex</strong></summary>
 
 ```toml
 [mcp_servers.cherrypick]
@@ -191,167 +152,105 @@ args = ["-y", "cherrypick-mcp@1.0.0-beta.2"]
 CHERRYPICK_BACKUP_DIR = "/absolute/path/to/cherrypick-backups"
 ```
 
-Full guide: [cherrypick.tolgahanbora.com/guides/mcp-setup/](https://cherrypick.tolgahanbora.com/guides/mcp-setup/). Optional **local bridge sync** is experimental; manual export remains the reliable path.
+</details>
 
-### 4. MCP tools
-
-| Tool | Purpose |
-| --- | --- |
-| `list_boards` | List `.cherrypick` files (name, pick count, export date) |
-| `get_board` | Sources, ordered picks, notes, normalized crop rectangles |
-| `get_pick` | One pick’s metadata and note |
-| `get_pick_image` | Cropped PNG for that pick (not the full source screenshot) |
-| `get_design_brief` | Markdown brief from pick order and notes |
-| `search_picks` | Search source names and notes |
-| `get_pick_annotations` | Structured vector annotations for a pick |
-| `get_pick_design_tokens` | Stored tokens from backup (or `unavailable`) |
-| `get_board_design_tokens` | Aggregated palette across picks |
-| `get_annotated_pick_image` | Cropped PNG with annotations rendered |
-| `list_comparisons` | List `.cherrypick-compare` comparison exports |
-| `get_comparison` | Session metadata and viewport pairs |
-| `list_review_regions` | Review regions for a comparison |
-| `get_review_region` | Notes, crops, priority, status |
-| `get_comparison_images` | Reference / implementation PNGs for a viewport |
-| `get_visual_diff` | Stored diff stats from the export (not a design score) |
-| `get_design_review_brief` | Markdown brief for implementation review |
-| `get_responsive_review` | Grouped notes by mobile / tablet / desktop |
-
-Place comparison backups in the same `CHERRYPICK_BACKUP_DIR` folder as board files.
-
-### Project snapshot tools (local bridge or `.cherrypick-project` export)
+### Essential MCP tools
 
 | Tool | Purpose |
 | --- | --- |
-| `list_projects` | Snapshot files on disk |
-| `get_project` | Metadata and board list |
-| `list_project_boards` | Boards in a snapshot |
-| `get_project_board` | Pick metadata for one board |
-| `get_project_design_brief` | Markdown brief from snapshot board |
-| `list_project_comparisons` | Comparisons included in snapshot |
-| `get_project_review` | Combined comparison review markdown |
-| `get_project_sync_status` | Revision / last bridge receive time (not live browser) |
+| `list_boards` / `get_board` | Discover and read exported boards |
+| `get_pick_image` / `get_annotated_pick_image` | Cropped visuals for agents |
+| `get_design_brief` | Markdown brief from notes and order |
+| `get_pick_annotations` / `get_pick_design_tokens` | Structured annotation and token data |
+| `list_comparisons` / `get_design_review_brief` | Implementation review from exports |
 
-### Local bridge (optional)
+**[Complete MCP tool reference →](docs/README-MCP-TOOLS.md)**
 
-```sh
-export CHERRYPICK_SNAPSHOT_DIR=~/cherrypick-backups
-cd local-bridge
-npm start
+### Example agent prompt
+
+> List my Cherrypick boards. Inspect the visual references and annotations in `landing.cherrypick`, then use them to implement a responsive landing page in my current project.
+
+## Cherrypick Capture (browser extension)
+
+**Optional.** Capture webpage regions and send them to your reference board.
+
+<p align="center">
+  <a href="https://chromewebstore.google.com/detail/ngjfjfeeigljikffpkfglpfndknmhfni">
+    <img src="docs/assets/readme/chrome-web-store-badge.png" alt="Install from Chrome Web Store" height="48" />
+  </a>
+</p>
+
+1. Install from the **[Chrome Web Store](https://chromewebstore.google.com/detail/ngjfjfeeigljikffpkfglpfndknmhfni)** and pin the toolbar icon.
+2. Open a normal webpage → **Capture region** → draw a rectangle → **Use capture**.
+3. Confirm import on an open Cherrypick tab (production or localhost).
+
+**[Installation guide](https://cherrypick.tolgahanbora.com/guides/browser-extension/)** · **[Extension privacy](https://cherrypick.tolgahanbora.com/guides/extension-privacy/)**
+
+<details>
+<summary><strong>Manual install (developers)</strong></summary>
+
+Load unpacked from [`extension/`](extension/) or a [GitHub Release](https://github.com/tolgahanbora/cherrypick/releases) zip (`node extension/scripts/build-release-zip.mjs`). See [extension/PACKAGING.md](extension/PACKAGING.md).
+
+</details>
+
+## Architecture
+
+```mermaid
+flowchart TB
+  subgraph inputs [Inputs]
+    A[Screenshot / clipboard]
+    B[Screen capture]
+    C[Browser extension]
+  end
+  W[Cherrypick Web App]
+  DB[(IndexedDB)]
+  E[Explicit export .cherrypick]
+  M[Read-only MCP server]
+  CLI[Cursor / Claude Code / Codex]
+  inputs --> W --> DB --> E --> M --> CLI
+  B2[Optional local bridge] -. one-way sync .-> E
+  W -. optional pairing .-> B2
 ```
 
-Pair from **Local MCP sync** in the web app. Sync is **one-way** (browser → disk), **opt-in per project**, and uses a **session pairing secret** by default.
+- Images are processed in the browser; personal boards stay in **IndexedDB** until you export.
+- MCP reads **files you place on disk** — not live browser storage.
+- Optional **local bridge** (`local-bridge/`) can write project snapshots for MCP; treat it as experimental. Manual export is the reliable path.
+- The extension uses narrow host permissions (Cherrypick origins only); captures stay on your device until you import them.
+- Production may offer **opt-in** Umami analytics on public pages (no screenshots or notes in events). See [docs/REGISTRY-AND-ANALYTICS.md](docs/REGISTRY-AND-ANALYTICS.md).
 
-### 5. Example agent prompt
+## Beta limitations
 
-> Cherrypick panolarımı listele. `landing.cherrypick` içindeki ilk üç pick’i ve görsellerini incele. Notları kullanarak mevcut projede responsive bir sayfa geliştir.
+- Public beta: **web app `1.0.0-beta.1`**, **MCP `1.0.0-beta.2`** — expect rough edges; see [CHANGELOG.md](CHANGELOG.md).
+- Compare UI: partial alignment controls; pixel diff % is not a design quality score.
+- HTTPS production → loopback MCP sync may be blocked by browser policies.
+- Project import conflicts use a minimal duplicate-ID flow.
 
-### 6. Copy AI prompt (web app)
+## Documentation
 
-On a personal board with picks, use **Copy AI prompt** to copy a Markdown brief to the clipboard. **Images are not included** in that text; use **Copy board**, **Download PNG**, **Export backup**, or MCP `get_pick_image` for visuals.
-
-### Troubleshooting
-
-- **`CHERRYPICK_BACKUP_DIR` is not set** — export the env var in your MCP config `env` block.
-- **Board not found** — pass the filename only (e.g. `landing.cherrypick`), not a full path.
-- **Invalid backup** — re-export from Cherrypick; the server validates format version `cherrypick: 1`.
-- **No tools in Cursor** — restart the IDE and check MCP logs (*Command Palette → MCP*).
-
-## Browser extension
-
-Capture visual references from webpages and send them directly to your Cherrypick board.
-
-[**Install Cherrypick Capture from the Chrome Web Store**](https://chromewebstore.google.com/detail/ngjfjfeeigljikffpkfglpfndknmhfni)
-
-Detailed guide: [Browser extension install & workflow](https://cherrypick.tolgahanbora.com/guides/browser-extension/) · [Extension privacy](https://cherrypick.tolgahanbora.com/guides/extension-privacy/)
-
-1. Install the extension from the Chrome Web Store.
-2. Pin **Cherrypick Capture** to your browser toolbar.
-3. Open a webpage and click the extension → **Capture region**.
-4. Draw a rectangle, add an optional note, and choose **Use capture**.
-5. On an open Cherrypick tab, confirm import — your existing picks stay in place.
-
-The extension is **optional**. Cherrypick also supports screenshot uploads, clipboard paste, and browser-native screen capture on the [reference board](https://cherrypick.tolgahanbora.com/) without installing anything. MCP agents read **exported** `.cherrypick` backups on disk — not the live extension.
-
-### Manual install (developers)
-
-1. Clone this repo or download a release from [GitHub Releases](https://github.com/tolgahanbora/cherrypick/releases).
-2. Build `extension/cherrypick-capture.zip` with `node extension/scripts/build-release-zip.mjs`, or use the `extension/` folder directly.
-3. Chrome → `chrome://extensions` → **Developer mode** → **Load unpacked** → folder with `manifest.json`.
-
-```sh
-cd extension
-node --test test/*.test.js
-```
-
-See `extension/PACKAGING.md` for zip contents. Default import target is `https://cherrypick.tolgahanbora.com/` (override `cherrypickBaseUrl` in extension storage for local dev).
-
-### Permissions (summary)
-
-`activeTab`, `scripting`, `storage`, `tabs`, and host access for Cherrypick origins only — no `<all_urls>`. Captures stay on your device until you import them into your board.
-
-## Run locally
-
-Clone the repository and start a local server:
-
-```sh
-git clone https://github.com/tolgahanbora/cherrypick.git
-cd cherrypick
-python3 -m http.server 4173 --bind 127.0.0.1
-```
-
-Open **http://localhost:4173**.
-
-Cherrypick uses HTML, CSS, and JavaScript. Use a local HTTP server (not `file://`) so root-absolute assets and nested routes work reliably.
-
-### Site pages (SEO)
-
-Static directory routes share `/style.css`, `/site-pages.css`, and `/js/site-nav.js`. The editor remains at `/` (`index.html`).
-
-| URL | Purpose |
+| Topic | Link |
 | --- | --- |
-| `/` | Reference board editor |
-| `/tools/screenshot-annotator/` | Screenshot region selection tool page |
-| `/tools/visual-design-brief/` | Visual design brief tool page |
-| `/tools/ai-design-prompt/` | Copy AI prompt tool page |
-| `/guides/visual-references-for-cursor/` | Cursor workflow guide |
-| `/guides/mcp-setup/` | MCP installation guide |
-
-Also at the site root: `robots.txt`, `sitemap.xml`, `404.html`.
-
-Hosting must serve `index.html` for directory paths (e.g. `tools/screenshot-annotator/index.html` → `/tools/screenshot-annotator/`). Most static hosts (Netlify, Cloudflare Pages, nginx `try_files`, GitHub Pages with folders) do this by default.
-
-### Post-deployment checklist
-
-1. Open each canonical URL on production and hard-refresh (including nested tool/guide paths).
-2. Confirm `https://cherrypick.tolgahanbora.com/robots.txt` and `…/sitemap.xml`.
-3. Verify unique `<title>` and meta description per route; canonical matches sitemap.
-4. In Google Search Console (if configured), submit the sitemap and inspect the homepage + one tool URL.
-5. Smoke-test the editor: import, paste, picks, PNG export, Copy AI prompt, backup export — unchanged from pre-SEO release.
-
-## Your workspace stays in your browser
-
-Image processing and PNG export happen locally. Your personal board is stored in IndexedDB and belongs to the browser profile and site address you use.
-
-Clearing browser data can remove the saved workspace. If storage is unavailable or full, Cherrypick shows a status message. You can continue working in the current tab and download your board.
-
-PNG export works offline once the app is loaded. If your browser blocks clipboard access, use **Download PNG**.
-
-## Open source
-
-Cherrypick is free and open source under the MIT License. The code lives on GitHub:
-
-**[github.com/tolgahanbora/cherrypick](https://github.com/tolgahanbora/cherrypick)**
-
-If the app helps your workflow, **[star the repository](https://github.com/tolgahanbora/cherrypick)**. It is the easiest way to bookmark the project and see updates in your GitHub feed when something ships.
+| Getting started | [cherrypick.tolgahanbora.com](https://cherrypick.tolgahanbora.com/) |
+| MCP setup | [guides/mcp-setup](https://cherrypick.tolgahanbora.com/guides/mcp-setup/) |
+| Browser extension | [guides/browser-extension](https://cherrypick.tolgahanbora.com/guides/browser-extension/) |
+| Extension privacy | [guides/extension-privacy](https://cherrypick.tolgahanbora.com/guides/extension-privacy/) |
+| Compare workflow | [compare](https://cherrypick.tolgahanbora.com/compare/) |
+| Projects | [projects](https://cherrypick.tolgahanbora.com/projects/) |
+| MCP tool reference | [docs/README-MCP-TOOLS.md](docs/README-MCP-TOOLS.md) |
+| Local development | [docs/README-DEVELOPMENT.md](docs/README-DEVELOPMENT.md) |
+| Contributing | [CONTRIBUTING.md](CONTRIBUTING.md) |
+| Security | [SECURITY.md](SECURITY.md) |
+| Changelog | [CHANGELOG.md](CHANGELOG.md) |
 
 ## Contributing
 
-Contributions are welcome. For larger changes, open an issue first so we can discuss the approach.
-
-Useful contributions include bug reports with reproduction steps, browser compatibility fixes, accessibility improvements, and clearer board exports.
+Issues and PRs are welcome. For larger changes, open an issue first. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-Cherrypick is available under the [MIT License](LICENSE).
+MIT — see [LICENSE](LICENSE).
 
-Built by [Tolgahan Bora](https://tolgahanbora.com) · [LinkedIn](https://www.linkedin.com/in/tolgahan-bora) · [tolgahanbora@outlook.com](mailto:tolgahanbora@outlook.com)
+<p align="center">
+  Built by <a href="https://tolgahanbora.com">Tolgahan Bora</a>
+  ·
+  <a href="https://www.linkedin.com/in/tolgahan-bora">LinkedIn</a>
+</p>
