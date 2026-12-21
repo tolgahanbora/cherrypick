@@ -1,6 +1,7 @@
 import {
   CONSENT_KEY, ORIGIN, validConfig, privacySignal, publicRoute, createPayload, sendPayload,
 } from "/lib/analytics.mjs";
+import { isChromeWebStoreListingUrl } from "/lib/distribution.mjs";
 
 let config = null;
 let viewed = false;
@@ -17,9 +18,10 @@ function saveConsent(value) {
   }
   catch { return false; }
 }
-function track(name = null) {
+function track(name = null, options = null) {
+  const installSource = options?.source ?? null;
   return sendPayload(createPayload({
-    config, name, origin: location.origin, pathname: location.pathname,
+    config, name, installSource, origin: location.origin, pathname: location.pathname,
     consent: readConsent(), navigator,
   }));
 }
@@ -27,12 +29,18 @@ function recordPage() {
   if (viewed || readConsent() !== "granted" || privacySignal(navigator)) return;
   viewed = true;
   void track();
-  if (publicRoute(location.pathname) === "/guides/mcp-setup/" ||
-      publicRoute(location.pathname) === "/guides/connect-cherrypick-to-mcp/")
+  const route = publicRoute(location.pathname);
+  if (route === "/guides/mcp-setup/" || route === "/guides/connect-cherrypick-to-mcp/")
     void track("mcp_guide_viewed");
+  if (route === "/guides/browser-extension/")
+    void track("extension_guide_view");
 }
 // Nothing is queued before opt-in. Only statically allowed names are accepted.
-window.CherryAnalytics = Object.freeze({ track });
+window.CherryAnalytics = Object.freeze({
+  track(name = null, options = null) {
+    return track(name, options);
+  },
+});
 function addPreferences() {
   const footer = document.querySelector("footer.site-meta") || document.querySelector("main");
   if (!footer) return;
@@ -59,7 +67,7 @@ function addPreferences() {
   };
   checkbox.addEventListener("change", () => {
     const granted = checkbox.checked;
-    blockedInTab = true; // Fail closed even if preference storage is unavailable.
+    blockedInTab = true;
     if (!saveConsent(granted ? "granted" : "denied")) {
       checkbox.checked = false;
       status.textContent = "Could not save your choice. Analytics is off in this tab; check browser storage before reloading.";
@@ -97,7 +105,13 @@ document.addEventListener("click", event => {
       (url.pathname === "/tolgahanbora/cherrypick" ||
        url.pathname.startsWith("/tolgahanbora/cherrypick/")))
     void track("github_clicked");
-  if (url.origin === "https://chromewebstore.google.com" && url.pathname.startsWith("/detail/"))
-    void track("extension_install_clicked");
+  if (isChromeWebStoreListingUrl(link.href)) {
+    const source = link.dataset.analyticsInstallSource;
+    if (source) void track("chrome_extension_install_click", { source });
+  }
+  if (link.dataset.analyticsManualInstall === "true") {
+    const source = link.dataset.analyticsInstallSource || "extension_guide";
+    void track("extension_manual_install_click", { source });
+  }
 });
 void init();

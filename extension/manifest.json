@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Cherrypick — Visual Reference Capture",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Capture website details and send them to Cherrypick for visual design briefs and AI coding workflows.",
   "icons": {
     "16": "icons/icon16.png",

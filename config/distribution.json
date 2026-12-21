@@ -12,9 +12,16 @@
     "npmUrl": "https://www.npmjs.com/package/cherrypick-mcp"
   },
   "chromeWebStore": {
-    "status": "submitted_for_review",
-    "statusLabel": "Submitted for review",
-    "listingUrl": null
+    "status": "published",
+    "statusLabel": "Available on Chrome Web Store",
+    "listingUrl": "https://chromewebstore.google.com/detail/ngjfjfeeigljikffpkfglpfndknmhfni",
+    "extensionId": "ngjfjfeeigljikffpkfglpfndknmhfni"
+  },
+  "extension": {
+    "name": "Cherrypick — Visual Reference Capture",
+    "shortName": "Cherrypick Capture",
+    "githubReleasesUrl": "https://github.com/tolgahanbora/cherrypick/releases",
+    "installGuidePath": "/guides/browser-extension/"
   },
   "demoVideo": {
     "youtubeId": "Wcply0JZdU0",

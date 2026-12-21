@@ -25,7 +25,7 @@ test("analytics opt-in, allowlist, opt-out and reload; no real network", async (
     if (url.pathname === "/config/analytics.json") return route.fulfill({
       json: { enabled: true, provider: "umami-cloud", websiteId },
     });
-    if (["/lib/analytics.mjs", "/js/analytics.mjs"].includes(url.pathname))
+    if (["/lib/analytics.mjs", "/lib/distribution.mjs", "/js/analytics.mjs"].includes(url.pathname))
       return route.fulfill({ path: path.join(root, url.pathname.slice(1)), contentType: "text/javascript" });
     return route.abort();
   });

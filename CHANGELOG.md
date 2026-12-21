@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here.
 
+## [Unreleased]
+
+### Distribution
+
+- Chrome Web Store listing live for **Cherrypick Capture** — site CTAs, README badge, extension guide, and `config/distribution.json` updated (see `docs/CHROME-WEB-STORE-DISTRIBUTION-REPORT.md`).
+
 ## [1.0.0-beta.2] — 2026-12-21 (MCP package & registry)
 
 Web app and Chrome extension remain at **1.0.0-beta.1**.

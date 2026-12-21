@@ -7,14 +7,40 @@
     <link rel="icon" href="/icons/favicon-32.png" type="image/png" sizes="32x32" />
     <link rel="icon" href="/icons/favicon-16.png" type="image/png" sizes="16x16" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
-    <title>Cherrypick browser extension | Install guide</title>
+    <title>Cherrypick Chrome extension | Visual reference capture</title>
     <meta
       name="description"
-      content="Install Cherrypick Visual Reference Capture for Chrome. Region capture, local import to cherrypick.tolgahanbora.com, permissions and privacy."
+      content="Install Cherrypick Capture from the Chrome Web Store. Draw a region on any webpage, add a note, and send the capture to your Cherrypick board for AI coding and design references."
+    />
+    <meta
+      name="keywords"
+      content="Cherrypick Chrome extension, visual reference capture, screenshot capture for AI coding, browser extension for developers"
     />
     <link
       rel="canonical"
       href="https://cherrypick.tolgahanbora.com/guides/browser-extension/"
+    />
+    <meta property="og:type" content="article" />
+    <meta
+      property="og:title"
+      content="Cherrypick Chrome extension | Visual reference capture"
+    />
+    <meta
+      property="og:description"
+      content="Optional Cherrypick Capture extension — region screenshots from any page into your local Cherrypick board."
+    />
+    <meta
+      property="og:url"
+      content="https://cherrypick.tolgahanbora.com/guides/browser-extension/"
+    />
+    <meta
+      property="og:image"
+      content="https://cherrypick.tolgahanbora.com/icons/apple-touch-icon.png"
+    />
+    <meta name="twitter:card" content="summary" />
+    <meta
+      name="twitter:title"
+      content="Cherrypick Chrome extension | Visual reference capture"
     />
     <link rel="stylesheet" href="/style.css" />
     <link rel="stylesheet" href="/site-pages.css" />
@@ -33,71 +59,192 @@
       </nav>
     </header>
     <main class="doc-main guide-main">
-      <h1>Cherrypick browser extension</h1>
+      <h1>Cherrypick Chrome extension</h1>
       <p class="doc-lead">
-        <strong>Cherrypick — Visual Reference Capture</strong> lets you draw a
-        rectangle on a web page and import a PNG into your Cherrypick board at
-        <a href="/">cherrypick.tolgahanbora.com</a>. Capture is always
-        user-initiated; nothing runs in the background without your click.
+        <strong>Cherrypick — Visual Reference Capture</strong> is an optional
+        browser extension. Capture visual references directly from any normal
+        webpage with a rectangle selection, then send the PNG to your Cherrypick
+        board at
+        <a href="/">cherrypick.tolgahanbora.com</a>. The core web app works
+        without the extension — use upload, paste, or screen capture on the board
+        anytime.
       </p>
 
-      <section class="doc-section">
-        <h2>Chrome Web Store</h2>
+      <section class="doc-section" id="chrome-web-store">
+        <h2>Recommended: Install from Chrome Web Store</h2>
         <p>
-          <strong>Submitted for review.</strong> The extension is not publicly
-          installable from the store until Google approves the listing. Do not use
-          an unverified store URL. When approved, set
-          <code>chromeWebStore.listingUrl</code> in
-          <code>config/distribution.json</code> and update this guide.
+          The public listing is verified on the Chrome Web Store. Install takes
+          one click; no developer mode required for most users.
         </p>
-        <p>
+        <a
+          class="chrome-cta"
+          href="https://chromewebstore.google.com/detail/ngjfjfeeigljikffpkfglpfndknmhfni"
+          rel="noopener noreferrer"
+          target="_blank"
+          data-analytics-install-source="extension_guide"
+          aria-label="Add Cherrypick Capture to Chrome — opens Chrome Web Store in a new tab"
+        >
+          <img
+            class="chrome-cta__icon"
+            src="/icons/chrome-browser.svg"
+            width="18"
+            height="18"
+            alt=""
+          />
+          Add to Chrome
+        </a>
+        <ol class="doc-steps">
+          <li>
+            Open the
+            <a
+              href="https://chromewebstore.google.com/detail/ngjfjfeeigljikffpkfglpfndknmhfni"
+              rel="noopener noreferrer"
+              target="_blank"
+              data-analytics-install-source="extension_guide"
+              >Cherrypick Capture listing</a
+            >
+            and choose <strong>Add to Chrome</strong>.
+          </li>
+          <li>
+            Pin <strong>Cherrypick Capture</strong> from the extensions menu
+            (puzzle icon → pin).
+          </li>
+          <li>
+            Open a normal HTTPS page, click the extension, then
+            <strong>Capture region</strong>.
+          </li>
+          <li>
+            Draw a rectangle, add an optional note, and choose
+            <strong>Use capture</strong>.
+          </li>
+          <li>
+            On an open Cherrypick tab, confirm import when prompted. Your
+            existing sources and picks stay in place.
+          </li>
+        </ol>
+        <p class="doc-callout">
           <strong>Demo:</strong>
           <a
             href="https://www.youtube.com/watch?v=Wcply0JZdU0"
             rel="noopener noreferrer"
             >Watch the product demo</a
           >
-          for extension capture workflow.
+          for the full capture workflow.
         </p>
       </section>
 
-      <section class="doc-section">
-        <h2>Manual install (beta)</h2>
+      <section class="doc-section" id="how-to-use">
+        <h2>How to use Cherrypick Capture</h2>
         <ol class="doc-steps">
+          <li>Open any normal web page (not <code>chrome://</code> settings or the Web Store).</li>
+          <li>Click the Cherrypick extension icon in the toolbar.</li>
+          <li>Choose <strong>Capture region</strong> — the popup closes and a selection overlay appears.</li>
+          <li>Drag a rectangle over the area you want. Press <kbd>Escape</kbd> to cancel.</li>
+          <li>Add an optional note, then <strong>Use capture</strong>.</li>
           <li>
-            Download or build
-            <code>extension/cherrypick-capture.zip</code> from the
-            <a href="https://github.com/tolgahanbora/cherrypick">GitHub repo</a>
-            (<code>node extension/scripts/build-release-zip.mjs</code>).
+            If Cherrypick is open on the production site (or localhost during
+            development), confirm import in the dialog. A new pick is added to
+            your board; notes from the overlay can become the first pick note.
           </li>
-          <li>Unzip to a folder on your computer.</li>
           <li>
-            Chrome → <strong>Extensions</strong> → <strong>Load unpacked</strong>
-            → select that folder.
-          </li>
-          <li>
-            Open <a href="/">Cherrypick</a>, pin the extension, click
-            <strong>Capture region</strong>, confirm import on the board.
+            If transfer fails, reopen the popup for <strong>Download PNG
+            fallback</strong> and upload the file on the board manually.
           </li>
         </ol>
-      </section>
-
-      <section class="doc-section">
-        <h2>Local development</h2>
         <p>
-          For a local dev server, set the Cherrypick base URL in extension sync
-          storage (advanced) or use the default production URL. The bridge
-          content script matches <code>localhost</code>,
-          <code>127.0.0.1</code>, and
-          <code>cherrypick.tolgahanbora.com</code> only.
+          Capture is always user-initiated. The extension does not run in the
+          background without your click and does not use broad
+          <code>&lt;all_urls&gt;</code> access.
         </p>
       </section>
 
-      <section class="doc-section">
+      <section class="doc-section" id="manual-install">
+        <h2>Manual installation — developers and beta testing</h2>
+        <p>
+          For local development or testing unreleased builds, load the extension
+          unpacked from the repository or a release asset.
+        </p>
+        <ol class="doc-steps">
+          <li>
+            Download a release zip from
+            <a
+              href="https://github.com/tolgahanbora/cherrypick/releases"
+              rel="noopener noreferrer"
+              data-analytics-manual-install="true"
+              data-analytics-install-source="extension_guide"
+              >GitHub Releases</a
+            >
+            or clone the
+            <a
+              href="https://github.com/tolgahanbora/cherrypick"
+              rel="noopener noreferrer"
+              data-analytics-manual-install="true"
+              data-analytics-install-source="extension_guide"
+              >repository</a
+            >
+            and build
+            <code>extension/cherrypick-capture.zip</code> with
+            <code>node extension/scripts/build-release-zip.mjs</code>.
+          </li>
+          <li>Extract the zip to a folder if needed.</li>
+          <li>
+            Open <code>chrome://extensions</code>, enable
+            <strong>Developer mode</strong>, then <strong>Load unpacked</strong>.
+          </li>
+          <li>Select the folder that contains <code>manifest.json</code>.</li>
+          <li>
+            Click <strong>Reload</strong> on the extension card after code
+            changes.
+          </li>
+        </ol>
+        <p>
+          For a local dev server, the default Cherrypick URL is production. Set
+          <code>cherrypickBaseUrl</code> in extension sync storage (advanced) to
+          point at <code>http://127.0.0.1:4173/</code> if needed. The bridge
+          matches <code>cherrypick.tolgahanbora.com</code>,
+          <code>localhost</code>, and <code>127.0.0.1</code> only.
+        </p>
+      </section>
+
+      <section class="doc-section" id="troubleshooting">
+        <h2>Troubleshooting</h2>
+        <ul>
+          <li>
+            <strong>Restricted pages</strong> — Browser settings
+            (<code>chrome://</code>), the Chrome Web Store, PDF viewer quirks,
+            and some internal pages block capture. Try a normal HTTPS site.
+          </li>
+          <li>
+            <strong>Capture or transfer failed</strong> — Reopen the popup and use
+            <strong>Download PNG fallback</strong>, then upload on the Cherrypick
+            board. Ensure Cherrypick is open on an allowed origin before capture.
+          </li>
+          <li>
+            <strong>Viewport only</strong> — The extension captures the visible
+            viewport, not a full-page scroll.
+          </li>
+          <li>
+            <strong>Permissions</strong> —
+            <code>activeTab</code>, <code>scripting</code>,
+            <code>storage</code>, <code>tabs</code>, and host access for Cherrypick
+            origins only. See the
+            <a href="/guides/extension-privacy/">extension privacy policy</a>.
+          </li>
+          <li>
+            <strong>Not required for MCP</strong> — Agents read exported
+            <code>.cherrypick</code> files on disk. Export backups after adding
+            web captures if you use MCP.
+          </li>
+        </ul>
+      </section>
+
+      <section class="doc-section" id="privacy">
         <h2>Privacy</h2>
         <p>
-          See the <a href="/guides/extension-privacy/">extension privacy policy</a>
-          for what is captured, stored, and transmitted.
+          Captures stay on your device until you import them into Cherrypick.
+          See the
+          <a href="/guides/extension-privacy/">extension privacy policy</a>
+          for permissions and data handling.
         </p>
       </section>
     </main>

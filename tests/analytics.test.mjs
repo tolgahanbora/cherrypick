@@ -22,6 +22,24 @@ test("only fixed event names and routes; never includes caller data", () => {
     hostname: "cherrypick.tolgahanbora.com", url: "/", referrer: "", name: "pick_created" } });
   assert.equal("name" in createPayload(base).payload, false);
 });
+test("extension install events allow only whitelisted sources", () => {
+  const install = {
+    ...base,
+    pathname: "/guides/browser-extension/",
+    name: "chrome_extension_install_click",
+  };
+  assert.deepEqual(createPayload({ ...install, installSource: "homepage" }).payload.data, {
+    source: "homepage",
+  });
+  assert.equal(createPayload({ ...install, installSource: "bad" }), null);
+  assert.equal(
+    createPayload({ ...install, name: "extension_manual_install_click", installSource: "footer" })
+      .payload.name,
+    "extension_manual_install_click"
+  );
+  assert.equal(createPayload({ ...install, name: "extension_guide_view" }).payload.name,
+    "extension_guide_view");
+});
 test("POST uses fixed cloud endpoint with no credentials or referrer", async () => {
   let called = 0;
   const fake = async (url, options) => {

@@ -1,6 +1,6 @@
 # Extension packaging (local / unpublished)
 
-This folder is ready to load unpacked in Chrome or Edge. It is **not** configured for Chrome Web Store or Edge Add-ons submission in this repo.
+Cherrypick Capture is **published on the Chrome Web Store** (see `config/distribution.json`). This folder supports developer unpack installs and release zips.
 
 ## Zip for sharing
 

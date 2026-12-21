@@ -5,6 +5,7 @@ const routes = [
   "/projects/",
   "/compare/",
   "/guides/mcp-setup/",
+  "/guides/browser-extension/",
   "/tools/visual-diff/",
   "/features/project-workspace/",
 ];

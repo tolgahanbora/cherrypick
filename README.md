@@ -6,6 +6,7 @@ Crop regions from screenshots, add notes and design tokens, and share one annota
 
 **Live app:** [cherrypick.tolgahanbora.com](https://cherrypick.tolgahanbora.com/) · **Repo:** [github.com/tolgahanbora/cherrypick](https://github.com/tolgahanbora/cherrypick) · **Beta:** `v1.0.0-beta.1`
 
+[![Available in the Chrome Web Store](https://developer.chrome.com/static/docs/webstore/branding/image/EGRky98m7724SEO-v1-D2fT4AlXtiUxw5rTPQ0I)](https://chromewebstore.google.com/detail/ngjfjfeeigljikffpkfglpfndknmhfni)
 [![Watch the 65-second product demo](https://img.youtube.com/vi/Wcply0JZdU0/hqdefault.jpg)](https://www.youtube.com/watch?v=Wcply0JZdU0)
 
 *Or open the [reference board](https://cherrypick.tolgahanbora.com/) and choose **Watch 65-sec demo**.*
@@ -255,64 +256,38 @@ On a personal board with picks, use **Copy AI prompt** to copy a Markdown brief 
 - **Invalid backup** — re-export from Cherrypick; the server validates format version `cherrypick: 1`.
 - **No tools in Cursor** — restart the IDE and check MCP logs (*Command Palette → MCP*).
 
-## Browser extension (region capture)
+## Browser extension
 
-Capture a visible region from any normal website and send it to your Cherrypick board (Chrome / Edge, Manifest V3).
+Capture visual references from webpages and send them directly to your Cherrypick board.
 
-### Install (Chrome)
+[**Install Cherrypick Capture from the Chrome Web Store**](https://chromewebstore.google.com/detail/ngjfjfeeigljikffpkfglpfndknmhfni)
 
-1. Run Cherrypick locally (see below) or use your hosted URL — default `http://127.0.0.1:4173/`.
-2. Open `chrome://extensions`.
-3. Enable **Developer mode**.
-4. Choose **Load unpacked** and select the `extension/` folder in this repo.
-5. Pin **Cherrypick Capture** from the toolbar menu.
+Detailed guide: [Browser extension install & workflow](https://cherrypick.tolgahanbora.com/guides/browser-extension/) · [Extension privacy](https://cherrypick.tolgahanbora.com/guides/extension-privacy/)
 
-### Install (Edge)
+1. Install the extension from the Chrome Web Store.
+2. Pin **Cherrypick Capture** to your browser toolbar.
+3. Open a webpage and click the extension → **Capture region**.
+4. Draw a rectangle, add an optional note, and choose **Use capture**.
+5. On an open Cherrypick tab, confirm import — your existing picks stay in place.
 
-1. Open `edge://extensions`.
-2. Enable **Developer mode**.
-3. **Load unpacked** → select the `extension/` folder.
+The extension is **optional**. Cherrypick also supports screenshot uploads, clipboard paste, and browser-native screen capture on the [reference board](https://cherrypick.tolgahanbora.com/) without installing anything. MCP agents read **exported** `.cherrypick` backups on disk — not the live extension.
 
-### Use
+### Manual install (developers)
 
-1. Open a normal HTTPS/HTTP page (not `chrome://` or the extension gallery).
-2. Click the Cherrypick extension → **Capture region**.
-3. Drag a rectangle, add an optional note, choose **Use capture**.
-4. If Cherrypick is open on `localhost` / `127.0.0.1`, confirm the import dialog. Otherwise a new Cherrypick tab opens.
-5. If transfer fails, reopen the popup for **Download PNG fallback**.
-
-### Permissions
-
-| Permission | Why |
-| --- | --- |
-| `activeTab` | Capture only the tab you invoke the extension on |
-| `scripting` | Inject the selection overlay after you click Capture |
-| `storage` | Remember last status and optional settings |
-| `tabs` | Find or open your Cherrypick tab for import |
-| `http://localhost/*`, `http://127.0.0.1/*` | Talk to the Cherrypick web app bridge only |
-
-No broad `<all_urls>` access. No background capture without your click. Images are not sent to third-party servers.
-
-### Extension development
+1. Clone this repo or download a release from [GitHub Releases](https://github.com/tolgahanbora/cherrypick/releases).
+2. Build `extension/cherrypick-capture.zip` with `node extension/scripts/build-release-zip.mjs`, or use the `extension/` folder directly.
+3. Chrome → `chrome://extensions` → **Developer mode** → **Load unpacked** → folder with `manifest.json`.
 
 ```sh
 cd extension
-npm install pngjs   # only to regenerate icons
-node scripts/write-icons.mjs
 node --test test/*.test.js
 ```
 
-After code changes, click **Reload** on `chrome://extensions`.
+See `extension/PACKAGING.md` for zip contents. Default import target is `https://cherrypick.tolgahanbora.com/` (override `cherrypickBaseUrl` in extension storage for local dev).
 
-### Known limitations
+### Permissions (summary)
 
-- Captures the **visible viewport** only (not full-page scroll).
-- Restricted pages (browser settings, Web Store, PDF viewer quirks) may fail with an error.
-- Cherrypick must be served over `http://localhost` or `http://127.0.0.1` for one-click import (`file://` is not supported by the bridge).
-- Host must match the port you use (default **4173**). Set `cherrypickBaseUrl` in extension sync storage via devtools if needed.
-- MCP and `.cherrypick` backups are unchanged — export backups after adding web captures if agents need them.
-
-See `extension/PACKAGING.md` for zip packaging.
+`activeTab`, `scripting`, `storage`, `tabs`, and host access for Cherrypick origins only — no `<all_urls>`. Captures stay on your device until you import them into your board.
 
 ## Run locally
 

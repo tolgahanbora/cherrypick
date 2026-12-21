@@ -1,4 +1,33 @@
 /* Documentation & tool landing pages */
+.chrome-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0 14px;
+  padding: 9px 14px;
+  border-radius: 8px;
+  background: #1a73e8;
+  color: #fff !important;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  border: 1px solid #1a73e8;
+}
+.chrome-cta:hover {
+  background: #1765cc;
+  border-color: #1765cc;
+  text-decoration: none;
+}
+.chrome-cta:focus-visible {
+  outline: 2px solid #6d453a;
+  outline-offset: 2px;
+}
+.chrome-cta__icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
 .doc-callout {
   font-size: 14px;
   padding: 12px 14px;

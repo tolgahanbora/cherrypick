@@ -1,4 +1,4 @@
-# Chrome Web Store listing — Cherrypick v1.0.0-beta.1 (draft, not submitted)
+# Chrome Web Store listing — Cherrypick Capture (published)
 
 ## Extension name
 
@@ -86,6 +86,11 @@ Store under `extension/store-assets/screenshots/` (not in release ZIP) when read
 ## Promotional tile / marquee
 
 Optional; use brand cherries + “Visual references for AI coding” on neutral background.
+
+## Release notes (1.0.1)
+
+- High-contrast extension icons (readable on Chrome’s extensions page and toolbar).
+- `action.default_icon` for consistent toolbar branding.
 
 ## Release notes (1.0.0)
 

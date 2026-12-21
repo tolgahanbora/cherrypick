@@ -35,6 +35,8 @@ const staticAssets = [
   "/config/analytics.json",
   "/js/analytics.mjs",
   "/lib/analytics.mjs",
+  "/lib/distribution.mjs",
+  "/icons/chrome-browser.svg",
   "/js/demo-video.js",
   "/icons/favicon.svg",
   "/icons/favicon-16.png",

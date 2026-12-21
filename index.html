@@ -11,7 +11,7 @@
     <title>Cherrypick — Free Visual Reference Board for AI &amp; Design</title>
     <meta
       name="description"
-      content="Turn visual references into AI-ready design instructions. Pick regions from screenshots, add notes and tokens, export PNG or MCP backups — local-first, open source, no account."
+      content="Turn visual references into AI-ready design instructions. Pick regions from screenshots, add notes and tokens, export PNG or MCP backups. Optional Cherrypick Capture Chrome extension for webpage regions — local-first, open source."
     />
     <link rel="canonical" href="https://cherrypick.tolgahanbora.com/" />
     <meta property="og:type" content="website" />
@@ -49,6 +49,19 @@
         "isAccessibleForFree": true,
         "description": "Turn visual references into AI-ready design instructions — region picks, notes, design tokens, PNG export, and MCP backups.",
         "license": "https://opensource.org/licenses/MIT"
+      }
+    </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "Cherrypick — Visual Reference Capture",
+        "applicationCategory": "BrowserApplication",
+        "operatingSystem": "Chrome",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "installUrl": "https://chromewebstore.google.com/detail/ngjfjfeeigljikffpkfglpfndknmhfni",
+        "description": "Optional Chrome extension to capture webpage regions into your Cherrypick visual reference board.",
+        "isPartOf": { "@type": "WebApplication", "name": "Cherrypick", "url": "https://cherrypick.tolgahanbora.com/" }
       }
     </script>
     <script type="application/ld+json">
@@ -155,6 +168,21 @@
         <a href="/projects/">Projects</a>
         <a href="/compare/">Compare</a>
         <a href="#workflows">Extension &amp; MCP</a>
+        <a
+          class="chrome-cta chrome-cta--compact"
+          href="https://chromewebstore.google.com/detail/ngjfjfeeigljikffpkfglpfndknmhfni"
+          rel="noopener noreferrer"
+          target="_blank"
+          data-analytics-install-source="navigation"
+          aria-label="Add Cherrypick Capture to Chrome"
+          ><img
+            class="chrome-cta__icon"
+            src="/icons/chrome-browser.svg"
+            width="18"
+            height="18"
+            alt=""
+          />Add to Chrome</a
+        >
         <button type="button" id="how-it-works" class="link-btn">
           How it works
         </button>
@@ -411,18 +439,36 @@
           <article class="workflow-card">
             <h3>Browser extension</h3>
             <p>
-              Capture a region from any normal web page and send it to this board.
-              <strong>Chrome Web Store: submitted for review</strong> — until the
-              listing is verified, load the release ZIP unpacked (see guide).
+              Capture visual references directly from any webpage with the
+              optional Cherrypick Capture browser extension. Send a region PNG to
+              this board — not required for uploads, paste, or screen capture
+              here.
             </p>
+            <div class="chrome-cta-row">
+              <a
+                class="chrome-cta"
+                href="https://chromewebstore.google.com/detail/ngjfjfeeigljikffpkfglpfndknmhfni"
+                rel="noopener noreferrer"
+                target="_blank"
+                data-analytics-install-source="homepage"
+                aria-label="Add Cherrypick Capture to Chrome"
+                ><img
+                  class="chrome-cta__icon"
+                  src="/icons/chrome-browser.svg"
+                  width="18"
+                  height="18"
+                  alt=""
+                />Add to Chrome</a
+              >
+              <a class="workflow-link" href="/guides/browser-extension/"
+                >Installation guide</a
+              >
+            </div>
             <ol class="workflow-steps">
-              <li>Open <a href="/">Cherrypick</a> (this site).</li>
-              <li>Install extension → <strong>Capture region</strong>.</li>
-              <li>Confirm import — existing picks are preserved.</li>
+              <li>Install and pin Cherrypick Capture.</li>
+              <li>On a webpage → <strong>Capture region</strong>.</li>
+              <li>Confirm import on your board — existing picks stay.</li>
             </ol>
-            <a class="workflow-link" href="/guides/browser-extension/"
-              >Extension install &amp; privacy</a
-            >
           </article>
           <article class="workflow-card">
             <h3>MCP server</h3>
@@ -513,6 +559,14 @@
           <a href="/guides/visual-references-for-cursor/">Cursor guide</a>
           <a href="/guides/ai-design-review-with-cursor/">AI design review</a>
           <a href="/guides/mcp-setup/">MCP setup</a>
+          <a
+            href="https://chromewebstore.google.com/detail/ngjfjfeeigljikffpkfglpfndknmhfni"
+            rel="noopener noreferrer"
+            target="_blank"
+            data-analytics-install-source="footer"
+            >Add to Chrome</a
+          >
+          <a href="/guides/browser-extension/">Extension guide</a>
         </nav>
         <a href="https://tolgahanbora.com">Tolgahan Bora</a>
         <span class="site-meta-sep" aria-hidden="true">·</span>

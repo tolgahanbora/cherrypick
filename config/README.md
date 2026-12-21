@@ -3,7 +3,9 @@
 Single source for launch-facing URLs and versions. Update **`distribution.json`** when:
 
 - MCP npm version changes
-- Chrome Web Store listing is approved → set `chromeWebStore.listingUrl`
+- Chrome Web Store listing URL or extension ID changes
 - Official demo video URL changes
 
-Consumed by the homepage demo modal (`/js/demo-video.js`). HTML guides duplicate key links for static/no-JS readers; keep them in sync when editing this file.
+**Chrome extension:** `chromeWebStore` and `extension` blocks. Keep **`lib/distribution.mjs`** in sync (validated by `tests/distribution-chrome.test.mjs`).
+
+Consumed by the homepage demo modal (`/js/demo-video.js`) and analytics store-click detection (`/lib/distribution.mjs`). HTML guides and README duplicate store links for static/no-JS readers — keep them aligned when editing this file.
