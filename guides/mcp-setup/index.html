@@ -186,6 +186,28 @@
         </ol>
       </section>
 
+      <section class="doc-section" id="registry">
+        <h2 id="registry-heading">Official MCP Registry</h2>
+        <p>
+          Cherrypick is listed in the
+          <a href="https://registry.modelcontextprotocol.io/" rel="noopener noreferrer"
+            >Official MCP Registry</a
+          >
+          as
+          <code>io.github.tolgahanbora/cherrypick</code>
+          (<a
+            href="https://registry.modelcontextprotocol.io/v0.1/servers/io.github.tolgahanbora%2Fcherrypick/versions/latest"
+            rel="noopener noreferrer"
+            >latest registry entry</a
+          >). The npm package is
+          <a
+            href="https://www.npmjs.com/package/cherrypick-mcp/v/1.0.0-beta.2"
+            rel="noopener noreferrer"
+            ><code>cherrypick-mcp@1.0.0-beta.2</code></a
+          >.
+        </p>
+      </section>
+
       <section class="doc-section" id="install">
         <h2 id="install-heading">Installation (recommended)</h2>
         <p class="doc-callout">
@@ -208,7 +230,7 @@
           your folder of export files.
         </p>
         <pre class="code-block">export CHERRYPICK_BACKUP_DIR="$HOME/cherrypick-backups"
-npx -y cherrypick-mcp@1.0.0-beta.1</pre>
+npx -y cherrypick-mcp@1.0.0-beta.2</pre>
         <p>
           <strong>Alternative:</strong> build from the repo —
           <code>cd mcp-server && npm ci && npm run build && node dist/cli.js</code>
@@ -245,7 +267,7 @@ npx -y cherrypick-mcp@1.0.0-beta.1</pre>
   "mcpServers": {
     "cherrypick": {
       "command": "npx",
-      "args": ["-y", "cherrypick-mcp@1.0.0-beta.1"],
+      "args": ["-y", "cherrypick-mcp@1.0.0-beta.2"],
       "env": {
         "CHERRYPICK_BACKUP_DIR": "/absolute/path/to/cherrypick-backups"
       }
@@ -269,7 +291,7 @@ npx -y cherrypick-mcp@1.0.0-beta.1</pre>
           >):
         </p>
         <pre class="code-block">export CHERRYPICK_BACKUP_DIR="$HOME/cherrypick-backups"
-claude mcp add cherrypick -- npx -y cherrypick-mcp@1.0.0-beta.1</pre>
+claude mcp add cherrypick -- npx -y cherrypick-mcp@1.0.0-beta.2</pre>
         <p>
           Ensure <code>CHERRYPICK_BACKUP_DIR</code> points at your export folder
           before Claude Code starts the server.
@@ -289,7 +311,7 @@ claude mcp add cherrypick -- npx -y cherrypick-mcp@1.0.0-beta.1</pre>
         </p>
         <pre class="code-block">[mcp_servers.cherrypick]
 command = "npx"
-args = ["-y", "cherrypick-mcp@1.0.0-beta.1"]
+args = ["-y", "cherrypick-mcp@1.0.0-beta.2"]
 
 [mcp_servers.cherrypick.env]
 CHERRYPICK_BACKUP_DIR = "/absolute/path/to/cherrypick-backups"</pre>

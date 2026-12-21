@@ -2,6 +2,16 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 const read = name => JSON.parse(fs.readFileSync(new URL("../mcp-server/" + name, import.meta.url)));
+test("distribution.json MCP fields match server manifest", () => {
+  const dist = JSON.parse(
+    fs.readFileSync(new URL("../config/distribution.json", import.meta.url))
+  );
+  const server = read("server.json");
+  assert.equal(dist.productVersion, "1.0.0-beta.1");
+  assert.equal(dist.mcp.npmVersion, server.version);
+  assert.equal(dist.mcp.registryName, server.name);
+  assert.match(dist.mcp.npxCommand, new RegExp(`@${server.version.replace(/\./g, "\\.")}$`));
+});
 test("registry metadata agrees with npm package, transport, version and lockfile", () => {
   const pkg = read("package.json"), server = read("server.json"), lock = read("package-lock.json");
   assert.equal(server.name, pkg.mcpName);

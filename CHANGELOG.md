@@ -2,6 +2,16 @@
 
 All notable changes to this project are documented here.
 
+## [1.0.0-beta.2] — 2026-12-21 (MCP package & registry)
+
+Web app and Chrome extension remain at **1.0.0-beta.1**.
+
+### Distribution
+
+- **`cherrypick-mcp@1.0.0-beta.2`** published on npm ([package](https://www.npmjs.com/package/cherrypick-mcp/v/1.0.0-beta.2))
+- Listed in the **Official MCP Registry** as [`io.github.tolgahanbora/cherrypick`](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.tolgahanbora%2Fcherrypick/versions/latest)
+- Site README, homepage, and [MCP setup guide](https://cherrypick.tolgahanbora.com/guides/mcp-setup/) pin `npx` / client configs to `cherrypick-mcp@1.0.0-beta.2`
+
 ## [1.0.0-beta.1] — 2026-12-20 (unreleased)
 
 ### Added

@@ -20,7 +20,7 @@
 | Klasör | `~/cherrypick-backups` — en az bir `.cherrypick` export |
 | Cursor | MCP config hazır (`CHERRYPICK_BACKUP_DIR` mutlak yol) |
 | Extension | `extension/` unpacked veya zip; pin toolbar |
-| Terminal | Font 16pt+, `npx -y cherrypick-mcp@1.0.0-beta.1` komutu kopyalı |
+| Terminal | Font 16pt+, `npx -y cherrypick-mcp@1.0.0-beta.2` komutu kopyalı |
 
 ---
 

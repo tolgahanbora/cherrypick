@@ -1,6 +1,6 @@
-# npm publish checklist — cherrypick-mcp@1.0.0-beta.1
+# npm publish checklist — cherrypick-mcp@1.0.0-beta.2
 
-**Status (2026-12-21):** `cherrypick-mcp@1.0.0-beta.1` is **live on npm**. Do not publish a new version from this checklist without a version bump and maintainer approval.
+**Status (2026-12-21):** `cherrypick-mcp@1.0.0-beta.2` is **live on npm** and listed in the Official MCP Registry as `io.github.tolgahanbora/cherrypick`. Do not republish this version; bump semver before any new publish.
 
 ## Package identity
 
@@ -56,12 +56,12 @@ For **beta** tag on npm:
 npm publish --tag beta
 ```
 
-Consumers: `npx -y cherrypick-mcp@beta` or pin `@1.0.0-beta.1`.
+Consumers: `npx -y cherrypick-mcp@beta` or pin `@1.0.0-beta.2`.
 
 ## Post-publish
 
 - [ ] Verify `npm view cherrypick-mcp version`
-- [ ] Smoke `npx -y cherrypick-mcp@1.0.0-beta.1` with real `CHERRYPICK_BACKUP_DIR`
+- [x] Smoke `npx -y cherrypick-mcp@1.0.0-beta.2` with real `CHERRYPICK_BACKUP_DIR` (maintainer)
 - [ ] Update website copy: remove “pending publish” where appropriate
 - [ ] GitHub Release assets: attach `.tgz` (optional)
 

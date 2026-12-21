@@ -131,6 +131,8 @@ Your first import creates a personal workspace. Add more images as your ideas de
 
 Cherrypick boards can drive **Cursor**, **Claude Code**, **Codex**, and other MCP clients. Agents cannot read your browser IndexedDB directly; export a **`.cherrypick` backup** (personal board → **Export backup**) into a folder on disk, then point the MCP server at that folder.
 
+**Official MCP Registry:** [`io.github.tolgahanbora/cherrypick`](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.tolgahanbora%2Fcherrypick/versions/latest) · [registry.modelcontextprotocol.io](https://registry.modelcontextprotocol.io/) · npm [`cherrypick-mcp@1.0.0-beta.2`](https://www.npmjs.com/package/cherrypick-mcp/v/1.0.0-beta.2)
+
 ### 1. Export backups from the web app
 
 1. Open your personal board in Cherrypick.
@@ -145,7 +147,7 @@ Requirements: **Node.js 20+**.
 
 ```sh
 export CHERRYPICK_BACKUP_DIR="$HOME/cherrypick-backups"
-npx -y cherrypick-mcp@1.0.0-beta.1
+npx -y cherrypick-mcp@1.0.0-beta.2
 ```
 
 **Alternative** — build from this repo: `cd mcp-server && npm ci && npm run build && node dist/cli.js` (or `npm pack` for a local tarball).
@@ -161,7 +163,7 @@ The server is read-only, uses **stdio**, and logs to **stderr** (stdout is reser
   "mcpServers": {
     "cherrypick": {
       "command": "npx",
-      "args": ["-y", "cherrypick-mcp@1.0.0-beta.1"],
+      "args": ["-y", "cherrypick-mcp@1.0.0-beta.2"],
       "env": {
         "CHERRYPICK_BACKUP_DIR": "/absolute/path/to/cherrypick-backups"
       }
@@ -174,7 +176,7 @@ The server is read-only, uses **stdio**, and logs to **stderr** (stdout is reser
 
 ```sh
 export CHERRYPICK_BACKUP_DIR="$HOME/cherrypick-backups"
-claude mcp add cherrypick -- npx -y cherrypick-mcp@1.0.0-beta.1
+claude mcp add cherrypick -- npx -y cherrypick-mcp@1.0.0-beta.2
 ```
 
 **Codex** — `config.toml` ([docs](https://developers.openai.com/codex/mcp)):
@@ -182,7 +184,7 @@ claude mcp add cherrypick -- npx -y cherrypick-mcp@1.0.0-beta.1
 ```toml
 [mcp_servers.cherrypick]
 command = "npx"
-args = ["-y", "cherrypick-mcp@1.0.0-beta.1"]
+args = ["-y", "cherrypick-mcp@1.0.0-beta.2"]
 
 [mcp_servers.cherrypick.env]
 CHERRYPICK_BACKUP_DIR = "/absolute/path/to/cherrypick-backups"

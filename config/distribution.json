@@ -4,8 +4,11 @@
   "repositoryUrl": "https://github.com/tolgahanbora/cherrypick",
   "mcp": {
     "npmPackage": "cherrypick-mcp",
-    "npmVersion": "1.0.0-beta.1",
-    "npxCommand": "npx -y cherrypick-mcp@1.0.0-beta.1",
+    "npmVersion": "1.0.0-beta.2",
+    "registryName": "io.github.tolgahanbora/cherrypick",
+    "registryListingUrl": "https://registry.modelcontextprotocol.io/v0.1/servers/io.github.tolgahanbora%2Fcherrypick/versions/latest",
+    "registryPortalUrl": "https://registry.modelcontextprotocol.io/",
+    "npxCommand": "npx -y cherrypick-mcp@1.0.0-beta.2",
     "npmUrl": "https://www.npmjs.com/package/cherrypick-mcp"
   },
   "chromeWebStore": {
