@@ -4,6 +4,7 @@ Single source for launch-facing URLs and versions. Update **`distribution.json`*
 
 - MCP npm version changes
 - Chrome Web Store listing URL or extension ID changes
+- Product Hunt listing or badge image URL changes (`productHunt` block)
 - Official demo video URL changes
 
 **Chrome extension:** `chromeWebStore` and `extension` blocks. Keep **`lib/distribution.mjs`** in sync (validated by `tests/distribution-chrome.test.mjs`).

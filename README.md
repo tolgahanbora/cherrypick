@@ -38,6 +38,10 @@
   <a href="https://chromewebstore.google.com/detail/ngjfjfeeigljikffpkfglpfndknmhfni">
     <img src="docs/assets/readme/chrome-web-store-badge.png" alt="Get Cherrypick Capture on the Chrome Web Store" height="48" />
   </a>
+  &nbsp;&nbsp;
+  <a href="https://www.producthunt.com/products/cherrypick-2?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-cherrypick-4">
+    <img src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1376805&amp;theme=light&amp;t=1797947447993" alt="Cherrypick on Product Hunt — featured" width="250" height="54" />
+  </a>
 </p>
 
 <p align="center">

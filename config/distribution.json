@@ -23,6 +23,11 @@
     "githubReleasesUrl": "https://github.com/tolgahanbora/cherrypick/releases",
     "installGuidePath": "/guides/browser-extension/"
   },
+  "productHunt": {
+    "listingUrl": "https://www.producthunt.com/products/cherrypick-2?embed=true&utm_source=badge-featured&utm_medium=badge&utm_campaign=badge-cherrypick-4",
+    "badgeImageUrl": "https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1376805&theme=light&t=1797947447993",
+    "postId": "1376805"
+  },
   "demoVideo": {
     "youtubeId": "Wcply0JZdU0",
     "watchUrl": "https://www.youtube.com/watch?v=Wcply0JZdU0",

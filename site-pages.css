@@ -28,6 +28,31 @@
   height: 18px;
   flex-shrink: 0;
 }
+.promo-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 20px;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin: 16px 0 0;
+  padding: 0 max(5vw, 24px) 8px;
+  box-sizing: border-box;
+}
+.promo-badges a {
+  display: inline-flex;
+  line-height: 0;
+}
+.promo-badges img {
+  display: block;
+  height: 54px;
+  width: auto;
+  max-width: min(250px, 100%);
+}
+.site-footer-global .promo-badges {
+  padding-left: 0;
+  padding-right: 0;
+}
 .doc-callout {
   font-size: 14px;
   padding: 12px 14px;
