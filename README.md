@@ -19,6 +19,7 @@
   <a href="https://github.com/tolgahanbora/cherrypick/actions/workflows/ci.yml"><img src="https://github.com/tolgahanbora/cherrypick/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
   <a href="https://www.npmjs.com/package/cherrypick-mcp"><img src="https://img.shields.io/npm/v/cherrypick-mcp?label=mcp&amp;style=flat-square" alt="npm cherrypick-mcp version" /></a>
   <a href="https://www.npmjs.com/package/cherrypick-mcp"><img src="https://img.shields.io/npm/dm/cherrypick-mcp?style=flat-square" alt="npm weekly downloads" /></a>
+  <a href="https://mcpservers.org/servers/tolgahanbora/cherrypick"><img src="https://mcpservers.org/badge.svg" alt="Listed on mcpservers.org" /></a>
 </p>
 
 <p align="center">
