@@ -1055,6 +1055,7 @@ function boardExportRows(measure) {
   const header = 128 + 24;
   const maxCanvasH = 16300;
   syncNotesFromDom();
+  syncExclusionNotesFromDom();
   let fontPx = 22;
   let lineH = 29;
   let rows = [];
@@ -1062,14 +1063,26 @@ function boardExportRows(measure) {
   do {
     const noteFont = fontPx + "px sans-serif";
     measure.font = noteFont;
-    rows = picks.map((p) => {
+    const pickRows = picks.map((p) => {
       const lines = wrap(measure, p.note || "—", noteW);
       const height = Math.max(
         thumbMin,
         noteTop + lines.length * lineH + bottomPad,
       );
-      return { p, lines, height, noteFont, lineH };
+      return { kind: "pick", p, lines, height, noteFont, lineH };
     });
+    const exclusionRows = exclusions.map((ex) => {
+      const note =
+        (ex.note || "").trim() ||
+        "Ignored region — do not copy this chrome into the implementation.";
+      const lines = wrap(measure, note, noteW);
+      const height = Math.max(
+        thumbMin,
+        noteTop + lines.length * lineH + bottomPad,
+      );
+      return { kind: "exclusion", ex, lines, height, noteFont, lineH };
+    });
+    rows = [...pickRows, ...exclusionRows];
     totalH = header + rows.reduce((n, r) => n + r.height, 0);
     if (totalH <= maxCanvasH || fontPx <= 14) break;
     fontPx -= 1;
@@ -1091,20 +1104,39 @@ function boardBlob() {
   ctx.font = "18px sans-serif";
   ctx.fillText("cherrypick", width - 122, 70);
   let y = 115;
-  rows.forEach(({ p, lines, height, noteFont, lineH }, index) => {
+  let pickIndex = 0;
+  rows.forEach((row) => {
+    const { lines, height, noteFont, lineH } = row;
     ctx.fillStyle = "#d4d5ca";
     ctx.fillRect(pad, y, width - 2 * pad, 1);
-    ctx.fillStyle = "#e9e9e2";
-    ctx.fillRect(pad, y + 18, 365, height - 36);
-    drawPickVisual(ctx, p, pad, y + 18, 365, height - 36);
-    ctx.fillStyle = "#a22c40";
-    ctx.font = "bold 18px sans-serif";
-    ctx.fillText(
-      "#" + pickLabel(index) + "  /  " + sources[p.source].name,
-      noteX,
-      y + 50,
-      width - noteX - pad,
-    );
+    if (row.kind === "pick") {
+      const p = row.p;
+      ctx.fillStyle = "#e9e9e2";
+      ctx.fillRect(pad, y + 18, 365, height - 36);
+      drawPickVisual(ctx, p, pad, y + 18, 365, height - 36);
+      ctx.fillStyle = "#a22c40";
+      ctx.font = "bold 18px sans-serif";
+      ctx.fillText(
+        "#" + pickLabel(pickIndex) + "  /  " + sources[p.source].name,
+        noteX,
+        y + 50,
+        width - noteX - pad,
+      );
+      pickIndex += 1;
+    } else {
+      const ex = row.ex;
+      ctx.fillStyle = "#ebeae4";
+      ctx.fillRect(pad, y + 18, 365, height - 36);
+      drawExclusionThumb(ctx, ex, pad, y + 18, 365, height - 36);
+      ctx.fillStyle = "#5c5660";
+      ctx.font = "bold 18px sans-serif";
+      ctx.fillText(
+        "Ignore  /  " + (sources[ex.source]?.name || "Source"),
+        noteX,
+        y + 50,
+        width - noteX - pad,
+      );
+    }
     ctx.fillStyle = "#23241e";
     ctx.font = noteFont;
     lines.forEach((line, i) =>

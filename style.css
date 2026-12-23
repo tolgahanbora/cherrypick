@@ -176,7 +176,7 @@ main {
   font-weight: 600;
 }
 .heading {
-  margin-bottom: 28px;
+  margin-bottom: 20px;
   align-items: flex-end;
 }
 .heading p {
@@ -239,11 +239,27 @@ textarea:focus-visible {
   opacity: 0;
   cursor: pointer;
 }
+.editor-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.editor-stack > .site-workflows {
+  margin-top: 0;
+}
 .layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(280px, 30%);
   gap: 18px;
   align-items: start;
+}
+.toolbar-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px 12px;
+  max-width: 100%;
 }
 .workspace,
 aside {
@@ -357,27 +373,46 @@ aside {
   border-style: dashed;
   background: #34342912;
 }
-.stage-footer {
-  display: flex;
+.footer.stage-footer {
+  flex-direction: row;
   align-items: center;
-  gap: 10px 14px;
+  justify-content: space-between;
+  gap: 12px;
+  background: #fffefb;
+  border-top: 1px solid #e4e2db;
+}
+.stage-hint {
+  margin: 0;
+  line-height: 1.45;
+  flex: 1;
+  min-width: 0;
 }
 .stage-mode {
-  display: inline-flex;
-  border: 1px solid #d8d7ce;
-  border-radius: 6px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  flex-shrink: 0;
+  border: 1px solid #cfc9c0;
+  border-radius: 8px;
   overflow: hidden;
-  background: #faf9f4;
+  background: #f3f2ec;
+  box-shadow: 0 1px 0 #fffefb inset;
 }
 .stage-mode-btn {
   border: 0;
+  margin: 0;
   background: transparent;
-  font-size: 11px;
-  font-weight: 600;
-  padding: 6px 10px;
+  font: 600 12px/1.2 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  padding: 8px 14px;
   color: #62635a;
   text-decoration: none;
   cursor: pointer;
+  white-space: nowrap;
+  text-align: center;
+  appearance: none;
+  -webkit-appearance: none;
+}
+.stage-mode-btn + .stage-mode-btn {
+  border-left: 1px solid #cfc9c0;
 }
 .stage-mode-btn.is-active {
   background: #343429;
@@ -385,7 +420,8 @@ aside {
 }
 .stage-mode-btn:focus-visible {
   outline: 2px solid #ac243d;
-  outline-offset: 1px;
+  outline-offset: -2px;
+  z-index: 1;
 }
 #tabs button .tab-excl-badge {
   display: inline-block;
@@ -399,12 +435,22 @@ aside {
   vertical-align: middle;
 }
 .exclusions-block {
-  margin-top: 18px;
-  padding-top: 14px;
-  border-top: 1px solid #e8e7de;
+  margin-top: 0;
+  padding: 14px 16px 16px;
+  border-top: 1px solid #e4e2db;
 }
 .exclusions-head {
-  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  margin: 0 0 12px;
+  font-size: 17px;
+  letter-spacing: -0.04em;
+}
+.exclusions-block .info-panel {
+  right: auto;
+  left: 0;
 }
 .exclusion-row {
   border: 1px solid #e8e7de;
@@ -437,6 +483,10 @@ aside {
   font-size: 12px;
   text-decoration: underline;
   padding: 2px;
+}
+.stage-footer #manual {
+  flex-shrink: 0;
+  text-align: right;
 }
 .asidehead {
   border-bottom: 1px solid #e4e2db;
@@ -655,7 +705,7 @@ button:disabled {
   cursor: default;
 }
 #status {
-  margin-top: 14px;
+  margin-top: 0;
   min-height: 24px;
   color: #6d453a;
   font-size: 13px;
@@ -665,6 +715,16 @@ button:disabled {
   padding-top: 28px;
   border-top: 1px solid #e4e2db;
   max-width: 56rem;
+}
+.site-workflows-tight {
+  margin-top: 0;
+  padding-top: 18px;
+  border-top: 1px solid #e4e2db;
+}
+.editor-stack .explore-section {
+  margin-top: 0;
+  padding-top: 16px;
+  border-top: 1px solid #ebeae4;
 }
 .site-workflows h2 {
   margin: 0 0 8px;
