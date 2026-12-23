@@ -237,15 +237,34 @@
         screenshots.
       </p>
       <div id="workspace-bar" class="workspace-bar" hidden>
-        <label class="workspace-field"
-          >Project
-          <select id="project-switcher" aria-label="Active project"></select
-        ></label>
-        <label class="workspace-field"
-          >Board <select id="board-switcher" aria-label="Active board"></select
-        ></label>
-        <a class="link-btn" href="/projects/">All projects</a>
-        <button type="button" id="mcp-sync-open" class="link-btn">Local MCP sync</button>
+        <div class="workspace-bar-main">
+          <label class="workspace-field">
+            <span class="workspace-field-label">Project</span>
+            <span class="workspace-select-wrap">
+              <select
+                class="workspace-select"
+                id="project-switcher"
+                aria-label="Active project"
+              ></select>
+            </span>
+          </label>
+          <label class="workspace-field">
+            <span class="workspace-field-label">Board</span>
+            <span class="workspace-select-wrap">
+              <select
+                class="workspace-select"
+                id="board-switcher"
+                aria-label="Active board"
+              ></select>
+            </span>
+          </label>
+        </div>
+        <div class="workspace-bar-actions">
+          <a class="link-btn" href="/projects/">All projects</a>
+          <button type="button" id="mcp-sync-open" class="link-btn">
+            Local MCP sync
+          </button>
+        </div>
       </div>
       <div class="heading" id="editor">
         <div>
