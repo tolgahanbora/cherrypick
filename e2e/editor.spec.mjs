@@ -51,6 +51,57 @@ test.describe("Reference editor", () => {
     await expect(page.locator("#status")).toContainText(/PNG/i, { timeout: 10_000 });
   });
 
+  test("board PNG is hi-res with readable tall crop", async ({ page }) => {
+    await startPersonalBoard(page);
+    await page.locator("#manual").click();
+    await page.locator('input[name="X"]').fill("46");
+    await page.locator('input[name="Y"]').fill("2");
+    await page.locator('input[name="Width"]').fill("8");
+    await page.locator('input[name="Height"]').fill("92");
+    await page.getByRole("button", { name: "Add pick" }).click();
+    await page.locator("#picks textarea").first().fill("Nav sidebar density");
+    const metrics = await page.evaluate(() =>
+      window.CherryEditor.measureBoardExportForTest(),
+    );
+    expect(metrics.pickCount).toBe(1);
+    expect(metrics.minPickThumbH).toBeGreaterThanOrEqual(160);
+    expect(metrics.exportScale).toBeGreaterThanOrEqual(1);
+    expect(metrics.pngW).toBe(
+      Math.round(metrics.logicalWidth * metrics.exportScale),
+    );
+    expect(metrics.pngH).toBeGreaterThan(400);
+  });
+
+  test("copy board puts PNG on clipboard", async ({ page, browserName }) => {
+    test.skip(
+      browserName !== "chromium",
+      "Clipboard image read is reliable in Chromium only",
+    );
+    await startPersonalBoard(page);
+    await page.locator("#manual").click();
+    await page.getByRole("button", { name: "Add pick" }).click();
+    await page.locator("#copy").click();
+    await expect(page.locator("#status")).toContainText(/Board copied/i, {
+      timeout: 10_000,
+    });
+    const clip = await page.evaluate(async () => {
+      const items = await navigator.clipboard.read();
+      const png = items.find((i) => i.types.includes("image/png"));
+      if (!png) return null;
+      const blob = await png.getType("image/png");
+      const buf = new Uint8Array(await blob.arrayBuffer());
+      const w =
+        (buf[16] << 24) | (buf[17] << 16) | (buf[18] << 8) | buf[19];
+      const h =
+        (buf[20] << 24) | (buf[21] << 16) | (buf[22] << 8) | buf[23];
+      return { w, h, size: buf.length };
+    });
+    expect(clip).not.toBeNull();
+    expect(clip.w).toBeGreaterThanOrEqual(1200);
+    expect(clip.h).toBeGreaterThan(200);
+    expect(clip.size).toBeGreaterThan(8_000);
+  });
+
   for (const width of [390, 768, 1440]) {
     test(`product demo at ${width}px viewport`, async ({ page }) => {
       await page.setViewportSize({ width, height: 800 });

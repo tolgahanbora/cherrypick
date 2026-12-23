@@ -172,16 +172,27 @@ function pickCropPx(pick) {
     cropHeightPx: Math.round(pick.h * img.naturalHeight),
   };
 }
+function letterboxDest(sw, sh, width, height) {
+  const scale = Math.min(width / sw, height / sh);
+  const dw = sw * scale;
+  const dh = sh * scale;
+  return {
+    x: (width - dw) / 2,
+    y: (height - dh) / 2,
+    w: dw,
+    h: dh,
+  };
+}
 function drawPickVisual(ctx, pick, x, y, width, height) {
-  drawCrop(ctx, pick, x, y, width, height);
+  const rect = drawCrop(ctx, pick, x, y, width, height);
   if (pick.annotations?.items?.length && window.CherryLib)
     window.CherryLib.drawAnnotations(
       ctx,
       pick.annotations,
-      x,
-      y,
-      width,
-      height,
+      rect.ix,
+      rect.iy,
+      rect.iw,
+      rect.ih,
     );
 }
 function stashMeta() {
@@ -296,22 +307,21 @@ function canvas(width, height) {
 }
 function drawCrop(ctx, pick, x, y, width, height) {
   const img = sources[pick.source].img;
-  const sw = pick.w * img.naturalWidth,
-    sh = pick.h * img.naturalHeight;
-  const scale = Math.min(width / sw, height / sh);
-  const dw = sw * scale,
-    dh = sh * scale;
+  const sw = pick.w * img.naturalWidth;
+  const sh = pick.h * img.naturalHeight;
+  const dest = letterboxDest(sw, sh, width, height);
   ctx.drawImage(
     img,
     pick.x * img.naturalWidth,
     pick.y * img.naturalHeight,
     sw,
     sh,
-    x + (width - dw) / 2,
-    y + (height - dh) / 2,
-    dw,
-    dh,
+    x + dest.x,
+    y + dest.y,
+    dest.w,
+    dest.h,
   );
+  return { ix: x + dest.x, iy: y + dest.y, iw: dest.w, ih: dest.h };
 }
 function position(el, box) {
   Object.assign(el.style, {
@@ -1044,105 +1054,232 @@ function buildAiPromptMarkdown() {
   );
   return lines.join("\n");
 }
-function boardExportRows(measure) {
-  const width = 1000;
-  const pad = 38;
-  const noteX = 430;
-  const noteW = width - noteX - pad;
-  const thumbMin = 202;
-  const noteTop = 91;
-  const bottomPad = 24;
-  const header = 128 + 24;
-  const maxCanvasH = 16300;
+const BOARD_EXPORT_WIDTH = 1200;
+const BOARD_PAD = 48;
+const BOARD_THUMB_COL = 520;
+const BOARD_NOTE_GAP = 40;
+const BOARD_HEADER = 168;
+const BOARD_ROW_EDGE = 18;
+const BOARD_NOTE_TOP = 92;
+const BOARD_BOTTOM_PAD = 28;
+const BOARD_THUMB_MIN = 160;
+const BOARD_THUMB_MAX = 720;
+const BOARD_ROW_INNER_PAD = 18;
+const BOARD_MAX_PX_H = 16300;
+const BOARD_MAX_PX_W = 16384;
+const BOARD_PREFERRED_SCALE = 2;
+let boardBrandLogo;
+
+function boardCropPixels(box) {
+  const img = sources[box.source]?.img;
+  if (!img?.naturalWidth) return { sw: 1, sh: 1 };
+  return {
+    sw: Math.max(1, box.w * img.naturalWidth),
+    sh: Math.max(1, box.h * img.naturalHeight),
+  };
+}
+function boardThumbSlot(sw, sh) {
+  const colW = BOARD_THUMB_COL;
+  let drawH = colW * (sh / sw);
+  let drawW = colW;
+  if (drawH > BOARD_THUMB_MAX) {
+    drawH = BOARD_THUMB_MAX;
+    drawW = drawH * (sw / sh);
+  }
+  if (drawH < BOARD_THUMB_MIN) {
+    drawH = BOARD_THUMB_MIN;
+    drawW = Math.min(colW, drawH * (sw / sh));
+  }
+  const slotH = drawH + BOARD_ROW_INNER_PAD * 2;
+  return { slotW: colW, slotH, innerW: drawW, innerH: drawH };
+}
+function boardExportLayout(measure) {
   syncNotesFromDom();
   syncExclusionNotesFromDom();
-  let fontPx = 22;
-  let lineH = 29;
+  const width = BOARD_EXPORT_WIDTH;
+  const pad = BOARD_PAD;
+  const noteX = pad + BOARD_THUMB_COL + BOARD_NOTE_GAP;
+  const noteW = width - noteX - pad;
+  let fontPx = 24;
+  let lineH = 32;
   let rows = [];
   let totalH = 0;
   do {
-    const noteFont = fontPx + "px sans-serif";
+    const noteFont = `${fontPx}px sans-serif`;
+    const titleFont = "bold 18px sans-serif";
     measure.font = noteFont;
-    const pickRows = picks.map((p) => {
-      const lines = wrap(measure, p.note || "—", noteW);
+    rows = [];
+    picks.forEach((p, pickIndex) => {
+      const { sw, sh } = boardCropPixels(p);
+      const thumb = boardThumbSlot(sw, sh);
+      const noteText = (p.note || "").trim();
+      const lines = noteText ? wrap(measure, noteText, noteW) : [];
+      measure.font = titleFont;
+      const title = `#${pickLabel(pickIndex)}  /  ${sources[p.source]?.name || "Source"}`;
+      const titleLines = wrap(measure, title, noteW);
+      const titleBlockH = titleLines.length * 22 + 8;
+      measure.font = noteFont;
+      const noteBlockH = lines.length
+        ? BOARD_NOTE_TOP + lines.length * lineH + BOARD_BOTTOM_PAD
+        : titleBlockH + 12;
       const height = Math.max(
-        thumbMin,
-        noteTop + lines.length * lineH + bottomPad,
+        thumb.slotH + BOARD_ROW_EDGE * 2,
+        titleBlockH + noteBlockH,
       );
-      return { kind: "pick", p, lines, height, noteFont, lineH };
+      rows.push({
+        kind: "pick",
+        p,
+        lines,
+        titleLines,
+        height,
+        noteFont,
+        lineH,
+        thumb,
+      });
     });
-    const exclusionRows = exclusions.map((ex) => {
-      const note =
-        (ex.note || "").trim() ||
-        "Ignored region — do not copy this chrome into the implementation.";
-      const lines = wrap(measure, note, noteW);
-      const height = Math.max(
-        thumbMin,
-        noteTop + lines.length * lineH + bottomPad,
-      );
-      return { kind: "exclusion", ex, lines, height, noteFont, lineH };
-    });
-    rows = [...pickRows, ...exclusionRows];
-    totalH = header + rows.reduce((n, r) => n + r.height, 0);
-    if (totalH <= maxCanvasH || fontPx <= 14) break;
+    if (exclusions.length) {
+      rows.push({ kind: "exclusion-header", height: 56 });
+      exclusions.forEach((ex) => {
+        const { sw, sh } = boardCropPixels(ex);
+        const thumb = boardThumbSlot(sw, sh);
+        const note =
+          (ex.note || "").trim() ||
+          "Ignored region — do not copy this chrome into the implementation.";
+        const lines = wrap(measure, note, noteW);
+        measure.font = titleFont;
+        const titleLines = wrap(
+          measure,
+          "Ignore  /  " + (sources[ex.source]?.name || "Source"),
+          noteW,
+        );
+        const titleBlockH = titleLines.length * 22 + 8;
+        measure.font = noteFont;
+        const noteBlockH = BOARD_NOTE_TOP + lines.length * lineH + BOARD_BOTTOM_PAD;
+        const height = Math.max(
+          thumb.slotH + BOARD_ROW_EDGE * 2,
+          titleBlockH + noteBlockH,
+        );
+        rows.push({
+          kind: "exclusion",
+          ex,
+          lines,
+          titleLines,
+          height,
+          noteFont,
+          lineH,
+          thumb,
+        });
+      });
+    }
+    totalH = BOARD_HEADER + rows.reduce((n, r) => n + r.height, 0);
+    if (totalH <= BOARD_MAX_PX_H / BOARD_PREFERRED_SCALE || fontPx <= 14) break;
     fontPx -= 1;
     lineH -= 1;
   } while (true);
-  return { width, pad, noteX, rows, totalH };
+  let exportScale = BOARD_PREFERRED_SCALE;
+  while (
+    (totalH * exportScale > BOARD_MAX_PX_H ||
+      width * exportScale > BOARD_MAX_PX_W) &&
+    exportScale > 1
+  )
+    exportScale -= 0.25;
+  exportScale = Math.max(1, exportScale);
+  return { width, pad, noteX, noteW, rows, totalH, exportScale };
 }
-function boardBlob() {
-  const measure = canvas(1, 1).getContext("2d");
-  const { width, pad, noteX, rows, totalH } = boardExportRows(measure);
-  const noteTop = 91;
-  const out = canvas(width, totalH);
-  const ctx = out.getContext("2d");
-  ctx.fillStyle = "#f8f7f3";
-  ctx.fillRect(0, 0, width, out.height);
+function loadBoardBrandLogo() {
+  if (boardBrandLogo) return Promise.resolve(boardBrandLogo);
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      boardBrandLogo = img;
+      resolve(img);
+    };
+    img.onerror = () => reject(new Error("Brand logo failed to load."));
+    img.src = "/icons/favicon-32.png";
+  });
+}
+function drawBoardExportHeader(ctx, layout, logo) {
+  const { width, pad } = layout;
   ctx.fillStyle = "#24251f";
-  ctx.font = "bold 46px sans-serif";
-  ctx.fillText("Reference board", pad, 74);
-  ctx.font = "18px sans-serif";
-  ctx.fillText("cherrypick", width - 122, 70);
-  let y = 115;
-  let pickIndex = 0;
+  ctx.font = "bold 48px system-ui, sans-serif";
+  ctx.fillText("Reference board", pad, 78);
+  const brand = "cherrypick";
+  ctx.font = "600 22px system-ui, sans-serif";
+  const brandW = ctx.measureText(brand).width;
+  const logoSz = 34;
+  const brandX = width - pad - brandW;
+  const brandY = 74;
+  if (logo) {
+    ctx.drawImage(logo, brandX - logoSz - 10, brandY - logoSz + 6, logoSz, logoSz);
+  }
+  ctx.fillStyle = "#3d3e38";
+  ctx.fillText(brand, brandX, brandY);
+}
+function drawBoardExportThumb(ctx, row, x, y, pickOrExcl, isExclusion) {
+  const { thumb } = row;
+  const bg = isExclusion ? "#ebeae4" : "#e9e9e2";
+  ctx.fillStyle = bg;
+  ctx.fillRect(x, y, thumb.slotW, thumb.slotH);
+  const drawX = x + (thumb.slotW - thumb.innerW) / 2;
+  const drawY = y + (thumb.slotH - thumb.innerH) / 2;
+  if (isExclusion) drawExclusionThumb(ctx, pickOrExcl, drawX, drawY, thumb.innerW, thumb.innerH);
+  else drawPickVisual(ctx, pickOrExcl, drawX, drawY, thumb.innerW, thumb.innerH);
+}
+function drawBoardExportRowText(ctx, row, layout, y) {
+  const { noteX, noteW } = layout;
+  const titleColor = row.kind === "pick" ? "#a22c40" : "#5c5660";
+  ctx.fillStyle = titleColor;
+  ctx.font = "bold 18px system-ui, sans-serif";
+  let titleY = y + 44;
+  row.titleLines.forEach((line) => {
+    ctx.fillText(line, noteX, titleY, noteW);
+    titleY += 22;
+  });
+  if (row.lines.length) {
+    ctx.fillStyle = "#23241e";
+    ctx.font = row.noteFont;
+    let noteY = y + BOARD_NOTE_TOP;
+    row.lines.forEach((line) => {
+      ctx.fillText(line, noteX, noteY, noteW);
+      noteY += row.lineH;
+    });
+  }
+}
+async function boardBlob() {
+  const logo = await loadBoardBrandLogo().catch(() => null);
+  const measure = canvas(1, 1).getContext("2d");
+  const layout = boardExportLayout(measure);
+  const { width, pad, rows, totalH, exportScale } = layout;
+  const out = canvas(Math.round(width * exportScale), Math.round(totalH * exportScale));
+  const ctx = out.getContext("2d");
+  ctx.scale(exportScale, exportScale);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+  ctx.fillStyle = "#f8f7f3";
+  ctx.fillRect(0, 0, width, totalH);
+  drawBoardExportHeader(ctx, layout, logo);
+  let y = BOARD_HEADER - 16;
   rows.forEach((row) => {
-    const { lines, height, noteFont, lineH } = row;
+    if (row.kind === "exclusion-header") {
+      ctx.fillStyle = "#d4d5ca";
+      ctx.fillRect(pad, y + 8, width - 2 * pad, 1);
+      ctx.fillStyle = "#5c5660";
+      ctx.font = "bold 15px system-ui, sans-serif";
+      ctx.fillText("Ignored regions — do not copy into implementation", pad, y + 40);
+      y += row.height;
+      return;
+    }
     ctx.fillStyle = "#d4d5ca";
     ctx.fillRect(pad, y, width - 2 * pad, 1);
+    const thumbY = y + BOARD_ROW_EDGE;
+    const thumbX = pad;
     if (row.kind === "pick") {
-      const p = row.p;
-      ctx.fillStyle = "#e9e9e2";
-      ctx.fillRect(pad, y + 18, 365, height - 36);
-      drawPickVisual(ctx, p, pad, y + 18, 365, height - 36);
-      ctx.fillStyle = "#a22c40";
-      ctx.font = "bold 18px sans-serif";
-      ctx.fillText(
-        "#" + pickLabel(pickIndex) + "  /  " + sources[p.source].name,
-        noteX,
-        y + 50,
-        width - noteX - pad,
-      );
-      pickIndex += 1;
+      drawBoardExportThumb(ctx, row, thumbX, thumbY, row.p, false);
     } else {
-      const ex = row.ex;
-      ctx.fillStyle = "#ebeae4";
-      ctx.fillRect(pad, y + 18, 365, height - 36);
-      drawExclusionThumb(ctx, ex, pad, y + 18, 365, height - 36);
-      ctx.fillStyle = "#5c5660";
-      ctx.font = "bold 18px sans-serif";
-      ctx.fillText(
-        "Ignore  /  " + (sources[ex.source]?.name || "Source"),
-        noteX,
-        y + 50,
-        width - noteX - pad,
-      );
+      drawBoardExportThumb(ctx, row, thumbX, thumbY, row.ex, true);
     }
-    ctx.fillStyle = "#23241e";
-    ctx.font = noteFont;
-    lines.forEach((line, i) =>
-      ctx.fillText(line, noteX, y + noteTop + i * lineH),
-    );
-    y += height;
+    drawBoardExportRowText(ctx, row, layout, y);
+    y += row.height;
   });
   return new Promise((resolve, reject) =>
     out.toBlob(
@@ -1150,6 +1287,27 @@ function boardBlob() {
       "image/png",
     ),
   );
+}
+async function measureBoardExportForTest() {
+  const measure = canvas(1, 1).getContext("2d");
+  const layout = boardExportLayout(measure);
+  const blob = await boardBlob();
+  const buf = new Uint8Array(await blob.arrayBuffer());
+  const pngW =
+    (buf[16] << 24) | (buf[17] << 16) | (buf[18] << 8) | buf[19];
+  const pngH =
+    (buf[20] << 24) | (buf[21] << 16) | (buf[22] << 8) | buf[23];
+  const pickThumbs = layout.rows
+    .filter((r) => r.kind === "pick")
+    .map((r) => r.thumb.innerH);
+  return {
+    pngW,
+    pngH,
+    exportScale: layout.exportScale,
+    logicalWidth: layout.width,
+    minPickThumbH: pickThumbs.length ? Math.min(...pickThumbs) : 0,
+    pickCount: pickThumbs.length,
+  };
 }
 $("copy").onclick = async () => {
   try {
@@ -1671,7 +1829,7 @@ $("new-board").onclick = async () => {
   status("New board started.");
   void window.CherryAnalytics?.track("board_created");
 };
-window.CherryEditor = { switchBoard };
+window.CherryEditor = { switchBoard, measureBoardExportForTest };
 function persistOnHide() {
   clearTimeout(persistTimer);
   void flushPersist({ quiet: true });
