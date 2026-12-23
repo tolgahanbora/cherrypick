@@ -12,8 +12,10 @@ test.describe("Reference editor", () => {
     await page.locator('input[name="Height"]').fill("40");
     await page.getByRole("button", { name: "Add pick" }).click();
     await expect(page.locator("#picks .pick")).toHaveCount(1);
-    const note = page.locator("#picks textarea").first();
+    const note = page.locator("#picks textarea.instruction-note");
     await note.fill("E2E acceptance note");
+    await page.locator("#picks textarea.instruction-use").fill("Use spacing");
+    await page.locator("#picks textarea.instruction-avoid").fill("Avoid nav");
     await page.locator("#picks .pick button", { hasText: "Remove" }).click();
     await expect(page.locator("#undo-toast")).toBeVisible();
     await page.locator("#undo-remove").click();
@@ -21,8 +23,11 @@ test.describe("Reference editor", () => {
     await page.reload();
     await waitBoot(page);
     await expect(page.locator("#picks .pick")).toHaveCount(1);
-    await expect(page.locator("#picks textarea").first()).toHaveValue(
+    await expect(page.locator("#picks textarea.instruction-note")).toHaveValue(
       "E2E acceptance note",
+    );
+    await expect(page.locator("#picks textarea.instruction-use")).toHaveValue(
+      "Use spacing",
     );
   });
 
@@ -42,7 +47,7 @@ test.describe("Reference editor", () => {
     await startPersonalBoard(page);
     await page.locator("#manual").click();
     await page.getByRole("button", { name: "Add pick" }).click();
-    await page.locator("#picks textarea").first().fill("Match spacing");
+    await page.locator("#picks textarea.instruction-use").fill("Match spacing");
     await page.locator("#copy-ai-prompt").click();
     await expect(page.locator("#status")).toContainText(/AI prompt copied/i, {
       timeout: 10_000,

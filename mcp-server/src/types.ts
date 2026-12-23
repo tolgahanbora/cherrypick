@@ -61,6 +61,8 @@ export type CherrypickPick = {
   h: number;
   id: number;
   note?: string;
+  use?: string;
+  avoid?: string;
   annotations?: AnnotationLayer;
   designTokens?: DesignTokens;
 };

@@ -4,6 +4,11 @@ import {
   exclusionBriefSection,
   sourceHasExclusions,
 } from "./exclusions.js";
+import { designTokensBriefMarkdown } from "./design-tokens-brief.js";
+import {
+  pickBriefTitle,
+  pickInstructionBriefLines,
+} from "./pick-brief.js";
 import {
   annotationSummary,
   normalizePickAnnotations,
@@ -40,12 +45,9 @@ export function buildDesignBrief(
   }
   for (const v of views) {
     const pick = payload.board.picks[v.listIndex];
-    const note =
-      v.note || "Follow the cropped visual reference for this section.";
-    const title =
-      v.note.split("\n")[0]?.trim().slice(0, 80) || v.sourceName;
-    lines.push(`## Pick ${v.displayNumber} — ${title}`, `Source: ${v.sourceName}`);
-    lines.push("Instruction:", note, "");
+    const title = pickBriefTitle(pick, v.sourceName);
+    lines.push(`## Pick ${v.displayNumber} — ${title}`, `Source: ${v.sourceName}`, "");
+    lines.push(...pickInstructionBriefLines(pick));
     if (includeDim) {
       const tokens = pickDesignTokens(pick);
       const w = tokens?.measured?.cropWidthPx;
@@ -60,14 +62,7 @@ export function buildDesignBrief(
     }
     if (includeTokens) {
       const tokens = pickDesignTokens(pick);
-      if (tokens?.colors?.palette?.length) {
-        lines.push("Extracted colors (from backup):");
-        for (const c of tokens.colors.palette.slice(0, 6)) {
-          const role = c.hex === tokens.colors.dominant?.hex ? "dominant" : "palette";
-          lines.push(`- ${c.hex} — ${role} (coverage ~${Math.round((c.coverage ?? 0) * 100)}%)`);
-        }
-        lines.push("");
-      }
+      lines.push(...designTokensBriefMarkdown(tokens));
     }
     if (includeAnn) {
       const ann = annotationSummary(pick.annotations);

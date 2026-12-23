@@ -81,7 +81,11 @@ npx cherrypick-mcp
 
 ## Tools (summary)
 
-Boards, picks, crops, design briefs, comparisons, project snapshots — all **read-only**. See the [MCP setup guide](https://cherrypick.tolgahanbora.com/guides/mcp-setup/).
+Boards, picks, crops, design briefs, comparisons, project snapshots — all **read-only**. See the [MCP setup guide](https://cherrypick.tolgahanbora.com/guides/mcp-setup/) and [tool reference](../docs/README-MCP-TOOLS.md).
+
+`get_design_brief` returns Markdown with per-pick **Use**, **Avoid**, and **Notes** from your export, plus optional stored colors/CSS variable suggestions (`includeDesignTokens`, default on). It does **not** embed image bytes — use `get_pick_image` / `get_annotated_pick_image` for PNGs.
+
+**Local changes:** if you modify this repo’s `mcp-server/src`, run `npm run build` in `mcp-server/` and point your MCP client at `node /path/to/cherrypick/mcp-server/dist/index.js` until a new npm release is published.
 
 ## Native `sharp` dependency
 

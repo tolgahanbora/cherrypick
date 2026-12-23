@@ -9,8 +9,13 @@ import {
   tokensToCssVars,
   tokensToTailwind,
   tokensToJson,
+  designTokensBriefMarkdown,
   DESIGN_TOKENS_VERSION,
 } from "/lib/design-tokens.mjs";
+import {
+  pickInstructionBriefLines,
+  pickBriefTitle,
+} from "/lib/pick-brief.mjs";
 import {
   extractColorsFromImageData,
   sampleImageDataToCanvas,
@@ -34,6 +39,9 @@ window.CherryLib = {
   tokensToCssVars,
   tokensToTailwind,
   tokensToJson,
+  designTokensBriefMarkdown,
+  pickInstructionBriefLines,
+  pickBriefTitle,
   extractColorsFromImageData,
   sampleImageDataToCanvas,
   normalizeExclusions,

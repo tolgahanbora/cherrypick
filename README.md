@@ -80,7 +80,7 @@
 | Screenshot annotations | Communicate precise implementation details |
 | Ignore regions | Mark parts of a source screenshot agents should not implement; masked in MCP pick images |
 | Design tokens | Extract palettes and useful measurements (local processing) |
-| AI-ready prompts | Turn visual decisions into structured instructions |
+| AI-ready prompts | Per-pick **What to use** / **What to avoid** / **Notes**, optional design tokens — **Copy AI prompt** is text-only; images via board PNG or MCP |
 | Projects | Organize multiple boards per product |
 | Visual comparison | Review reference vs implementation |
 | Browser extension | Capture webpage regions into your board (optional) |

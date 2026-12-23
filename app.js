@@ -36,24 +36,63 @@ function applyExclusionNoteInput(textarea, exclusion) {
   }
   exclusion.note = value;
 }
-function applyNoteInput(textarea, pick) {
+function applyPickFieldInput(textarea, pick, field) {
   let value = textarea.value;
   if (value.length > MAX_NOTE_CHARS) {
     value = fitNote(value);
     textarea.value = value;
-    if (!noteLimitWarned) {
+    if (field === "note" && !noteLimitWarned) {
       status("Notes are limited to 1,000 characters.");
       noteLimitWarned = true;
     }
-  } else {
+  } else if (field === "note") {
     noteLimitWarned = false;
   }
-  pick.note = value;
+  pick[field] = value;
   const counter = textarea.parentElement?.querySelector(".note-count");
   if (counter) {
     counter.textContent = value.length + " / " + MAX_NOTE_CHARS;
     counter.classList.toggle("at-limit", value.length >= MAX_NOTE_CHARS);
   }
+}
+function applyNoteInput(textarea, pick) {
+  applyPickFieldInput(textarea, pick, "note");
+}
+function normalizePickFields(p) {
+  return {
+    ...p,
+    note: fitNote(p.note || ""),
+    use: fitNote(p.use || ""),
+    avoid: fitNote(p.avoid || ""),
+  };
+}
+function makePickTextarea(pick, field, { label, placeholder, className = "" }) {
+  const fieldWrap = document.createElement("label");
+  fieldWrap.className = "note-field";
+  const labelEl = document.createElement("span");
+  labelEl.className = "field-label";
+  labelEl.textContent = label;
+  const note = document.createElement("textarea");
+  note.dataset.pickField = field;
+  if (className) note.className = className;
+  const text = fitNote(pick[field] ?? "");
+  if (text !== (pick[field] ?? "")) pick[field] = text;
+  note.value = text;
+  note.placeholder = placeholder;
+  note.setAttribute("aria-label", label);
+  note.setAttribute("aria-describedby", `${field}-count-${pick.id}`);
+  const counter = document.createElement("span");
+  counter.className = "note-count";
+  counter.id = `${field}-count-${pick.id}`;
+  counter.textContent = (pick[field]?.length ?? 0) + " / " + MAX_NOTE_CHARS;
+  counter.classList.toggle("at-limit", (pick[field]?.length ?? 0) >= MAX_NOTE_CHARS);
+  note.oninput = () => {
+    applyPickFieldInput(note, pick, field);
+    schedulePersist();
+    if (field === "note") CherryOnboarding.onTourNote?.();
+  };
+  fieldWrap.append(labelEl, note, counter);
+  return fieldWrap;
 }
 const STASH_KEY = "cherrypick-board-stash";
 const AI_OBJECTIVE_KEY = "cherrypick-ai-objective";
@@ -89,6 +128,10 @@ function serializePick(p) {
   )
     out.annotations = p.annotations;
   if (p.designTokens?.v === 1) out.designTokens = p.designTokens;
+  const useText = fitNote(p.use || "");
+  const avoidText = fitNote(p.avoid || "");
+  if (useText) out.use = useText;
+  if (avoidText) out.avoid = avoidText;
   return out;
 }
 function serializeExclusion(ex) {
@@ -599,34 +642,28 @@ function renderPicks() {
         "Extract design tokens for pick " + pickLabel(index),
       );
       actions.append(annotateBtn, tokenBtn);
-      const field = document.createElement("div");
-      field.className = "note-field";
-      const note = document.createElement("textarea");
-      const noteText = fitNote(p.note ?? "");
-      if (noteText !== (p.note ?? "")) p.note = noteText;
-      note.value = noteText;
-      note.placeholder = "What should we keep?";
-      note.setAttribute("aria-label", "Note for pick " + pickLabel(index));
-      note.setAttribute(
-        "aria-describedby",
-        "note-count-" + p.id,
+      const fields = document.createElement("div");
+      fields.className = "instruction-fields";
+      fields.append(
+        makePickTextarea(p, "use", {
+          label: "What to use",
+          placeholder:
+            "Use the spacing and typography from this hero section.",
+          className: "instruction-use",
+        }),
+        makePickTextarea(p, "avoid", {
+          label: "What to avoid",
+          placeholder:
+            "Do not copy the illustrations or the background gradient.",
+          className: "instruction-avoid",
+        }),
+        makePickTextarea(p, "note", {
+          label: "Notes",
+          placeholder: "Keep the implementation responsive.",
+          className: "instruction-note",
+        }),
       );
-      const counter = document.createElement("span");
-      counter.className = "note-count";
-      counter.id = "note-count-" + p.id;
-      counter.textContent =
-        (p.note?.length ?? 0) + " / " + MAX_NOTE_CHARS;
-      counter.classList.toggle(
-        "at-limit",
-        (p.note?.length ?? 0) >= MAX_NOTE_CHARS,
-      );
-      note.oninput = () => {
-        applyNoteInput(note, p);
-        schedulePersist();
-        CherryOnboarding.onTourNote?.();
-      };
-      field.append(note, counter);
-      body.append(thumb, field);
+      body.append(thumb, fields);
       row.append(top, body, actions);
       return row;
     }),
@@ -954,12 +991,19 @@ function wrap(ctx, text, width) {
   }
   return lines;
 }
-function syncNotesFromDom() {
+function syncPickFieldsFromDom() {
   for (const row of document.querySelectorAll("#picks .pick")) {
     const pick = picks.find((p) => String(p.id) === row.dataset.pickId);
-    const note = row.querySelector("textarea");
-    if (pick && note) applyNoteInput(note, pick);
+    if (!pick) continue;
+    for (const textarea of row.querySelectorAll("textarea[data-pick-field]")) {
+      const field = textarea.dataset.pickField;
+      if (field === "note" || field === "use" || field === "avoid")
+        applyPickFieldInput(textarea, pick, field);
+    }
   }
+}
+function syncNotesFromDom() {
+  syncPickFieldsFromDom();
 }
 function aiPromptFlags() {
   return {
@@ -968,6 +1012,13 @@ function aiPromptFlags() {
     coords: $("ai-include-coords")?.checked === true,
     exclusions: $("ai-include-exclusions")?.checked !== false,
   };
+}
+function pickBoardExportNote(p) {
+  const parts = [];
+  if ((p.use || "").trim()) parts.push("Use:\n" + p.use.trim());
+  if ((p.avoid || "").trim()) parts.push("Avoid:\n" + p.avoid.trim());
+  if ((p.note || "").trim()) parts.push("Notes:\n" + p.note.trim());
+  return parts.join("\n\n");
 }
 function buildAiPromptMarkdown() {
   syncNotesFromDom();
@@ -996,11 +1047,16 @@ function buildAiPromptMarkdown() {
   picks.forEach((p, index) => {
     const num = String(index + 1).padStart(2, "0");
     const sourceName = sources[p.source]?.name || "Source";
-    const note =
-      (p.note || "").trim() ||
-      "Follow the cropped visual reference for this section.";
-    const title = note.split("\n")[0].trim().slice(0, 80) || sourceName;
-    lines.push(`## Reference ${num} — ${title}`, "", "Instruction:", note, "");
+    const title =
+      window.CherryLib?.pickBriefTitle?.(p, sourceName) ||
+      sourceName;
+    lines.push(`## Reference ${num} — ${title}`, "");
+    if (window.CherryLib?.pickInstructionBriefLines) {
+      lines.push(...window.CherryLib.pickInstructionBriefLines(p));
+    } else {
+      const note = (p.note || "").trim();
+      lines.push("Notes:", note || "- Follow the cropped visual reference.", "");
+    }
     const { cropWidthPx, cropHeightPx } = pickCropPx(p);
     if (cropWidthPx && cropHeightPx) {
       lines.push(
@@ -1008,16 +1064,8 @@ function buildAiPromptMarkdown() {
         "",
       );
     }
-    if (flags.tokens && p.designTokens?.colors?.palette?.length) {
-      lines.push("Extracted colors:");
-      for (const c of p.designTokens.colors.palette.slice(0, 6)) {
-        const role =
-          c.hex === p.designTokens.colors.dominant?.hex
-            ? "dominant"
-            : "palette";
-        lines.push(`- ${c.hex} — ${role}`);
-      }
-      lines.push("");
+    if (flags.tokens && p.designTokens?.v === 1 && window.CherryLib) {
+      lines.push(...window.CherryLib.designTokensBriefMarkdown(p.designTokens));
     }
     if (flags.annotations && p.annotations?.items?.length && window.CherryLib) {
       lines.push("Annotations:");
@@ -1112,7 +1160,7 @@ function boardExportLayout(measure) {
     picks.forEach((p, pickIndex) => {
       const { sw, sh } = boardCropPixels(p);
       const thumb = boardThumbSlot(sw, sh);
-      const noteText = (p.note || "").trim();
+      const noteText = pickBoardExportNote(p);
       const lines = noteText ? wrap(measure, noteText, noteW) : [];
       measure.font = titleFont;
       const title = `#${pickLabel(pickIndex)}  /  ${sources[p.source]?.name || "Source"}`;
@@ -1393,7 +1441,7 @@ async function restoreBoard(meta, blobs) {
   nextPick = meta.nextPick || 1;
   nextExclusion = meta.nextExclusion || 1;
   picks.push(
-    ...meta.picks.map((p) => ({ ...p, note: fitNote(p.note || "") })),
+    ...meta.picks.map((p) => normalizePickFields(p)),
   );
   exclusions.push(
     ...(meta.exclusions || []).map((e) => ({
@@ -1507,12 +1555,7 @@ async function bootstrap() {
         nextPick = meta.nextPick || 1;
         nextExclusion = meta.nextExclusion || 1;
         active = meta.active || 0;
-        picks.push(
-          ...meta.picks.map((p) => ({
-            ...p,
-            note: fitNote(p.note || ""),
-          })),
-        );
+        picks.push(...meta.picks.map((p) => normalizePickFields(p)));
         exclusions.push(
           ...(meta.exclusions || []).map((e) => ({
             ...e,
@@ -1681,9 +1724,7 @@ async function applyBackupBoard(board) {
     : 0;
   nextPick = board.nextPick || 1;
   nextExclusion = board.nextExclusion || 1;
-  picks.push(
-    ...board.picks.map((p) => ({ ...p, note: fitNote(p.note || "") })),
-  );
+  picks.push(...board.picks.map((p) => normalizePickFields(p)));
   exclusions.push(
     ...(board.exclusions || []).map((e) => ({
       ...e,

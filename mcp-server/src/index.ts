@@ -413,9 +413,22 @@ export function createServer(): McpServer {
 
         for (const loaded of loadedBoards) {
           for (const view of pickViews(loaded.payload)) {
-            const hay = `${view.sourceName}\n${view.note}`.toLowerCase();
+            const pick = loaded.payload.board.picks[view.listIndex];
+            const hay = [
+              view.sourceName,
+              pick.use ?? "",
+              pick.avoid ?? "",
+              view.note,
+            ]
+              .join("\n")
+              .toLowerCase();
             if (!hay.includes(needle)) continue;
-            const snippet = (view.note || view.sourceName).slice(0, 160);
+            const snippet = (
+              pick.use ||
+              view.note ||
+              pick.avoid ||
+              view.sourceName
+            ).slice(0, 160);
             hits.push({
               board: loaded.id,
               pickId: view.id,
@@ -748,15 +761,30 @@ export function createServer(): McpServer {
       project: z.string(),
       boardId: z.string(),
       objective: z.string().optional(),
+      includeAnnotations: z.boolean().optional(),
+      includeDesignTokens: z.boolean().optional(),
+      includeDimensions: z.boolean().optional(),
+      includeExclusions: z.boolean().optional(),
     },
-    async ({ project, boardId, objective }) => {
+    async ({
+      project,
+      boardId,
+      objective,
+      includeAnnotations,
+      includeDesignTokens,
+      includeDimensions,
+      includeExclusions,
+    }) => {
       try {
         const root = getBackupRoot();
         const file = await readProjectSnapshot(root, project);
-        const md = boardBriefFromSnapshot(file, boardId);
-        if (objective?.trim()) {
-          return textContent(md.replace(/^## Objective\n[\s\S]*?\n\n/m, `## Objective\n${objective.trim()}\n\n`));
-        }
+        const md = boardBriefFromSnapshot(file, boardId, {
+          objective: objective?.trim() || undefined,
+          includeAnnotations,
+          includeDesignTokens,
+          includeDimensions,
+          includeExclusions,
+        });
         return textContent(md);
       } catch (err) {
         return toolError(err instanceof Error ? err.message : String(err));

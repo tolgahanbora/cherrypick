@@ -3,6 +3,7 @@ import path from "node:path";
 import { BackupError } from "./backup.js";
 import { MAX_BACKUP_BYTES, MAX_BACKUP_CHARS } from "./constants.js";
 import { buildDesignBrief } from "./brief.js";
+import type { DesignBriefOptions } from "./types.js";
 import { pickViews } from "./backup.js";
 import { isInsideRoot } from "./paths.js";
 import { getReviewBriefFromExport, parseComparisonText } from "./comparison.js";
@@ -104,6 +105,7 @@ export function projectSyncStatus(file: ProjectSnapshot) {
 export function boardBriefFromSnapshot(
   snapshot: ProjectSnapshot,
   boardId: string,
+  options: DesignBriefOptions = {},
 ): string {
   const board = snapshot.boards.find((b) => b.id === boardId);
   if (!board) throw new BackupError("Board not found in project snapshot.");
@@ -111,8 +113,14 @@ export function boardBriefFromSnapshot(
     cherrypick: 1,
     board: board as never,
   };
+  const boardObjective =
+    (board as { objective?: string }).objective || snapshot.project.objective;
   return buildDesignBrief(payload as never, {
-    objective: board.objective || snapshot.project.objective,
+    objective: options.objective ?? boardObjective,
+    includeAnnotations: options.includeAnnotations,
+    includeDesignTokens: options.includeDesignTokens,
+    includeDimensions: options.includeDimensions,
+    includeExclusions: options.includeExclusions,
   });
 }
 
