@@ -113,6 +113,36 @@
   padding: 4px 6px;
   cursor: pointer;
 }
+.nav-install-promos {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.site-nav .nav-ph-badge {
+  display: inline-flex;
+  align-items: center;
+  line-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-decoration: none;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+.site-nav .nav-ph-badge:hover {
+  opacity: 0.92;
+}
+.site-nav .nav-ph-badge img {
+  display: block;
+  height: 34px;
+  width: auto;
+  max-width: 168px;
+}
+.site-nav .nav-ph-badge:focus-visible {
+  outline: 2px solid #6d453a;
+  outline-offset: 2px;
+}
 .nav-dropdown {
   position: relative;
 }

@@ -947,8 +947,16 @@ button:disabled {
   outline-offset: 2px;
 }
 @media (max-width: 720px) {
-  .site-nav .chrome-cta--compact {
+  .site-nav .nav-install-promos {
     width: 100%;
+    justify-content: center;
+  }
+  .site-nav .chrome-cta--compact {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+  .site-nav .nav-ph-badge {
+    flex: 1 1 auto;
     justify-content: center;
   }
 }
