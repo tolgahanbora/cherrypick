@@ -262,9 +262,9 @@ textarea:focus-visible {
 }
 .guides-with-promo {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(200px, 280px);
-  gap: 16px 22px;
-  align-items: start;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 252px);
+  gap: 16px 20px;
+  align-items: stretch;
 }
 .explore-grid--guides {
   margin-bottom: 0;
@@ -274,35 +274,56 @@ textarea:focus-visible {
   margin: 0;
   max-width: none;
   justify-content: flex-start;
-  align-items: flex-start;
+  align-items: stretch;
 }
 .guides-promo {
   flex-direction: column;
-  gap: 12px;
-  padding: 14px 16px;
+  gap: 10px;
+  padding: 12px 14px;
   border: 1px solid #e4e2db;
   border-radius: 10px;
   background: #fffefb;
+  align-self: start;
 }
-.guides-promo a {
+.guides-promo-label {
+  margin: 0 0 2px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #7a7a72;
+}
+.guides-promo-link {
+  display: block;
   width: 100%;
-  justify-content: center;
+  line-height: 0;
+  border-radius: 6px;
+  transition: opacity 0.15s;
 }
-.guides-promo img {
-  height: 48px;
-  max-width: 100%;
+.guides-promo-link:hover {
+  opacity: 0.92;
+}
+.guides-promo-link:focus-visible {
+  outline: 2px solid #6d453a;
+  outline-offset: 2px;
+}
+.guides-promo-link img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 250px;
+  margin: 0 auto;
 }
 @media (max-width: 720px) {
   .guides-with-promo {
     grid-template-columns: 1fr;
   }
   .guides-promo {
-    flex-direction: row;
-    flex-wrap: wrap;
-    justify-content: center;
+    flex-direction: column;
+    max-width: 280px;
   }
-  .guides-promo a {
-    width: auto;
+  .guides-promo-link img {
+    max-width: 100%;
   }
 }
 .layout {
