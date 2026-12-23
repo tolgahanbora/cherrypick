@@ -48,6 +48,25 @@ describe("backup", () => {
     expect(md.indexOf("Pick 01")).toBeLessThan(md.indexOf("Pick 02"));
   });
 
+  it("includes exclusions in brief when present", () => {
+    const payload = loadFixture();
+    payload.board.exclusions = [
+      {
+        id: 1,
+        source: 0,
+        x: 0,
+        y: 0,
+        w: 1,
+        h: 0.08,
+        note: "Global nav",
+      },
+    ];
+    const md = buildDesignBrief(payload, { objective: "Test." });
+    expect(md).toContain("## Exclusions");
+    expect(md).toContain("Global nav");
+    expect(md).toContain("Do not implement UI shown under Exclusions");
+  });
+
   it("rejects missing pick id", () => {
     const payload = loadFixture();
     expect(() => findPick(payload, 999)).toThrow(/not found/i);
@@ -60,5 +79,25 @@ describe("backup", () => {
     const image = await cropPickImage(source, pick);
     expect(image.mimeType).toBe("image/png");
     expect(Buffer.from(image.data, "base64").length).toBeGreaterThan(10);
+  });
+
+  it("applies exclusion overlay when regions intersect pick", async () => {
+    const payload = loadFixture();
+    const pick = payload.board.picks[1];
+    const source = payload.board.sources[pick.source];
+    const plain = await cropPickImage(source, pick);
+    const exclusions = [
+      {
+        id: 1,
+        source: pick.source,
+        x: pick.x,
+        y: pick.y,
+        w: pick.w * 0.4,
+        h: pick.h * 0.2,
+        note: "strip",
+      },
+    ];
+    const masked = await cropPickImage(source, pick, exclusions);
+    expect(masked.data).not.toBe(plain.data);
   });
 });
