@@ -1,4 +1,8 @@
-import type { AnnotationLayer, CherrypickPick } from "./types.js";
+import type { AnnotationLayer, CherrypickPick, ExclusionRegion } from "./types.js";
+import {
+  buildExclusionOverlaySvg,
+  exclusionRegionsInCropPx,
+} from "./exclusions.js";
 import { normalizePickAnnotations } from "./pick-fields.js";
 
 function esc(s: string): string {
@@ -93,6 +97,7 @@ export async function cropPickWithAnnotations(
   sharpModule: typeof import("sharp"),
   sourceData: Buffer,
   pick: CherrypickPick,
+  exclusions: ExclusionRegion[] = [],
 ): Promise<{ data: string; mimeType: string }> {
   const image = sharpModule(sourceData);
   const meta = await image.metadata();
@@ -106,10 +111,25 @@ export async function cropPickWithAnnotations(
     .extract({ left, top, width: cropW, height: cropH })
     .png()
     .toBuffer();
+  const composites: { input: Buffer; top: number; left: number }[] = [];
+  const regionsPx = exclusionRegionsInCropPx(
+    pick,
+    exclusions,
+    cropW,
+    cropH,
+  );
+  const excludeSvg = buildExclusionOverlaySvg(cropW, cropH, regionsPx);
+  if (excludeSvg) {
+    composites.push({ input: Buffer.from(excludeSvg), top: 0, left: 0 });
+  }
   const svg = annotationsToSvg(pick.annotations, cropW, cropH);
-  const out = await sharpModule(cropped)
-    .composite([{ input: Buffer.from(svg), top: 0, left: 0 }])
-    .png()
-    .toBuffer();
+  composites.push({ input: Buffer.from(svg), top: 0, left: 0 });
+  const out =
+    composites.length > 0
+      ? await sharpModule(cropped)
+          .composite(composites)
+          .png()
+          .toBuffer()
+      : cropped;
   return { mimeType: "image/png", data: out.toString("base64") };
 }

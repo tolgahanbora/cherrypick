@@ -336,6 +336,94 @@ aside {
 #draft {
   border-style: dashed;
 }
+.box-exclude {
+  border: 2px dashed #6b6570;
+  background: repeating-linear-gradient(
+    -45deg,
+    #34342914,
+    #34342914 4px,
+    #34342908 4px,
+    #34342908 8px
+  );
+}
+.box-exclude span {
+  background: #5c5660;
+  color: #fff;
+  font: 700 9px/1 monospace;
+  letter-spacing: 0.02em;
+}
+#draft.draft-ignore {
+  border-color: #6b6570;
+  border-style: dashed;
+  background: #34342912;
+}
+.stage-footer {
+  display: flex;
+  align-items: center;
+  gap: 10px 14px;
+}
+.stage-mode {
+  display: inline-flex;
+  border: 1px solid #d8d7ce;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #faf9f4;
+}
+.stage-mode-btn {
+  border: 0;
+  background: transparent;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 6px 10px;
+  color: #62635a;
+  text-decoration: none;
+  cursor: pointer;
+}
+.stage-mode-btn.is-active {
+  background: #343429;
+  color: #faf9f4;
+}
+.stage-mode-btn:focus-visible {
+  outline: 2px solid #ac243d;
+  outline-offset: 1px;
+}
+#tabs button .tab-excl-badge {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 1px 4px;
+  border-radius: 4px;
+  font-size: 9px;
+  font-weight: 700;
+  background: #5c5660;
+  color: #fff;
+  vertical-align: middle;
+}
+.exclusions-block {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid #e8e7de;
+}
+.exclusions-head {
+  margin-bottom: 10px;
+}
+.exclusion-row {
+  border: 1px solid #e8e7de;
+  border-radius: 8px;
+  padding: 10px;
+  margin-bottom: 8px;
+  background: #faf9f4;
+}
+.exclusion-row .picktop strong {
+  font-size: 12px;
+}
+.exclusion-row .note-field textarea {
+  min-height: 52px;
+}
+.exclusions-block .empty {
+  font-size: 12px;
+  color: #62635a;
+  margin: 0;
+}
 .footer {
   font-size: 12px;
   color: #62635a;

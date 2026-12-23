@@ -1,10 +1,19 @@
 import sharp from "sharp";
 import { BackupError } from "./backup.js";
-import type { CherrypickPick, CherrypickSource } from "./types.js";
+import {
+  buildExclusionOverlaySvg,
+  exclusionRegionsInCropPx,
+} from "./exclusions.js";
+import type {
+  CherrypickPick,
+  CherrypickSource,
+  ExclusionRegion,
+} from "./types.js";
 
 export async function cropPickImage(
   source: CherrypickSource,
   pick: CherrypickPick,
+  exclusions: ExclusionRegion[] = [],
 ): Promise<{ data: string; mimeType: string }> {
   let input: Buffer;
   try {
@@ -26,13 +35,25 @@ export async function cropPickImage(
   if (left + cropW > width || top + cropH > height)
     throw new BackupError("Pick crop extends outside the source image.");
 
-  const out = await image
-    .extract({ left, top, width: cropW, height: cropH })
-    .png()
-    .toBuffer();
+  let pipeline = image.extract({ left, top, width: cropW, height: cropH });
+  let cropped = await pipeline.png().toBuffer();
+
+  const regionsPx = exclusionRegionsInCropPx(
+    pick,
+    exclusions,
+    cropW,
+    cropH,
+  );
+  const overlaySvg = buildExclusionOverlaySvg(cropW, cropH, regionsPx);
+  if (overlaySvg) {
+    cropped = await sharp(cropped)
+      .composite([{ input: Buffer.from(overlaySvg), top: 0, left: 0 }])
+      .png()
+      .toBuffer();
+  }
 
   return {
     mimeType: "image/png",
-    data: out.toString("base64"),
+    data: cropped.toString("base64"),
   };
 }

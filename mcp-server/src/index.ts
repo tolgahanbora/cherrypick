@@ -14,6 +14,10 @@ import { buildDesignBrief } from "./brief.js";
 import { cropPickWithAnnotations } from "./annotations-render.js";
 import { cropPickImage } from "./crop.js";
 import {
+  exclusionsForSource,
+  normalizeExclusions,
+} from "./exclusions.js";
+import {
   annotationSummary,
   normalizePickAnnotations,
   pickDesignTokens,
@@ -133,12 +137,16 @@ export function createServer(): McpServer {
         const loaded = await loadBoard(root, board);
         const { pick, view } = findPick(loaded.payload, pickId);
         const source = loaded.payload.board.sources[pick.source];
-        const image = await cropPickImage(source, pick);
+        const exclusions = exclusionsForSource(
+          loaded.payload.board,
+          pick.source,
+        );
+        const image = await cropPickImage(source, pick, exclusions);
         return {
           content: [
             {
               type: "text" as const,
-              text: `Pick ${view.displayNumber} (${view.sourceName}) cropped image.`,
+              text: `Pick ${view.displayNumber} (${view.sourceName}) cropped image${exclusions.length ? " (ignored regions masked)" : ""}.`,
             },
             {
               type: "image" as const,
@@ -162,6 +170,7 @@ export function createServer(): McpServer {
       includeAnnotations: z.boolean().optional(),
       includeDesignTokens: z.boolean().optional(),
       includeDimensions: z.boolean().optional(),
+      includeExclusions: z.boolean().optional(),
     },
     async ({
       board,
@@ -169,6 +178,7 @@ export function createServer(): McpServer {
       includeAnnotations,
       includeDesignTokens,
       includeDimensions,
+      includeExclusions,
     }) => {
       try {
         const root = getBackupRoot();
@@ -178,8 +188,44 @@ export function createServer(): McpServer {
           includeAnnotations,
           includeDesignTokens,
           includeDimensions,
+          includeExclusions,
         });
         return textContent(md);
+      } catch (err) {
+        return toolError(err instanceof Error ? err.message : String(err));
+      }
+    },
+  );
+
+  server.tool(
+    "get_source_exclusions",
+    "List ignored regions on a source screenshot (applies to all picks from that source).",
+    {
+      board: z.string(),
+      sourceIndex: z.number().int().nonnegative(),
+    },
+    async ({ board, sourceIndex }) => {
+      try {
+        const root = getBackupRoot();
+        const loaded = await loadBoard(root, board);
+        const { sources } = loaded.payload.board;
+        if (sourceIndex >= sources.length) {
+          return toolError(`Source index ${sourceIndex} is out of range.`);
+        }
+        const all = normalizeExclusions(loaded.payload.board);
+        const exclusions = all.filter((e) => e.source === sourceIndex);
+        return textContent(
+          JSON.stringify(
+            {
+              board: loaded.id,
+              sourceIndex,
+              sourceName: sources[sourceIndex]?.name ?? "Unknown",
+              exclusions,
+            },
+            null,
+            2,
+          ),
+        );
       } catch (err) {
         return toolError(err instanceof Error ? err.message : String(err));
       }
@@ -292,15 +338,19 @@ export function createServer(): McpServer {
         const loaded = await loadBoard(root, board);
         const { pick, view } = findPick(loaded.payload, pickId);
         const source = loaded.payload.board.sources[pick.source];
+        const exclusions = exclusionsForSource(
+          loaded.payload.board,
+          pick.source,
+        );
         const input = Buffer.from(source.data, "base64");
         const layer = normalizePickAnnotations(pick.annotations);
         if (!layer.items.length) {
-          const image = await cropPickImage(source, pick);
+          const image = await cropPickImage(source, pick, exclusions);
           return {
             content: [
               {
                 type: "text" as const,
-                text: `Pick ${view.displayNumber} has no annotations; returning plain crop.`,
+                text: `Pick ${view.displayNumber} has no annotations; returning plain crop${exclusions.length ? " with ignore masks" : ""}.`,
               },
               {
                 type: "image" as const,
@@ -310,12 +360,17 @@ export function createServer(): McpServer {
             ],
           };
         }
-        const image = await cropPickWithAnnotations(sharp, input, pick);
+        const image = await cropPickWithAnnotations(
+          sharp,
+          input,
+          pick,
+          exclusions,
+        );
         return {
           content: [
             {
               type: "text" as const,
-              text: `Pick ${view.displayNumber} (${view.sourceName}) annotated crop.`,
+              text: `Pick ${view.displayNumber} (${view.sourceName}) annotated crop${exclusions.length ? " (ignored regions masked)" : ""}.`,
             },
             {
               type: "image" as const,

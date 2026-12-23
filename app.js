@@ -6,7 +6,11 @@ let active = 0;
 let nextPick = 1;
 let gesture = null;
 const picks = [];
+const exclusions = [];
+let nextExclusion = 1;
+let stageMode = "reference";
 const MAX_PICKS = 24;
+const MAX_EXCLUSION_NOTE_CHARS = 240;
 const MAX_NOTE_CHARS = 1000;
 const BACKUP_FORMAT = 1;
 const UNDO_MS = 6500;
@@ -17,12 +21,20 @@ let pickReorder = null;
 function pickLabel(index) {
   return index + 1;
 }
-function fitNote(text) {
-  if (text.length <= MAX_NOTE_CHARS) return text;
-  const slice = text.slice(0, MAX_NOTE_CHARS);
+function fitNote(text, limit = MAX_NOTE_CHARS) {
+  if (text.length <= limit) return text;
+  const slice = text.slice(0, limit);
   const lastSpace = slice.lastIndexOf(" ");
-  if (lastSpace > MAX_NOTE_CHARS * 0.75) return slice.slice(0, lastSpace).trimEnd();
+  if (lastSpace > limit * 0.75) return slice.slice(0, lastSpace).trimEnd();
   return slice;
+}
+function applyExclusionNoteInput(textarea, exclusion) {
+  let value = textarea.value;
+  if (value.length > MAX_EXCLUSION_NOTE_CHARS) {
+    value = fitNote(value, MAX_EXCLUSION_NOTE_CHARS);
+    textarea.value = value;
+  }
+  exclusion.note = value;
 }
 function applyNoteInput(textarea, pick) {
   let value = textarea.value;
@@ -79,19 +91,69 @@ function serializePick(p) {
   if (p.designTokens?.v === 1) out.designTokens = p.designTokens;
   return out;
 }
+function serializeExclusion(ex) {
+  const out = {
+    id: ex.id,
+    source: ex.source,
+    x: ex.x,
+    y: ex.y,
+    w: ex.w,
+    h: ex.h,
+    note: fitNote(ex.note || "", MAX_EXCLUSION_NOTE_CHARS),
+  };
+  return out;
+}
 function buildMeta() {
   return {
     v: 1,
     savedAt: Date.now(),
     active,
     nextPick,
+    nextExclusion,
     sources: sources.map((s) => ({
       key: s.key,
       name: s.name,
       type: s.blob?.type || "image/png",
     })),
     picks: picks.map(serializePick),
+    exclusions: exclusions.map(serializeExclusion),
   };
+}
+function exclusionsForActiveSource() {
+  return exclusions.filter((e) => e.source === active);
+}
+function exclusionCountForSource(sourceIndex) {
+  return exclusions.filter((e) => e.source === sourceIndex).length;
+}
+function syncStageModeUi() {
+  const refBtn = $("stage-mode-reference");
+  const ignBtn = $("stage-mode-ignore");
+  const draft = $("draft");
+  const hint = $("stage-hint");
+  const manual = $("manual");
+  if (refBtn) {
+    refBtn.classList.toggle("is-active", stageMode === "reference");
+    refBtn.setAttribute("aria-pressed", String(stageMode === "reference"));
+  }
+  if (ignBtn) {
+    ignBtn.classList.toggle("is-active", stageMode === "ignore");
+    ignBtn.setAttribute("aria-pressed", String(stageMode === "ignore"));
+  }
+  if (draft) draft.classList.toggle("draft-ignore", stageMode === "ignore");
+  if (hint) {
+    hint.textContent =
+      stageMode === "ignore"
+        ? "Drag to mark what the AI should not copy."
+        : "Drag across the image to pick a region.";
+  }
+  if (manual) manual.hidden = stageMode === "ignore";
+}
+function setStageMode(mode) {
+  if (mode !== "reference" && mode !== "ignore") return;
+  stageMode = mode;
+  syncStageModeUi();
+  if (mode === "ignore" && boardMode === "personal")
+    void window.CherryAnalytics?.track("ignore_mode_enabled");
 }
 function whenLibReady() {
   return new Promise((resolve) => {
@@ -140,7 +202,9 @@ function applyNewerStash(meta) {
   if (!stash || stash.v !== 1 || stash.savedAt <= (meta.savedAt || 0)) return meta;
   meta.active = stash.active;
   meta.nextPick = stash.nextPick;
+  meta.nextExclusion = stash.nextExclusion ?? meta.nextExclusion ?? 1;
   meta.picks = stash.picks;
+  meta.exclusions = stash.exclusions ?? meta.exclusions ?? [];
   meta.savedAt = stash.savedAt;
   if (
     stash.sources.length === meta.sources.length &&
@@ -152,6 +216,9 @@ function applyNewerStash(meta) {
     }));
   } else {
     meta.picks = meta.picks.filter((p) => p.source < meta.sources.length);
+    meta.exclusions = (meta.exclusions || []).filter(
+      (e) => e.source < meta.sources.length,
+    );
     meta.active = meta.sources.length
       ? Math.min(meta.active, meta.sources.length - 1)
       : 0;
@@ -266,31 +333,56 @@ function renderSource() {
   const source = sources[active];
   $("tabs").replaceChildren(
     ...sources.map((s, i) => {
-      const tab = button(letter(i) + " · " + s.name, () => {
+      const tab = button("", () => {
         cancelDrag();
         active = i;
         renderSource();
+        renderExclusions();
         schedulePersist();
       });
+      tab.append(
+        document.createTextNode(letter(i) + " · " + s.name + " "),
+      );
+      const exclN = exclusionCountForSource(i);
+      if (exclN > 0) {
+        const badge = document.createElement("span");
+        badge.className = "tab-excl-badge";
+        badge.textContent = String(exclN);
+        badge.title = exclN + " ignored region(s) on this source";
+        tab.append(badge);
+      }
       tab.setAttribute("aria-pressed", String(active === i));
       return tab;
     }),
   );
   $("source").src = source.img.src;
   $("source").alt = source.name + " reference screenshot";
+  const onSource = picks.filter((p) => p.source === active);
+  const onSourceExcl = exclusions.filter((e) => e.source === active);
   $("boxes").replaceChildren(
-    ...picks
-      .filter((p) => p.source === active)
-      .map((p) => {
-        const box = document.createElement("div");
-        box.className = "box";
-        position(box, p);
-        const tag = document.createElement("span");
-        tag.textContent = "#" + pickLabel(picks.indexOf(p));
-        box.append(tag);
-        return box;
-      }),
+    ...onSource.map((p) => {
+      const box = document.createElement("div");
+      box.className = "box";
+      position(box, p);
+      const tag = document.createElement("span");
+      tag.textContent = "#" + pickLabel(picks.indexOf(p));
+      box.append(tag);
+      return box;
+    }),
+    ...onSourceExcl.map((e) => {
+      const box = document.createElement("div");
+      box.className = "box box-exclude";
+      position(box, e);
+      const tag = document.createElement("span");
+      tag.textContent = "ignore";
+      box.append(tag);
+      return box;
+    }),
   );
+  syncStageModeUi();
+}
+function drawExclusionThumb(ctx, exclusion, x, y, width, height) {
+  drawCrop(ctx, exclusion, x, y, width, height);
 }
 function uploadLabelText() {
   return boardMode === "demo" ? "Start my board" : "Add images";
@@ -306,6 +398,8 @@ function syncChrome() {
   const aiBlock = $("ai-prompt-block");
   const showAi = boardMode === "personal" && picks.length > 0;
   if (aiBlock) aiBlock.hidden = !showAi;
+  const exclBlock = $("exclusions-block");
+  if (exclBlock) exclBlock.hidden = boardMode !== "personal" || !sources.length;
   const copyAi = $("copy-ai-prompt");
   if (copyAi) copyAi.disabled = !showAi;
   const localWrap = document.querySelector(".local-wrap");
@@ -329,12 +423,13 @@ function clearUndoOffers() {
   const toast = $("undo-toast");
   if (toast) toast.hidden = true;
 }
-function offerUndo(pick, index) {
-  undoStack.push({
-    pick: { ...pick, note: pick.note ?? "" },
-    index,
-  });
+function offerUndo(action) {
+  undoStack.push(action);
   const toast = $("undo-toast");
+  const msg = $("undo-toast-msg");
+  if (msg)
+    msg.textContent =
+      action.kind === "exclusion" ? "Ignore region removed." : "Pick removed.";
   if (toast) toast.hidden = false;
   clearTimeout(undoTimer);
   undoTimer = setTimeout(clearUndoOffers, UNDO_MS);
@@ -342,25 +437,38 @@ function offerUndo(pick, index) {
 function undoRemove() {
   const action = undoStack.pop();
   if (!action) return;
-  if (picks.some((p) => p.id === action.pick.id)) {
-    status("That pick is already on the board.");
-    return;
+  if (action.kind === "exclusion") {
+    if (exclusions.some((e) => e.id === action.exclusion.id)) {
+      status("That ignore region is already on the board.");
+      return;
+    }
+    const at = Math.min(action.index, exclusions.length);
+    exclusions.splice(at, 0, { ...action.exclusion });
+    renderExclusions();
+    renderSource();
+    schedulePersist({ quiet: false });
+    status("Ignore region restored.");
+  } else {
+    if (picks.some((p) => p.id === action.pick.id)) {
+      status("That pick is already on the board.");
+      return;
+    }
+    const at = Math.min(action.index, picks.length);
+    picks.splice(at, 0, { ...action.pick });
+    renderPicks();
+    renderSource();
+    schedulePersist({ quiet: false });
+    status("Pick restored.");
   }
-  const at = Math.min(action.index, picks.length);
-  picks.splice(at, 0, { ...action.pick });
   if (!undoStack.length) $("undo-toast").hidden = true;
   clearTimeout(undoTimer);
   if (undoStack.length) undoTimer = setTimeout(clearUndoOffers, UNDO_MS);
-  renderPicks();
-  renderSource();
-  schedulePersist({ quiet: false });
-  status("Pick restored.");
 }
 function removePick(pick) {
   syncNotesFromDom();
   const index = picks.indexOf(pick);
   if (index === -1) return;
-  offerUndo(pick, index);
+  offerUndo({ kind: "pick", pick: { ...pick, note: pick.note ?? "" }, index });
   picks.splice(index, 1);
   renderPicks();
   renderSource();
@@ -522,7 +630,118 @@ function renderPicks() {
         : "Pick a region in any source to start your board.";
     $("picks").append(el);
   }
+  renderExclusions();
   CherryOnboarding.afterRender?.();
+}
+function syncExclusionNotesFromDom() {
+  for (const row of document.querySelectorAll("#exclusions .exclusion-row")) {
+    const ex = exclusions.find((e) => String(e.id) === row.dataset.exclusionId);
+    const note = row.querySelector("textarea");
+    if (ex && note) applyExclusionNoteInput(note, ex);
+  }
+}
+function renderExclusions() {
+  const root = $("exclusions");
+  if (!root) return;
+  syncChrome();
+  const list = exclusionsForActiveSource();
+  root.replaceChildren(
+    ...list.map((ex) => {
+      const row = document.createElement("div");
+      row.className = "exclusion-row";
+      row.dataset.exclusionId = String(ex.id);
+      const top = document.createElement("div");
+      top.className = "picktop";
+      const name = document.createElement("strong");
+      name.textContent =
+        "Ignore · " + (sources[ex.source]?.name || "Source");
+      const remove = button(
+        "Remove",
+        () => removeExclusion(ex),
+        "Remove ignored region",
+      );
+      remove.className = "remove";
+      top.append(name, remove);
+      const body = document.createElement("div");
+      body.className = "pickbody";
+      const thumb = canvas(200, 132);
+      drawExclusionThumb(thumb.getContext("2d"), ex, 0, 0, 200, 132);
+      const field = document.createElement("div");
+      field.className = "note-field";
+      const note = document.createElement("textarea");
+      note.value = fitNote(ex.note || "", MAX_EXCLUSION_NOTE_CHARS);
+      ex.note = note.value;
+      note.placeholder = "What should we skip? e.g. top navigation";
+      note.setAttribute("aria-label", "Note for ignored region");
+      note.oninput = () => {
+        applyExclusionNoteInput(note, ex);
+        schedulePersist();
+      };
+      field.append(note);
+      body.append(thumb, field);
+      row.append(top, body);
+      return row;
+    }),
+  );
+  if (!list.length) {
+    const el = document.createElement("p");
+    el.className = "empty";
+    el.textContent =
+      "Switch to Ignore and drag on the image to exclude nav, footer, or other chrome.";
+    root.append(el);
+  }
+}
+function maxExclusionsLib() {
+  return window.CherryLib?.MAX_EXCLUSIONS_PER_SOURCE ?? 8;
+}
+function maxExclusionsTotalLib() {
+  return window.CherryLib?.MAX_EXCLUSIONS_TOTAL ?? 24;
+}
+function addExclusion(box, note = "") {
+  const perSource = exclusionCountForSource(active);
+  if (perSource >= maxExclusionsLib()) {
+    status(
+      "Up to " +
+        maxExclusionsLib() +
+        " ignored regions per source. Remove one to add another.",
+    );
+    return;
+  }
+  if (exclusions.length >= maxExclusionsTotalLib()) {
+    status(
+      "Up to " +
+        maxExclusionsTotalLib() +
+        " ignored regions per board. Remove one to add another.",
+    );
+    return;
+  }
+  const item = {
+    ...box,
+    source: active,
+    id: nextExclusion++,
+    note,
+  };
+  exclusions.push(item);
+  renderSource();
+  renderExclusions();
+  schedulePersist({ quiet: false });
+  status("Ignored region marked.");
+  void window.CherryAnalytics?.track("exclusion_created");
+}
+function removeExclusion(ex) {
+  syncExclusionNotesFromDom();
+  const index = exclusions.indexOf(ex);
+  if (index === -1) return;
+  offerUndo({
+    kind: "exclusion",
+    exclusion: { ...ex, note: ex.note ?? "" },
+    index,
+  });
+  exclusions.splice(index, 1);
+  renderExclusions();
+  renderSource();
+  schedulePersist({ quiet: false });
+  void window.CherryAnalytics?.track("exclusion_removed");
 }
 function addPick(box, note = "") {
   if (picks.length >= MAX_PICKS) {
@@ -575,7 +794,10 @@ $("frame").onpointerup = (e) => {
   const box = region(gesture.start, point(e));
   cancelDrag();
   const r = $("frame").getBoundingClientRect();
-  if (box.w * r.width >= 5 && box.h * r.height >= 5) addPick(box);
+  if (box.w * r.width >= 5 && box.h * r.height >= 5) {
+    if (stageMode === "ignore") addExclusion(box);
+    else addPick(box);
+  }
 };
 $("frame").onlostpointercapture = cancelDrag;
 for (const [field, value] of [
@@ -625,7 +847,9 @@ function enterPersonalBoard(loaded) {
   boardMode = "personal";
   sources.length = 0;
   picks.length = 0;
+  exclusions.length = 0;
   nextPick = 1;
+  nextExclusion = 1;
   clearUndoOffers();
   applyImport(loaded, 0);
 }
@@ -732,10 +956,12 @@ function aiPromptFlags() {
     tokens: $("ai-include-tokens")?.checked !== false,
     annotations: $("ai-include-annotations")?.checked !== false,
     coords: $("ai-include-coords")?.checked === true,
+    exclusions: $("ai-include-exclusions")?.checked !== false,
   };
 }
 function buildAiPromptMarkdown() {
   syncNotesFromDom();
+  syncExclusionNotesFromDom();
   const flags = aiPromptFlags();
   const fromField = $("ai-objective")?.value?.trim();
   const stored = (() => {
@@ -750,6 +976,13 @@ function buildAiPromptMarkdown() {
     stored.trim() ||
     "Implement the selected visual references in the current project.";
   const lines = ["# Design brief", "", "## Objective", objective, ""];
+  if (flags.exclusions && exclusions.length && window.CherryLib) {
+    lines.push(
+      ...window.CherryLib.exclusionBriefLines(exclusions, sources, {
+        includeCoords: flags.coords,
+      }),
+    );
+  }
   picks.forEach((p, index) => {
     const num = String(index + 1).padStart(2, "0");
     const sourceName = sources[p.source]?.name || "Source";
@@ -788,10 +1021,21 @@ function buildAiPromptMarkdown() {
         "",
       );
     }
+    if (
+      flags.exclusions &&
+      exclusions.length &&
+      window.CherryLib?.sourceHasExclusions(p.source, exclusions)
+    ) {
+      lines.push(
+        "Respect Exclusions for this source — do not reproduce ignored regions or adjacent chrome.",
+        "",
+      );
+    }
   });
   lines.push(
     "## Implementation",
     "Follow the existing project's stack and responsive conventions.",
+    "Do not implement UI shown under Exclusions (ignored regions).",
     "Inspect the supplied reference images before implementing.",
     "",
     "## Images",
@@ -908,7 +1152,9 @@ async function switchBoard(boardId, projectId) {
   revokeAllSources();
   sources.length = 0;
   picks.length = 0;
+  exclusions.length = 0;
   nextPick = 1;
+  nextExclusion = 1;
   active = 0;
   const board = await CherryStorage.loadBoardRecord(boardId);
   if (!board) {
@@ -919,8 +1165,10 @@ async function switchBoard(boardId, projectId) {
     v: 1,
     active: board.active,
     nextPick: board.nextPick,
+    nextExclusion: board.nextExclusion ?? 1,
     sources: board.sources,
     picks: board.picks,
+    exclusions: board.exclusions ?? [],
   };
   const blobs = board.sources.length
     ? await CherryStorage.loadBoardWithBlobs(board)
@@ -953,8 +1201,15 @@ async function restoreBoard(meta, blobs) {
   }
   active = sources.length ? Math.min(meta.active, sources.length - 1) : 0;
   nextPick = meta.nextPick || 1;
+  nextExclusion = meta.nextExclusion || 1;
   picks.push(
     ...meta.picks.map((p) => ({ ...p, note: fitNote(p.note || "") })),
+  );
+  exclusions.push(
+    ...(meta.exclusions || []).map((e) => ({
+      ...e,
+      note: fitNote(e.note || "", MAX_EXCLUSION_NOTE_CHARS),
+    })),
   );
   syncChrome();
   renderSource();
@@ -995,6 +1250,7 @@ function capturePersonal() {
     boardMode,
     active,
     nextPick,
+    nextExclusion,
     sources: sources.map((s) => ({
       key: s.key,
       name: s.name,
@@ -1004,17 +1260,21 @@ function capturePersonal() {
       dirtyBlob: s.dirtyBlob,
     })),
     picks: picks.map((p) => ({ ...p })),
+    exclusions: exclusions.map((e) => ({ ...e })),
   };
 }
 function restorePersonal(snap) {
   revokeAllSources();
   sources.length = 0;
   picks.length = 0;
+  exclusions.length = 0;
   boardMode = snap.boardMode;
   active = snap.active;
   nextPick = snap.nextPick;
+  nextExclusion = snap.nextExclusion ?? 1;
   sources.push(...snap.sources);
   picks.push(...snap.picks);
+  exclusions.push(...(snap.exclusions || []));
   syncChrome();
   renderSource();
   renderPicks();
@@ -1028,7 +1288,9 @@ async function initDemo({ withExamples = true, keepSourcesAlive = false } = {}) 
     sources.length = 0;
   }
   picks.length = 0;
+  exclusions.length = 0;
   nextPick = 1;
+  nextExclusion = 1;
   active = 0;
   const loaded = await Promise.all(
     samples.map(async (s) => ({ name: s.name, img: await imageFrom(s.src) })),
@@ -1053,11 +1315,18 @@ async function bootstrap() {
         meta = applyNewerStash(meta);
         boardMode = "personal";
         nextPick = meta.nextPick || 1;
+        nextExclusion = meta.nextExclusion || 1;
         active = meta.active || 0;
         picks.push(
           ...meta.picks.map((p) => ({
             ...p,
             note: fitNote(p.note || ""),
+          })),
+        );
+        exclusions.push(
+          ...(meta.exclusions || []).map((e) => ({
+            ...e,
+            note: fitNote(e.note || "", MAX_EXCLUSION_NOTE_CHARS),
           })),
         );
         syncChrome();
@@ -1073,6 +1342,7 @@ async function bootstrap() {
     revokeAllSources();
     sources.length = 0;
     picks.length = 0;
+    exclusions.length = 0;
     try {
       await initDemo();
     } catch {
@@ -1134,6 +1404,20 @@ function validateBackupBoard(board) {
     if (p.source < 0 || p.source >= board.sources.length)
       throw new Error("Backup pick references a missing source.");
   }
+  if (board.exclusions != null) {
+    if (!Array.isArray(board.exclusions))
+      throw new Error("Backup has invalid exclusions.");
+    for (const ex of board.exclusions) {
+      if (
+        typeof ex.source !== "number" ||
+        typeof ex.id !== "number" ||
+        [ex.x, ex.y, ex.w, ex.h].some((n) => typeof n !== "number")
+      )
+        throw new Error("Backup has an invalid exclusion.");
+      if (ex.source < 0 || ex.source >= board.sources.length)
+        throw new Error("Backup exclusion references a missing source.");
+    }
+  }
   return board;
 }
 function parseBackupFile(text) {
@@ -1149,12 +1433,15 @@ function parseBackupFile(text) {
 }
 async function buildBackupPayload() {
   syncNotesFromDom();
+  syncExclusionNotesFromDom();
   const board = {
     v: 1,
     active,
     nextPick,
+    nextExclusion,
     sources: [],
     picks: picks.map(serializePick),
+    exclusions: exclusions.map(serializeExclusion),
   };
   for (const s of sources) {
     let blob = s.blob;
@@ -1197,13 +1484,21 @@ async function applyBackupBoard(board) {
   revokeAllSources();
   sources.length = 0;
   picks.length = 0;
+  exclusions.length = 0;
   sources.push(...loadedSources);
   active = sources.length
     ? Math.min(board.active ?? 0, sources.length - 1)
     : 0;
   nextPick = board.nextPick || 1;
+  nextExclusion = board.nextExclusion || 1;
   picks.push(
     ...board.picks.map((p) => ({ ...p, note: fitNote(p.note || "") })),
+  );
+  exclusions.push(
+    ...(board.exclusions || []).map((e) => ({
+      ...e,
+      note: fitNote(e.note || "", MAX_EXCLUSION_NOTE_CHARS),
+    })),
   );
   boardMode = "personal";
   cancelDrag();
@@ -1290,6 +1585,10 @@ $("copy-ai-prompt")?.addEventListener("click", () => {
     );
 });
 $("undo-remove")?.addEventListener("click", undoRemove);
+$("stage-mode-reference")?.addEventListener("click", () =>
+  setStageMode("reference"),
+);
+$("stage-mode-ignore")?.addEventListener("click", () => setStageMode("ignore"));
 $("export-backup")?.addEventListener("click", exportBackupFile);
 $("import-backup")?.addEventListener("change", (e) => {
   const file = e.target.files?.[0];
@@ -1316,7 +1615,9 @@ $("new-board").onclick = async () => {
   revokeAllSources();
   sources.length = 0;
   picks.length = 0;
+  exclusions.length = 0;
   nextPick = 1;
+  nextExclusion = 1;
   active = 0;
   boardMode = "personal";
   cancelDrag();
@@ -1539,7 +1840,18 @@ async function runScreenCaptureFlow() {
   const btnStart = $("capture-start");
   const btnGrab = $("capture-grab");
   const btnCancel = $("capture-cancel");
-  if (!dialog || !window.CherryScreenCapture) return;
+  if (!dialog || !preview || !msg || !btnStart || !btnGrab || !btnCancel) {
+    status("Screen capture UI is not available. Reload the page.");
+    return;
+  }
+  if (!window.CherryScreenCapture) {
+    status("Screen capture module did not load. Reload the page.");
+    return;
+  }
+  if (!window.CherryModal) {
+    status("Dialog helper did not load. Reload the page.");
+    return;
+  }
   if (!CherryScreenCapture.isSupported()) {
     status(
       "Screen capture is not supported here. Use Upload image or Paste screenshot instead.",
@@ -1608,7 +1920,7 @@ document.querySelector("[data-empty-upload]")?.addEventListener("change", (e) =>
   if (files?.length) void importFiles([...files]);
   if (input) input.value = "";
 });
-document.addEventListener("DOMContentLoaded", () => {
+function bindEditorModals() {
   if (!window.CherryModal) return;
   for (const id of [
     "demo-video-dialog",
@@ -1620,5 +1932,6 @@ document.addEventListener("DOMContentLoaded", () => {
     const el = $(id);
     if (el) CherryModal.bind(el);
   }
-});
+}
+bindEditorModals();
 bootstrap();

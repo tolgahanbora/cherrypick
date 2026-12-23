@@ -82,6 +82,7 @@
     <script defer src="/js/workspace-bar.js"></script>
     <script defer src="/js/mcp-sync.js"></script>
     <script defer src="/onboarding.js"></script>
+    <script defer src="/js/modal.js"></script>
     <script defer src="/app.js"></script>
     <script defer src="/js/site-nav.js"></script>
     <script defer src="/js/demo-video.js"></script>
@@ -274,7 +275,8 @@
                   i
                 </button>
                 <div class="info-panel" role="tooltip" tabindex="-1" hidden>
-                  Add screenshots, then select the details you want to reference.
+                  Add screenshots, pick what to reference, or switch to Ignore to
+                  mark chrome the AI should not copy.
                 </div>
               </span>
             </h2>
@@ -287,9 +289,33 @@
               <div id="draft" hidden></div>
             </div>
           </div>
-          <div class="footer">
-            <span>Drag across the image to pick a region.</span
-            ><button id="manual">Pick by coordinates</button>
+          <div class="footer stage-footer">
+            <div
+              class="stage-mode"
+              role="group"
+              aria-label="Region drawing mode"
+            >
+              <button
+                type="button"
+                id="stage-mode-reference"
+                class="stage-mode-btn is-active"
+                aria-pressed="true"
+              >
+                Reference
+              </button>
+              <button
+                type="button"
+                id="stage-mode-ignore"
+                class="stage-mode-btn"
+                aria-pressed="false"
+              >
+                Ignore
+              </button>
+            </div>
+            <span id="stage-hint"
+              >Drag across the image to pick a region.</span
+            >
+            <button type="button" id="manual">Pick by coordinates</button>
           </div>
           <form id="coords" hidden>
             <fieldset>
@@ -340,10 +366,36 @@
             <span id="count"></span>
           </div>
           <div id="undo-toast" class="undo-toast" hidden role="status">
-            <span>Pick removed.</span>
+            <span id="undo-toast-msg">Pick removed.</span>
             <button type="button" id="undo-remove">Undo</button>
           </div>
           <div id="picks"></div>
+          <section
+            id="exclusions-block"
+            class="exclusions-block"
+            hidden
+            aria-labelledby="exclusions-heading"
+          >
+            <h2 class="label-row exclusions-head" id="exclusions-heading">
+              Ignored on screenshot
+              <span class="info-wrap">
+                <button
+                  type="button"
+                  class="info-btn"
+                  data-info
+                  aria-expanded="false"
+                  aria-label="About ignored regions"
+                >
+                  i
+                </button>
+                <div class="info-panel" role="tooltip" tabindex="-1" hidden>
+                  Applies to every reference from the active source. Mark nav,
+                  footers, or chrome the AI should not copy.
+                </div>
+              </span>
+            </h2>
+            <div id="exclusions"></div>
+          </section>
           <button id="new-board" class="new-board" type="button" hidden>
             New board
           </button>
@@ -393,6 +445,10 @@
               <label
                 ><input type="checkbox" id="ai-include-coords" />
                 Normalized crop coordinates</label
+              >
+              <label
+                ><input type="checkbox" id="ai-include-exclusions" checked />
+                Ignore regions</label
               >
             </fieldset>
             <button type="button" id="copy-ai-prompt">Copy AI prompt</button>

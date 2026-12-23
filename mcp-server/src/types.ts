@@ -65,12 +65,24 @@ export type CherrypickPick = {
   designTokens?: DesignTokens;
 };
 
+export type ExclusionRegion = {
+  id: number;
+  source: number;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  note?: string;
+};
+
 export type CherrypickBoard = {
   v: number;
   active?: number;
   nextPick?: number;
+  nextExclusion?: number;
   sources: CherrypickSource[];
   picks: CherrypickPick[];
+  exclusions?: ExclusionRegion[];
 };
 
 export type CherrypickFile = {
@@ -100,4 +112,5 @@ export type DesignBriefOptions = {
   includeAnnotations?: boolean;
   includeDesignTokens?: boolean;
   includeDimensions?: boolean;
+  includeExclusions?: boolean;
 };

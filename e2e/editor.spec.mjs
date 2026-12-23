@@ -26,6 +26,18 @@ test.describe("Reference editor", () => {
     );
   });
 
+  test("ignore drawing mode is available on the stage", async ({ page }) => {
+    await startPersonalBoard(page);
+    await page.locator("#stage-mode-ignore").click();
+    await expect(page.locator("#stage-mode-ignore")).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await expect(page.locator("#stage-hint")).toContainText(/should not copy/i);
+    await expect(page.locator("#exclusions-block")).toBeVisible();
+    await expect(page.locator("#manual")).toBeHidden();
+  });
+
   test("AI prompt and PNG export", async ({ page }) => {
     await startPersonalBoard(page);
     await page.locator("#manual").click();

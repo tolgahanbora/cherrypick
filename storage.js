@@ -107,14 +107,18 @@ const CherryStorage = (() => {
           archivedAt: null,
           active: 0,
           nextPick: 1,
+          nextExclusion: 1,
           sources: [],
           picks: [],
+          exclusions: [],
         };
         if (boardMeta && boardMeta.v === 1) {
           board.active = boardMeta.active ?? 0;
           board.nextPick = boardMeta.nextPick ?? 1;
+          board.nextExclusion = boardMeta.nextExclusion ?? 1;
           board.sources = boardMeta.sources || [];
           board.picks = boardMeta.picks || [];
+          board.exclusions = boardMeta.exclusions || [];
           board.createdAt = boardMeta.savedAt || now;
           board.updatedAt = boardMeta.savedAt || now;
         }
@@ -172,8 +176,10 @@ const CherryStorage = (() => {
       savedAt: board.updatedAt,
       active: board.active,
       nextPick: board.nextPick,
+      nextExclusion: board.nextExclusion ?? 1,
       sources: board.sources,
       picks: board.picks,
+      exclusions: board.exclusions ?? [],
     };
   }
 
@@ -220,8 +226,10 @@ const CherryStorage = (() => {
     }
     board.active = meta.active;
     board.nextPick = meta.nextPick;
+    board.nextExclusion = meta.nextExclusion ?? board.nextExclusion ?? 1;
     board.sources = meta.sources;
     board.picks = meta.picks;
+    board.exclusions = meta.exclusions ?? [];
     board.updatedAt = Date.now();
     const project = await storeGet(db, PROJECTS, board.projectId);
     if (project) {
@@ -251,8 +259,10 @@ const CherryStorage = (() => {
     const keys = board.sources.map((s) => s.key);
     board.sources = [];
     board.picks = [];
+    board.exclusions = [];
     board.active = 0;
     board.nextPick = 1;
+    board.nextExclusion = 1;
     board.updatedAt = Date.now();
     const tx = db.transaction([BOARDS, BLOBS], "readwrite");
     for (const key of keys) tx.objectStore(BLOBS).delete(key);
@@ -413,8 +423,10 @@ const CherryStorage = (() => {
       archivedAt: null,
       active: 0,
       nextPick: 1,
+      nextExclusion: 1,
       sources: [],
       picks: [],
+      exclusions: [],
     };
     project.boardIds = [board.id];
     const db = await open();
@@ -449,8 +461,10 @@ const CherryStorage = (() => {
       archivedAt: null,
       active: 0,
       nextPick: 1,
+      nextExclusion: 1,
       sources: [],
       picks: [],
+      exclusions: [],
     };
     await saveBoardRecord(board);
     return board;
@@ -505,8 +519,10 @@ const CherryStorage = (() => {
       archivedAt: oldBoard.archivedAt,
       active: oldBoard.active ?? 0,
       nextPick: oldBoard.nextPick ?? 1,
+      nextExclusion: oldBoard.nextExclusion ?? 1,
       sources,
       picks: (oldBoard.picks || []).map((p) => ({ ...p })),
+      exclusions: (oldBoard.exclusions || []).map((e) => ({ ...e })),
     };
     const db2 = await open();
     const tx = db2.transaction([BOARDS, BLOBS, PROJECTS], "readwrite");

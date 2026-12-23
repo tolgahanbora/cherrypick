@@ -68,7 +68,7 @@
 | Step | What you do |
 | --- | --- |
 | **Capture** | Import screenshots, paste images, use native screen capture, or capture webpage regions with [Cherrypick Capture](https://chromewebstore.google.com/detail/ngjfjfeeigljikffpkfglpfndknmhfni). |
-| **Pick** | Select specific components and meaningful visual details on each source. |
+| **Pick** | Select specific components and meaningful visual details on each source; use **Ignore** to mark nav, footers, or chrome the AI should not copy. |
 | **Annotate** | Add notes, arrows, highlights, markers, and locally extracted design tokens. |
 | **Build** | Copy a structured prompt, export a visual board, or connect a coding agent through MCP. |
 
@@ -78,6 +78,7 @@
 | --- | --- |
 | Reference boards | Combine visual references into a structured brief |
 | Screenshot annotations | Communicate precise implementation details |
+| Ignore regions | Mark parts of a source screenshot agents should not implement; masked in MCP pick images |
 | Design tokens | Extract palettes and useful measurements (local processing) |
 | AI-ready prompts | Turn visual decisions into structured instructions |
 | Projects | Organize multiple boards per product |

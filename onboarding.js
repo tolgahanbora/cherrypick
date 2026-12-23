@@ -6,7 +6,7 @@ const CherryOnboarding = (() => {
     {
       id: 1,
       title: "Pick a detail",
-      text: "Pick a detail you like. Drag a box around it.",
+      text: "Drag a box around what you want the AI to match. Use Ignore mode below the image to mark nav, footers, or other chrome it should not copy.",
       anchor: () => document.getElementById("stage"),
     },
     {

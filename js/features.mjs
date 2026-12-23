@@ -15,6 +15,14 @@ import {
   extractColorsFromImageData,
   sampleImageDataToCanvas,
 } from "/lib/color-quantize.mjs";
+import {
+  normalizeExclusions,
+  exclusionsForSource,
+  exclusionBriefLines,
+  sourceHasExclusions,
+  MAX_EXCLUSIONS_PER_SOURCE,
+  MAX_EXCLUSIONS_TOTAL,
+} from "/lib/exclusions.mjs";
 
 window.CherryLib = {
   ANNOTATION_LAYER_VERSION,
@@ -28,6 +36,12 @@ window.CherryLib = {
   tokensToJson,
   extractColorsFromImageData,
   sampleImageDataToCanvas,
+  normalizeExclusions,
+  exclusionsForSource,
+  exclusionBriefLines,
+  sourceHasExclusions,
+  MAX_EXCLUSIONS_PER_SOURCE,
+  MAX_EXCLUSIONS_TOTAL,
 };
 
 window.dispatchEvent(new Event("cherry-lib-ready"));
