@@ -22,7 +22,6 @@
     <script type="module" src="/js/analytics.mjs"></script>
   </head>
   <body class="projects-page">
-    <a class="skip-link" href="#projects-main">Skip to project library</a>
     <header class="site-header">
   <a class="brand" href="/"
     ><span class="cherries" aria-hidden="true">🍒</span>cherrypick</a
@@ -146,28 +145,53 @@
         Organize reference boards and comparisons by project. Everything stays on this device.
       </p>
       <div class="projects-toolbar" role="search">
-        <label class="projects-field">
-          <span class="projects-field-label">Search</span>
-          <input type="search" id="project-search" placeholder="Name, tag, or description" />
-        </label>
-        <label class="projects-field">
-          <span class="projects-field-label">Sort</span>
-          <select id="project-sort" aria-label="Sort projects">
-          <option value="updated">Last edited</option>
-          <option value="created">Created</option>
-          <option value="name">Name</option>
-        </select>
-        </label>
-        <div class="cp-segmented" role="group" aria-label="Layout">
-          <button type="button" id="view-grid" aria-pressed="true">Grid</button>
-          <button type="button" id="view-list" aria-pressed="false">List</button>
+        <div class="projects-toolbar-filters">
+          <label class="projects-field projects-field--grow">
+            <span class="projects-field-label">Search</span>
+            <input
+              type="search"
+              class="projects-input"
+              id="project-search"
+              placeholder="Name, tag, or description"
+              autocomplete="off"
+            />
+          </label>
+          <label class="projects-field">
+            <span class="projects-field-label">Sort</span>
+            <span class="projects-select-wrap">
+              <select class="projects-select" id="project-sort" aria-label="Sort projects">
+                <option value="updated">Last edited</option>
+                <option value="created">Created</option>
+                <option value="name">Name</option>
+              </select>
+            </span>
+          </label>
+          <label class="projects-archived">
+            <input type="checkbox" id="show-archived" />
+            <span>Show archived</span>
+          </label>
         </div>
-        <button type="button" id="new-project" class="cp-btn cp-btn-primary">New project</button>
-        <label class="btn-like"
-          >Import project<input type="file" id="import-project" accept=".cherrypick-project,application/json" hidden /></label
-        >
-        <button type="button" id="from-template">From template</button>
-        <label><input type="checkbox" id="show-archived" /> Archived</label>
+        <div class="projects-toolbar-actions">
+          <div class="cp-segmented" role="group" aria-label="Layout">
+            <button type="button" id="view-grid" aria-pressed="true">Grid</button>
+            <button type="button" id="view-list" aria-pressed="false">List</button>
+          </div>
+          <button type="button" id="new-project" class="cp-btn cp-btn-primary">
+            New project
+          </button>
+          <label class="cp-btn cp-btn-secondary btn-like">
+            Import project
+            <input
+              type="file"
+              id="import-project"
+              accept=".cherrypick-project,application/json"
+              hidden
+            />
+          </label>
+          <button type="button" id="from-template" class="cp-btn cp-btn-ghost">
+            From template
+          </button>
+        </div>
       </div>
       <div id="project-list" class="projects-grid" aria-live="polite"></div>
       <p id="projects-status" role="status"></p>
@@ -193,29 +217,6 @@
     <a href="/guides/browser-extension/">Extension guide</a>
     <a href="/guides/connect-cherrypick-to-mcp/">Connect MCP</a>
   </nav>
-  <div class="promo-badges" aria-label="Launch and install">
-    <a
-      href="https://chromewebstore.google.com/detail/ngjfjfeeigljikffpkfglpfndknmhfni"
-      rel="noopener noreferrer"
-      target="_blank"
-      data-analytics-install-source="footer"
-      ><img
-        src="/docs/assets/readme/chrome-web-store-badge.png"
-        alt="Get Cherrypick Capture on the Chrome Web Store"
-        height="54"
-    /></a>
-    <a
-      class="product-hunt-badge"
-      href="https://www.producthunt.com/products/cherrypick-2?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-cherrypick-4"
-      target="_blank"
-      rel="noopener noreferrer"
-      ><img
-        src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1376805&amp;theme=light&amp;t=1797947447993"
-        alt="Cherrypick on Product Hunt"
-        width="250"
-        height="54"
-    /></a>
-  </div>
   <p class="site-footer-creator">
     <a href="https://tolgahanbora.com">Tolgahan Bora</a>
     <span class="site-meta-sep" aria-hidden="true">·</span>

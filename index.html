@@ -259,8 +259,8 @@
           </button>
         </div>
       </div>
-      <div class="editor-stack">
       <div class="layout">
+        <div class="board-column">
         <section class="workspace" aria-label="Reference images">
           <div class="toolbar">
             <h2 class="label-row">
@@ -328,6 +328,175 @@
             </fieldset>
           </form>
         </section>
+
+        <p id="status" role="status" aria-live="polite"></p>
+          <section class="site-workflows site-workflows-tight board-panel" id="workflows" aria-labelledby="workflows-heading">
+          <h2 id="workflows-heading">Extension, backups &amp; AI agents</h2>
+          <p class="workflows-lead">
+            The board above is the full app: upload or paste images here without
+            installing anything. The browser extension and MCP server are
+            <strong>optional</strong> — use them when you want faster captures or
+            agent access to exported backups. Copy AI prompt does not need an AI API
+            key. Details also live in the
+            <a href="/guides/mcp-setup/">MCP setup guide</a> and
+            <a
+              href="https://github.com/tolgahanbora/cherrypick"
+              rel="noopener noreferrer"
+              >GitHub repo</a
+            >.
+          </p>
+          <div class="workflow-grid">
+            <article class="workflow-card">
+              <h3>Web app</h3>
+              <p>
+                Use Cherrypick directly in your browser — upload, paste, or capture
+                screen, then export PNG or AI prompt. Data stays in IndexedDB on this
+                device.
+              </p>
+              <p class="workflow-note">
+                No install required. <a href="/projects/">Projects</a> and
+                <a href="/compare/">Compare</a> are on the same site.
+              </p>
+            </article>
+            <article class="workflow-card">
+              <h3>Browser extension</h3>
+              <p>
+                Capture visual references directly from any webpage with the
+                optional Cherrypick Capture browser extension. Send a region PNG to
+                this board — not required for uploads, paste, or screen capture
+                here.
+              </p>
+              <div class="chrome-cta-row">
+                <a
+                  class="chrome-cta"
+                  href="https://chromewebstore.google.com/detail/ngjfjfeeigljikffpkfglpfndknmhfni"
+                  rel="noopener noreferrer"
+                  target="_blank"
+                  data-analytics-install-source="homepage"
+                  aria-label="Add Cherrypick Capture to Chrome"
+                  ><img
+                    class="chrome-cta__icon"
+                    src="/icons/chrome-browser.svg"
+                    width="18"
+                    height="18"
+                    alt=""
+                  />Add to Chrome</a
+                >
+                <a class="workflow-link" href="/guides/browser-extension/"
+                  >Installation guide</a
+                >
+              </div>
+              <ol class="workflow-steps">
+                <li>Install and pin Cherrypick Capture.</li>
+                <li>On a webpage → <strong>Capture region</strong>.</li>
+                <li>Confirm import on your board — existing picks stay.</li>
+              </ol>
+            </article>
+            <article class="workflow-card">
+              <h3>MCP server</h3>
+              <p>
+                Connect coding agents to <strong>exported</strong> backups — not live
+                browser storage. Optional loopback sync is experimental.
+              </p>
+              <p><code>npx -y cherrypick-mcp@1.0.0-beta.2</code></p>
+              <p class="workflow-note">
+                Set <code>CHERRYPICK_BACKUP_DIR</code> to your backup folder. Install
+                from npm with <code>npx</code> (manual build from repo is optional).
+              </p>
+              <a class="workflow-link" href="/guides/mcp-setup/"
+                >MCP setup (Cursor, Claude, Codex)</a
+              >
+            </article>
+          </div>
+        </section>
+        <section
+          class="site-workflows explore-section"
+          aria-labelledby="explore-tools-heading"
+        >
+          <h2 id="explore-tools-heading">Explore Cherrypick tools</h2>
+          <div class="explore-grid">
+            <article class="explore-card">
+              <h3>Screenshot Annotator</h3>
+              <p>
+                Select useful regions from screenshots and attach clear
+                instructions.
+              </p>
+              <a href="/tools/screenshot-annotator/">Screenshot Annotator →</a>
+            </article>
+            <article class="explore-card">
+              <h3>Visual Design Brief</h3>
+              <p>
+                Combine selected details from different designs into one visual
+                brief.
+              </p>
+              <a href="/tools/visual-design-brief/">Visual Design Brief →</a>
+            </article>
+            <article class="explore-card">
+              <h3>AI Design Prompt</h3>
+              <p>
+                Turn visual references and notes into structured AI coding
+                instructions.
+              </p>
+              <a href="/tools/ai-design-prompt/">AI Design Prompt →</a>
+            </article>
+          </div>
+        </section>
+        <section
+          class="site-workflows explore-section"
+          aria-labelledby="guides-heading"
+        >
+          <h2 id="guides-heading">Guides &amp; tutorials</h2>
+          <div class="guides-with-promo">
+            <div class="explore-grid explore-grid--guides">
+              <article class="explore-card">
+                <h3>Visual references with Cursor</h3>
+                <p>
+                  Export boards and prompts, or connect MCP backups to your agent.
+                </p>
+                <a href="/guides/visual-references-for-cursor/">Read the guide →</a>
+              </article>
+              <article class="explore-card">
+                <h3>MCP setup</h3>
+                <p>Install the read-only Cherrypick MCP server for coding agents.</p>
+                <a href="/guides/mcp-setup/">MCP setup →</a>
+              </article>
+            </div>
+            <div class="promo-badges board-promo guides-promo" aria-label="Launch and install">
+              <a
+                href="https://chromewebstore.google.com/detail/ngjfjfeeigljikffpkfglpfndknmhfni"
+                rel="noopener noreferrer"
+                target="_blank"
+                data-analytics-install-source="homepage"
+                ><img
+                  src="/docs/assets/readme/chrome-web-store-badge.png"
+                  alt="Get Cherrypick Capture on the Chrome Web Store"
+                  height="54"
+              /></a>
+              <a
+                class="product-hunt-badge"
+                href="https://www.producthunt.com/products/cherrypick-2?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-cherrypick-4"
+                target="_blank"
+                rel="noopener noreferrer"
+                ><img
+                  src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1376805&amp;theme=light&amp;t=1797947447993"
+                  alt="Cherrypick — Turn visual references into AI-ready design instructions | Product Hunt"
+                  width="250"
+                  height="54"
+              /></a>
+            </div>
+          </div>
+        </section>
+        <p class="site-support">
+          Cherrypick is open source.
+          <a
+            href="https://github.com/tolgahanbora/cherrypick"
+            rel="noopener noreferrer"
+            >Star it on GitHub</a
+          >
+          to hear about new features and improvements.
+        </p>
+
+        </div>
         <aside>
           <div class="asidehead">
             <span class="local-wrap">
@@ -479,171 +648,6 @@
           </div>
         </aside>
       </div>
-      <p id="status" role="status" aria-live="polite"></p>
-      <section class="site-workflows site-workflows-tight" id="workflows" aria-labelledby="workflows-heading">
-        <h2 id="workflows-heading">Extension, backups &amp; AI agents</h2>
-        <p class="workflows-lead">
-          The board above is the full app: upload or paste images here without
-          installing anything. The browser extension and MCP server are
-          <strong>optional</strong> — use them when you want faster captures or
-          agent access to exported backups. Copy AI prompt does not need an AI API
-          key. Details also live in the
-          <a href="/guides/mcp-setup/">MCP setup guide</a> and
-          <a
-            href="https://github.com/tolgahanbora/cherrypick"
-            rel="noopener noreferrer"
-            >GitHub repo</a
-          >.
-        </p>
-        <div class="workflow-grid">
-          <article class="workflow-card">
-            <h3>Web app</h3>
-            <p>
-              Use Cherrypick directly in your browser — upload, paste, or capture
-              screen, then export PNG or AI prompt. Data stays in IndexedDB on this
-              device.
-            </p>
-            <p class="workflow-note">
-              No install required. <a href="/projects/">Projects</a> and
-              <a href="/compare/">Compare</a> are on the same site.
-            </p>
-          </article>
-          <article class="workflow-card">
-            <h3>Browser extension</h3>
-            <p>
-              Capture visual references directly from any webpage with the
-              optional Cherrypick Capture browser extension. Send a region PNG to
-              this board — not required for uploads, paste, or screen capture
-              here.
-            </p>
-            <div class="chrome-cta-row">
-              <a
-                class="chrome-cta"
-                href="https://chromewebstore.google.com/detail/ngjfjfeeigljikffpkfglpfndknmhfni"
-                rel="noopener noreferrer"
-                target="_blank"
-                data-analytics-install-source="homepage"
-                aria-label="Add Cherrypick Capture to Chrome"
-                ><img
-                  class="chrome-cta__icon"
-                  src="/icons/chrome-browser.svg"
-                  width="18"
-                  height="18"
-                  alt=""
-                />Add to Chrome</a
-              >
-              <a class="workflow-link" href="/guides/browser-extension/"
-                >Installation guide</a
-              >
-            </div>
-            <ol class="workflow-steps">
-              <li>Install and pin Cherrypick Capture.</li>
-              <li>On a webpage → <strong>Capture region</strong>.</li>
-              <li>Confirm import on your board — existing picks stay.</li>
-            </ol>
-          </article>
-          <article class="workflow-card">
-            <h3>MCP server</h3>
-            <p>
-              Connect coding agents to <strong>exported</strong> backups — not live
-              browser storage. Optional loopback sync is experimental.
-            </p>
-            <p><code>npx -y cherrypick-mcp@1.0.0-beta.2</code></p>
-            <p class="workflow-note">
-              Set <code>CHERRYPICK_BACKUP_DIR</code> to your backup folder. Install
-              from npm with <code>npx</code> (manual build from repo is optional).
-            </p>
-            <a class="workflow-link" href="/guides/mcp-setup/"
-              >MCP setup (Cursor, Claude, Codex)</a
-            >
-          </article>
-        </div>
-      </section>
-      <section
-        class="site-workflows explore-section"
-        aria-labelledby="explore-tools-heading"
-      >
-        <h2 id="explore-tools-heading">Explore Cherrypick tools</h2>
-        <div class="explore-grid">
-          <article class="explore-card">
-            <h3>Screenshot Annotator</h3>
-            <p>
-              Select useful regions from screenshots and attach clear
-              instructions.
-            </p>
-            <a href="/tools/screenshot-annotator/">Screenshot Annotator →</a>
-          </article>
-          <article class="explore-card">
-            <h3>Visual Design Brief</h3>
-            <p>
-              Combine selected details from different designs into one visual
-              brief.
-            </p>
-            <a href="/tools/visual-design-brief/">Visual Design Brief →</a>
-          </article>
-          <article class="explore-card">
-            <h3>AI Design Prompt</h3>
-            <p>
-              Turn visual references and notes into structured AI coding
-              instructions.
-            </p>
-            <a href="/tools/ai-design-prompt/">AI Design Prompt →</a>
-          </article>
-        </div>
-      </section>
-      <section
-        class="site-workflows explore-section"
-        aria-labelledby="guides-heading"
-      >
-        <h2 id="guides-heading">Guides &amp; tutorials</h2>
-        <div class="explore-grid">
-          <article class="explore-card">
-            <h3>Visual references with Cursor</h3>
-            <p>
-              Export boards and prompts, or connect MCP backups to your agent.
-            </p>
-            <a href="/guides/visual-references-for-cursor/">Read the guide →</a>
-          </article>
-          <article class="explore-card">
-            <h3>MCP setup</h3>
-            <p>Install the read-only Cherrypick MCP server for coding agents.</p>
-            <a href="/guides/mcp-setup/">MCP setup →</a>
-          </article>
-        </div>
-      </section>
-      </div>
-      <p class="site-support">
-        Cherrypick is open source.
-        <a
-          href="https://github.com/tolgahanbora/cherrypick"
-          rel="noopener noreferrer"
-          >Star it on GitHub</a
-        >
-        to hear about new features and improvements.
-      </p>
-      <div class="promo-badges" aria-label="Launch and install">
-        <a
-          href="https://chromewebstore.google.com/detail/ngjfjfeeigljikffpkfglpfndknmhfni"
-          rel="noopener noreferrer"
-          target="_blank"
-          data-analytics-install-source="homepage"
-          ><img
-            src="/docs/assets/readme/chrome-web-store-badge.png"
-            alt="Get Cherrypick Capture on the Chrome Web Store"
-            height="54"
-        /></a>
-        <a
-          class="product-hunt-badge"
-          href="https://www.producthunt.com/products/cherrypick-2?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-cherrypick-4"
-          target="_blank"
-          rel="noopener noreferrer"
-          ><img
-            src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1376805&amp;theme=light&amp;t=1797947447993"
-            alt="Cherrypick — Turn visual references into AI-ready design instructions | Product Hunt"
-            width="250"
-            height="54"
-        /></a>
-      </div>
       <footer class="site-meta site-footer-global" aria-label="Site footer">
   <nav class="site-footer-links" aria-label="Apps and tools">
     <a href="/">Reference board</a>
@@ -665,29 +669,6 @@
     <a href="/guides/browser-extension/">Extension guide</a>
     <a href="/guides/connect-cherrypick-to-mcp/">Connect MCP</a>
   </nav>
-  <div class="promo-badges" aria-label="Launch and install">
-    <a
-      href="https://chromewebstore.google.com/detail/ngjfjfeeigljikffpkfglpfndknmhfni"
-      rel="noopener noreferrer"
-      target="_blank"
-      data-analytics-install-source="footer"
-      ><img
-        src="/docs/assets/readme/chrome-web-store-badge.png"
-        alt="Get Cherrypick Capture on the Chrome Web Store"
-        height="54"
-    /></a>
-    <a
-      class="product-hunt-badge"
-      href="https://www.producthunt.com/products/cherrypick-2?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-cherrypick-4"
-      target="_blank"
-      rel="noopener noreferrer"
-      ><img
-        src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1376805&amp;theme=light&amp;t=1797947447993"
-        alt="Cherrypick on Product Hunt"
-        width="250"
-        height="54"
-    /></a>
-  </div>
   <p class="site-footer-creator">
     <a href="https://tolgahanbora.com">Tolgahan Bora</a>
     <span class="site-meta-sep" aria-hidden="true">·</span>

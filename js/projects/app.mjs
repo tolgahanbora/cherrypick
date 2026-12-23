@@ -120,7 +120,7 @@ async function render() {
     };
     const compare = document.createElement("a");
     compare.href = "/compare/";
-    compare.className = "cp-btn";
+    compare.className = "cp-btn cp-btn-secondary";
     compare.textContent = "Compare";
     compare.onclick = async (e) => {
       e.preventDefault();
@@ -154,7 +154,7 @@ async function render() {
     };
     secondary.append(dup, exp);
     const danger = document.createElement("div");
-    danger.className = "project-card-danger";
+    danger.className = "project-card-row project-card-row--danger";
     const arch = document.createElement("button");
     arch.type = "button";
     arch.className = "cp-btn cp-btn-ghost";
@@ -174,15 +174,22 @@ async function render() {
       await render();
     };
     danger.append(arch, del);
-    const actions = document.createElement("div");
-    actions.className = "project-card-actions";
-    actions.append(primary, compare, secondary, danger);
-    card.append(thumbWrap, h, meta, actions);
+    const primaryRow = document.createElement("div");
+    primaryRow.className = "project-card-row project-card-row--primary";
+    primaryRow.append(primary, compare);
+    secondary.className = "project-card-row";
+    const actions = document.createElement("footer");
+    actions.className = "project-card-footer";
+    actions.append(primaryRow, secondary, danger);
+    const body = document.createElement("div");
+    body.className = "project-card-body";
+    body.append(h, meta);
+    card.append(thumbWrap, body, actions);
     if (p.description) {
       const d = document.createElement("p");
       d.className = "project-desc";
       d.textContent = p.description;
-      card.insertBefore(d, meta);
+      body.insertBefore(d, meta);
     }
     listEl.append(card);
   }
