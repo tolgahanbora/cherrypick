@@ -28,72 +28,104 @@ html.board-returning .site-support {
   display: none !important;
 }
 
-/* Personal workspace: one card = project switches + board actions */
-#workspace-bar:not([hidden]) {
-  margin-bottom: 0;
-  border-bottom: 0;
-  border-bottom-left-radius: 0;
-  border-bottom-right-radius: 0;
-}
-
-#workspace-bar:not([hidden]) + #editor #board-hero {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 8px 12px;
-  margin: 0 0 14px;
-  padding: 10px 16px 12px;
+/* Personal workspace — single command card (title + switches + actions) */
+.workspace-command:has(#workspace-bar:not([hidden])) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "title meta"
+    "switches meta"
+    "actions actions";
+  gap: 12px 20px;
+  align-items: end;
+  margin: 0 0 16px;
+  padding: 14px 16px 16px;
   border: 1px solid var(--cp-border-subtle, #e8e7e0);
-  border-top: 0;
-  border-radius: 0 0 var(--cp-radius-md, 12px) var(--cp-radius-md, 12px);
+  border-radius: var(--cp-radius-md, 12px);
   background: var(--cp-surface, #fffefb);
 }
 
-#workspace-bar:not([hidden]) + #editor #board-hero > div:first-child {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
+.workspace-command:has(#workspace-bar:not([hidden])) #workspace-bar {
+  display: contents;
 }
 
-#workspace-bar:not([hidden]) + #editor #board-hero .heading-actions {
+.workspace-command:has(#workspace-bar:not([hidden])) #editor.heading {
+  display: contents;
+}
+
+.workspace-command:has(#workspace-bar:not([hidden])) #board-hero {
+  display: contents;
+}
+
+.workspace-command:has(#workspace-bar:not([hidden])) #board-steps {
+  grid-column: 1 / -1;
+  margin-top: 4px;
+}
+
+.workspace-command:has(#workspace-bar:not([hidden])) #board-hero > div:first-child {
+  display: contents;
+}
+
+.workspace-command:has(#workspace-bar:not([hidden])) #board-hero .hero-sub,
+.workspace-command:has(#workspace-bar:not([hidden])) #board-hero .hero-drop-hint,
+.workspace-command:has(#workspace-bar:not([hidden])) #board-hero #try-sample,
+.workspace-command:has(#workspace-bar:not([hidden])) #board-hero .site-proof-row--hero {
+  display: none !important;
+}
+
+.workspace-command:has(#workspace-bar:not([hidden])) #board-hero h1 {
+  grid-area: title;
+  align-self: center;
+  margin: 0;
+  font-size: clamp(1.2rem, 2.4vw, 1.55rem);
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+}
+
+.workspace-command:has(#workspace-bar:not([hidden])) .workspace-bar-main {
+  grid-area: switches;
+}
+
+.workspace-command:has(#workspace-bar:not([hidden])) .workspace-bar-actions {
+  grid-area: meta;
+  align-self: start;
+  justify-self: end;
+  padding-top: 2px;
+}
+
+.workspace-command:has(#workspace-bar:not([hidden])) #board-hero .heading-actions {
+  grid-area: actions;
   flex-direction: row;
   flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
-  width: auto;
+  width: 100%;
   max-width: none;
-  gap: 8px;
+  gap: 8px 10px;
+  padding-top: 4px;
+  border-top: 1px solid var(--cp-border-subtle, #e8e7e0);
 }
 
-#workspace-bar:not([hidden]) + #editor #board-hero .heading-actions-group {
+.workspace-command:has(#workspace-bar:not([hidden])) #board-hero .heading-actions-group {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  grid-template-columns: unset;
 }
 
-#workspace-bar:not([hidden]) + #editor #board-hero .watch-demo {
+.workspace-command:has(#workspace-bar:not([hidden])) #board-hero .watch-demo {
   width: auto;
-  flex-shrink: 0;
 }
 
 html.board-returning
-  #workspace-bar:not([hidden])
-  + #editor
+  .workspace-command:has(#workspace-bar:not([hidden]))
   #board-hero
   .watch-demo {
   display: none;
 }
 
-html.board-returning #workspace-bar:not([hidden]) + #editor #board-hero {
-  padding-top: 6px;
+.workspace-command:has(#workspace-bar:not([hidden])) #workspace-bar,
+.workspace-command:has(#workspace-bar:not([hidden])) + .workspace-layout {
+  margin-top: 0;
 }
 
 #board-hero {
@@ -491,6 +523,31 @@ html.board-returning .board-shortcuts-fab {
   }
 }
 
+@media (max-width: 820px) {
+  .workspace-command:has(#workspace-bar:not([hidden])) {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "title"
+      "switches"
+      "meta"
+      "actions";
+  }
+
+  .workspace-command:has(#workspace-bar:not([hidden])) .workspace-bar-actions {
+    justify-self: start;
+  }
+
+  .workspace-command:has(#workspace-bar:not([hidden])) #board-hero .heading-actions {
+    justify-content: stretch;
+  }
+
+  .workspace-command:has(#workspace-bar:not([hidden])) #board-hero .heading-actions-group {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+  }
+}
+
 @media (max-width: 720px) {
   #board-hero {
     grid-template-columns: 1fr;
@@ -499,25 +556,10 @@ html.board-returning .board-shortcuts-fab {
   #board-steps {
     grid-template-columns: 1fr;
   }
-
-  #workspace-bar:not([hidden]) + #editor #board-hero {
-    justify-content: stretch;
-  }
-
-  #workspace-bar:not([hidden]) + #editor #board-hero .heading-actions {
-    width: 100%;
-    justify-content: stretch;
-  }
-
-  #workspace-bar:not([hidden]) + #editor #board-hero .heading-actions-group {
-    width: 100%;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-  }
 }
 
-@media (max-width: 560px) {
-  #workspace-bar:not([hidden]) + #editor #board-hero .heading-actions-group {
+@media (max-width: 480px) {
+  .workspace-command:has(#workspace-bar:not([hidden])) #board-hero .heading-actions-group {
     grid-template-columns: 1fr;
   }
 }

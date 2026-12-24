@@ -139,6 +139,14 @@ main {
   border-radius: 12px;
   background: var(--cp-surface, #fffefb);
 }
+
+.workspace-command:has(#workspace-bar:not([hidden])) .workspace-bar {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
 .workspace-bar-main {
   display: flex;
   flex-wrap: wrap;
@@ -169,7 +177,7 @@ main {
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: #7a7a72;
+  color: var(--cp-text-faint, #7a7a72);
 }
 .workspace-select-wrap {
   position: relative;
@@ -195,11 +203,11 @@ main {
   padding: 8px 34px 8px 12px;
   border: 1px solid var(--cp-border, #d6d6ce);
   border-radius: 8px;
-  background: #fff;
+  background: var(--cp-surface-raised, #fff);
   font: inherit;
   font-size: 14px;
   font-weight: 500;
-  color: #2a2926;
+  color: var(--cp-text, #2a2926);
   appearance: none;
   cursor: pointer;
   box-sizing: border-box;

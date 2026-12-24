@@ -368,10 +368,17 @@ html[data-theme="dark"] .workspace-bar-actions .link-btn {
 }
 
 html[data-theme="dark"] .workspace-bar,
-html[data-theme="dark"] #workspace-bar:not([hidden]) + #editor #board-hero {
+html[data-theme="dark"] .workspace-command:has(#workspace-bar:not([hidden])) {
   background: var(--cp-surface);
   border-color: var(--cp-border-subtle);
   color: var(--cp-text);
+}
+
+html[data-theme="dark"]
+  .workspace-command:has(#workspace-bar:not([hidden]))
+  #board-hero
+  .heading-actions {
+  border-top-color: var(--cp-border-subtle);
 }
 
 html[data-theme="dark"] .workspace-field-label,
