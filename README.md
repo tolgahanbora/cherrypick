@@ -5,6 +5,7 @@
 <h1 align="center">Cherrypick</h1>
 
 <p align="center">
+  
   Cherrypick turns screenshots and visual references into structured design context for AI coding agents.
   Select the parts of a design you want, annotate them, extract design tokens, compare implementations, and connect reference boards to coding agents through MCP.
 </p>
