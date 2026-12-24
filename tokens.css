@@ -223,6 +223,27 @@ html[data-theme="dark"] .site-nav.is-open {
   color: var(--cp-text);
 }
 
+html[data-theme="dark"] .nav-panel {
+  background: var(--cp-surface-raised);
+  border-color: var(--cp-border);
+}
+
+html[data-theme="dark"] .site-nav .nav-panel a:hover,
+html[data-theme="dark"] .site-nav .nav-panel a:focus-visible {
+  background: var(--cp-bg-muted);
+}
+
+html[data-theme="dark"] .nav-panel-label:not(:first-child) {
+  border-top-color: var(--cp-border-subtle);
+}
+
+html[data-theme="dark"] .site-nav > a.nav-app-link:hover,
+html[data-theme="dark"] .site-nav .nav-trigger:hover,
+html[data-theme="dark"] .site-nav .nav-trigger[aria-expanded="true"] {
+  background: var(--cp-bg-muted);
+  color: var(--cp-text);
+}
+
 html[data-theme="dark"] a {
   color: var(--cp-text-secondary);
 }

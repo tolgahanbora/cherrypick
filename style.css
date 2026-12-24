@@ -141,11 +141,17 @@ main {
 }
 
 .workspace-command:has(#workspace-bar:not([hidden])) .workspace-bar {
+  display: block;
   margin: 0;
-  padding: 0;
+  padding: 14px 16px 12px;
   border: 0;
   border-radius: 0;
   background: transparent;
+}
+
+.workspace-command:has(#workspace-bar:not([hidden])) .workspace-bar-actions {
+  border-top: 0;
+  padding-top: 0;
 }
 .workspace-bar-main {
   display: flex;

@@ -28,42 +28,74 @@ html.board-returning .site-support {
   display: none !important;
 }
 
-/* Personal workspace — single command card (title + switches + actions) */
+/* Personal workspace — single command card */
+.workspace-command__title {
+  display: none;
+}
+
 .workspace-command:has(#workspace-bar:not([hidden])) {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas:
-    "title meta"
-    "switches meta"
-    "actions actions";
-  gap: 12px 20px;
-  align-items: end;
   margin: 0 0 16px;
-  padding: 14px 16px 16px;
   border: 1px solid var(--cp-border-subtle, #e8e7e0);
   border-radius: var(--cp-radius-md, 12px);
   background: var(--cp-surface, #fffefb);
+  overflow: hidden;
 }
 
-.workspace-command:has(#workspace-bar:not([hidden])) #workspace-bar {
-  display: contents;
+.workspace-command:has(#workspace-bar:not([hidden])) .workspace-command__title {
+  display: block;
+  margin: 0 0 12px;
+  font-size: clamp(1.25rem, 2.2vw, 1.5rem);
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+}
+
+.workspace-command:has(#workspace-bar:not([hidden])) .workspace-command__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 16px;
+}
+
+.workspace-command:has(#workspace-bar:not([hidden])) .workspace-bar-main {
+  flex: 1 1 16rem;
+}
+
+.workspace-command:has(#workspace-bar:not([hidden])) .workspace-bar-actions {
+  flex: 0 1 auto;
+  gap: 6px;
+}
+
+.workspace-command:has(#workspace-bar:not([hidden])) .workspace-bar-actions .link-btn {
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 10px;
+  border-radius: var(--cp-radius-sm, 6px);
+  border: 1px solid var(--cp-border-subtle, #e4e2db);
+  background: var(--cp-bg-muted, #f3f2ec);
+  color: var(--cp-text-secondary, #42433d);
+}
+
+.workspace-command:has(#workspace-bar:not([hidden])) .workspace-bar-actions .link-btn:hover {
+  background: var(--cp-surface-hover, #f0eee7);
+  color: var(--cp-text, #20211e);
 }
 
 .workspace-command:has(#workspace-bar:not([hidden])) #editor.heading {
-  display: contents;
+  margin: 0;
 }
 
 .workspace-command:has(#workspace-bar:not([hidden])) #board-hero {
-  display: contents;
-}
-
-.workspace-command:has(#workspace-bar:not([hidden])) #board-steps {
-  grid-column: 1 / -1;
-  margin-top: 4px;
+  display: block;
+  margin: 0;
+  padding: 0 16px 14px;
+  border-top: 1px solid var(--cp-border-subtle, #e8e7e0);
+  background: transparent;
 }
 
 .workspace-command:has(#workspace-bar:not([hidden])) #board-hero > div:first-child {
-  display: contents;
+  display: none;
 }
 
 .workspace-command:has(#workspace-bar:not([hidden])) #board-hero .hero-sub,
@@ -73,28 +105,7 @@ html.board-returning .site-support {
   display: none !important;
 }
 
-.workspace-command:has(#workspace-bar:not([hidden])) #board-hero h1 {
-  grid-area: title;
-  align-self: center;
-  margin: 0;
-  font-size: clamp(1.2rem, 2.4vw, 1.55rem);
-  line-height: 1.15;
-  letter-spacing: -0.035em;
-}
-
-.workspace-command:has(#workspace-bar:not([hidden])) .workspace-bar-main {
-  grid-area: switches;
-}
-
-.workspace-command:has(#workspace-bar:not([hidden])) .workspace-bar-actions {
-  grid-area: meta;
-  align-self: start;
-  justify-self: end;
-  padding-top: 2px;
-}
-
 .workspace-command:has(#workspace-bar:not([hidden])) #board-hero .heading-actions {
-  grid-area: actions;
   flex-direction: row;
   flex-wrap: wrap;
   align-items: center;
@@ -102,8 +113,7 @@ html.board-returning .site-support {
   width: 100%;
   max-width: none;
   gap: 8px 10px;
-  padding-top: 4px;
-  border-top: 1px solid var(--cp-border-subtle, #e8e7e0);
+  margin: 0;
 }
 
 .workspace-command:has(#workspace-bar:not([hidden])) #board-hero .heading-actions-group {
@@ -123,7 +133,12 @@ html.board-returning
   display: none;
 }
 
-.workspace-command:has(#workspace-bar:not([hidden])) #workspace-bar,
+.workspace-command:has(#workspace-bar:not([hidden])) #board-steps {
+  margin: 0;
+  padding: 12px 16px 14px;
+  border-top: 1px solid var(--cp-border-subtle, #e8e7e0);
+}
+
 .workspace-command:has(#workspace-bar:not([hidden])) + .workspace-layout {
   margin-top: 0;
 }
@@ -524,17 +539,13 @@ html.board-returning .board-shortcuts-fab {
 }
 
 @media (max-width: 820px) {
-  .workspace-command:has(#workspace-bar:not([hidden])) {
-    grid-template-columns: 1fr;
-    grid-template-areas:
-      "title"
-      "switches"
-      "meta"
-      "actions";
+  .workspace-command:has(#workspace-bar:not([hidden])) .workspace-command__toolbar {
+    flex-direction: column;
+    align-items: stretch;
   }
 
   .workspace-command:has(#workspace-bar:not([hidden])) .workspace-bar-actions {
-    justify-self: start;
+    justify-content: flex-start;
   }
 
   .workspace-command:has(#workspace-bar:not([hidden])) #board-hero .heading-actions {
