@@ -7,15 +7,25 @@ window.CherryModal = (() => {
   const openStack = [];
   let focusBefore = null;
 
+  function isDialog(el) {
+    return el && el.tagName === "DIALOG";
+  }
+
   function isOpen(el) {
-    return el && !el.hidden && !el.hasAttribute("hidden");
+    if (!el) return false;
+    if (isDialog(el)) return el.open;
+    return !el.hidden && !el.hasAttribute("hidden");
   }
 
   function open(el) {
     if (!el || isOpen(el)) return;
     focusBefore = document.activeElement;
-    el.removeAttribute("hidden");
-    el.hidden = false;
+    if (isDialog(el)) {
+      if (typeof el.showModal === "function") el.showModal();
+    } else {
+      el.removeAttribute("hidden");
+      el.hidden = false;
+    }
     document.body.classList.add("modal-open");
     openStack.push(el);
     const card = el.querySelector(".modal-card");
@@ -27,8 +37,12 @@ window.CherryModal = (() => {
 
   function close(el) {
     if (!el) return;
-    el.setAttribute("hidden", "");
-    el.hidden = true;
+    if (isDialog(el)) {
+      if (typeof el.close === "function") el.close();
+    } else {
+      el.setAttribute("hidden", "");
+      el.hidden = true;
+    }
     const i = openStack.indexOf(el);
     if (i >= 0) openStack.splice(i, 1);
     if (!openStack.length) document.body.classList.remove("modal-open");
@@ -46,6 +60,13 @@ window.CherryModal = (() => {
     el.addEventListener("click", (e) => {
       if (e.target === el) close(el);
     });
+    if (isDialog(el)) {
+      el.addEventListener("close", () => {
+        const i = openStack.indexOf(el);
+        if (i >= 0) openStack.splice(i, 1);
+        if (!openStack.length) document.body.classList.remove("modal-open");
+      });
+    }
   }
 
   document.addEventListener("keydown", (e) => {

@@ -1,0 +1,9 @@
+<script>
+  (function () {
+    try {
+      if (localStorage.getItem("cherrypick-has-board-v1") === "1") {
+        document.documentElement.classList.add("board-returning");
+      }
+    } catch (e) {}
+  })();
+</script>

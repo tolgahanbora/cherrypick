@@ -168,17 +168,39 @@ async function renderCanvas() {
   const implImg = await loadImage(pair.implementationImageKey);
   const labels = $("effective-res");
   const pw = $("pair-warning");
+  const empty = $("compare-empty");
+  const stageWrap = $("compare-stage-wrap");
   if (!refImg || !implImg) {
-    pw.hidden = false;
-    pw.textContent = "Add reference and implementation images for this viewport.";
+    const neither = !refImg && !implImg;
+    if (empty) {
+      empty.hidden = !neither;
+      empty.setAttribute("aria-hidden", neither ? "false" : "true");
+    }
+    if (stageWrap) stageWrap.classList.toggle("is-empty", neither);
+    if (pw) {
+      pw.hidden = neither;
+      if (!neither) {
+        pw.textContent = refImg
+          ? "Add an implementation image for this viewport."
+          : "Add a reference image for this viewport.";
+      }
+    }
     canvas.height = 200;
     canvas.width = 400;
     const ctx = canvas.getContext("2d");
-    ctx.fillStyle = "#eeede7";
+    ctx.fillStyle =
+      getComputedStyle(document.documentElement).getPropertyValue("--cp-bg-muted").trim() ||
+      "#eeede7";
     ctx.fillRect(0, 0, 400, 200);
+    if (labels) labels.textContent = "";
     return;
   }
-  pw.hidden = true;
+  if (empty) {
+    empty.hidden = true;
+    empty.setAttribute("aria-hidden", "true");
+  }
+  stageWrap?.classList.remove("is-empty");
+  if (pw) pw.hidden = true;
   const mismatch = dimensionWarning(refImg, implImg);
   const wrap = canvas.parentElement;
   const cw = Math.max(320, wrap.clientWidth - 4);

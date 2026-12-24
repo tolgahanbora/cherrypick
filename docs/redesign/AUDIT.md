@@ -290,6 +290,8 @@ Home captures use onboarding skipped; demo board visible after boot.
 
 - `@axe-core/playwright` assertions in e2e; Lighthouse targets; `docs/redesign/after/` screenshots; CLS/focus/contrast pass.
 
+**Status (2026-12-25):** See `docs/redesign/PHASE6-QA.md`. Extended axe + responsive + focus e2e; `npm run qa:after-shots` / `npm run qa:lighthouse`.
+
 ---
 
 ## Phase 0 deliverables checklist

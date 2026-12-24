@@ -1,15 +1,12 @@
-.projects-page {
-  --cp-border: #d6d6ce;
-  --cp-muted: #5b5a54;
-  --cp-surface: #fffefb;
-  --cp-accent: #a72e41;
-  --cp-accent-hover: #8f2738;
+.projects-page #projects-main {
+  padding: 24px 4vw 48px;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: clip;
 }
 
-.projects-page main {
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 24px 4vw 48px;
+.projects-toolbar-actions {
+  max-width: 100%;
 }
 
 .projects-page .doc-lead {
@@ -101,6 +98,7 @@
   border-radius: 9px;
   background: #f3f2ec;
 }
+.projects-page .cp-segmented .cp-segmented__btn,
 .projects-page .cp-segmented button {
   min-height: 30px;
   padding: 5px 12px;
@@ -113,6 +111,7 @@
   color: var(--cp-muted);
   cursor: pointer;
 }
+.projects-page .cp-segmented .cp-segmented__btn[aria-pressed="true"],
 .projects-page .cp-segmented button[aria-pressed="true"] {
   background: #fff;
   color: #2a2926;

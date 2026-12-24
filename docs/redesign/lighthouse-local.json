@@ -1,0 +1,16 @@
+[
+  {
+    "slug": "home",
+    "performance": 89,
+    "accessibility": 97,
+    "bestPractices": 96,
+    "seo": 100
+  },
+  {
+    "slug": "guide-mcp-setup",
+    "performance": 100,
+    "accessibility": 96,
+    "bestPractices": 96,
+    "seo": 100
+  }
+]

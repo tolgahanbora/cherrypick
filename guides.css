@@ -1,0 +1,212 @@
+/* Guide & setup docs — Phase 4 */
+
+.guide-main {
+  max-width: min(1100px, 100%);
+  margin-inline: auto;
+}
+
+.guide-layout {
+  display: grid;
+  gap: 28px 32px;
+  align-items: start;
+}
+
+.guide-sidebar {
+  display: contents;
+}
+
+.guide-article {
+  min-width: 0;
+}
+
+.guide-article > h1 {
+  margin-top: 0;
+}
+
+.guide-summary {
+  margin: 0 0 20px;
+  padding: 12px 14px;
+  border: 1px solid var(--cp-border-subtle, #e4e2db);
+  border-radius: var(--cp-radius-sm, 6px);
+  background: var(--cp-bg-muted, #f3f2ec);
+  font-size: var(--cp-text-sm, 13px);
+  line-height: 1.5;
+  color: var(--cp-text-secondary, #42433d);
+}
+
+.guide-summary dt {
+  font-weight: 650;
+  margin: 0 0 2px;
+}
+
+.guide-summary dd {
+  margin: 0 0 8px;
+}
+
+.guide-summary dd:last-child {
+  margin-bottom: 0;
+}
+
+.guide-toc {
+  padding: 12px 14px;
+  margin: 0;
+  border: 1px solid var(--cp-border-subtle, #e4e2db);
+  border-radius: var(--cp-radius-sm, 6px);
+  background: var(--cp-bg-muted, #f3f2ec);
+  font-size: var(--cp-text-sm, 13px);
+}
+
+.guide-toc strong {
+  display: block;
+  font-size: var(--cp-text-xs, 12px);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--cp-text-muted, #5c6056);
+}
+
+.guide-toc ul {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.guide-toc li {
+  margin: 0;
+}
+
+.guide-toc a {
+  display: block;
+  padding: 4px 0 4px 10px;
+  margin-left: -2px;
+  border-left: 2px solid transparent;
+  color: var(--cp-text-secondary, #42433d);
+  text-decoration: none;
+  line-height: 1.35;
+}
+
+.guide-toc a:hover {
+  color: var(--cp-accent, #ac243d);
+}
+
+.guide-toc a.is-active {
+  border-left-color: var(--cp-accent, #ac243d);
+  color: var(--cp-text, #1a1a18);
+  font-weight: 600;
+}
+
+.guide-pager {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  justify-content: space-between;
+  margin-top: 28px;
+  padding-top: 16px;
+  border-top: 1px solid var(--cp-border-subtle, #e4e2db);
+  font-size: var(--cp-text-sm, 13px);
+}
+
+.guide-pager a {
+  font-weight: 600;
+  color: var(--cp-accent, #ac243d);
+}
+
+.guide-pager .guide-pager-label {
+  display: block;
+  font-size: var(--cp-text-xs, 12px);
+  font-weight: 500;
+  color: var(--cp-text-muted, #5c6056);
+  margin-bottom: 2px;
+}
+
+.guide-details {
+  margin: 12px 0 16px;
+  border: 1px solid var(--cp-border-subtle, #e4e2db);
+  border-radius: var(--cp-radius-sm, 6px);
+  background: var(--cp-surface, #fffefb);
+}
+
+.guide-details summary {
+  cursor: pointer;
+  padding: 10px 14px;
+  font-weight: 600;
+  font-size: var(--cp-text-sm, 13px);
+  list-style: none;
+}
+
+.guide-details summary::-webkit-details-marker {
+  display: none;
+}
+
+.guide-details summary::before {
+  content: "▸ ";
+  display: inline-block;
+  transition: transform 0.15s ease-out;
+}
+
+.guide-details[open] summary::before {
+  transform: rotate(90deg);
+}
+
+.guide-details .guide-details-body {
+  padding: 0 14px 12px;
+  font-size: var(--cp-text-sm, 13px);
+  color: var(--cp-text-secondary, #42433d);
+}
+
+.workflow-card--mcp .workflow-mcp-tabs {
+  margin-top: 10px;
+}
+
+.workflow-mcp-tabs .cp-tabs__list {
+  margin-bottom: 8px;
+}
+
+.workflow-mcp-npx {
+  display: block;
+  margin: 8px 0;
+  padding: 8px 10px;
+  border-radius: var(--cp-radius-sm, 6px);
+  background: var(--cp-bg-muted, #f3f2ec);
+  font: 11px/1.45 var(--cp-font-mono, ui-monospace, monospace);
+  overflow-x: auto;
+}
+
+.workflow-mcp-panel pre.code-block {
+  margin: 0;
+  font-size: 11px;
+}
+
+@media (min-width: 960px) {
+  .guide-layout {
+    grid-template-columns: minmax(180px, 220px) minmax(0, 1fr);
+  }
+
+  .guide-sidebar {
+    display: block;
+    position: sticky;
+    top: calc(var(--site-header-offset, 56px) + 16px);
+    max-height: calc(100vh - var(--site-header-offset, 56px) - 32px);
+    overflow: auto;
+  }
+
+  .guide-sidebar:focus {
+    outline: none;
+  }
+
+  .guide-sidebar:focus-visible {
+    outline: 2px solid var(--cp-focus, #ac243d);
+    outline-offset: 2px;
+  }
+}
+
+@media (max-width: 959px) {
+  .guide-sidebar .guide-toc {
+    margin-bottom: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guide-details summary::before {
+    transition: none;
+  }
+}

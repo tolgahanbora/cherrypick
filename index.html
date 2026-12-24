@@ -2,6 +2,29 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <script>
+  (function () {
+    var k = "cherrypick-theme-v1";
+    try {
+      var s = localStorage.getItem(k);
+      var dark =
+        s === "dark" ||
+        (s !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+      document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+    } catch (e) {
+      document.documentElement.setAttribute("data-theme", "light");
+    }
+  })();
+</script>
+    <script>
+      (function () {
+        try {
+          if (localStorage.getItem("cherrypick-has-board-v1") === "1") {
+            document.documentElement.classList.add("board-returning");
+          }
+        } catch (e) {}
+      })();
+    </script>
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <link rel="icon" href="/icons/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/icons/favicon-32.png" type="image/png" sizes="32x32" />
@@ -33,8 +56,39 @@
       name="twitter:title"
       content="Cherrypick — Free Visual Reference Board for AI &amp; Design"
     />
+<link
+      rel="preload"
+      href="/fonts/geist-latin-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+<link
+      rel="preload"
+      href="/fonts/geist-latin-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+<link
+      rel="preload"
+      href="/fonts/geist-latin-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+<link
+      rel="preload"
+      href="/fonts/geist-latin-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="/tokens.css" />
+    <link rel="stylesheet" href="/components.css" />
     <link rel="stylesheet" href="/style.css" />
     <link rel="stylesheet" href="/site-pages.css" />
+    <link rel="stylesheet" href="/workspace.css" />
     <script>
       document.documentElement.classList.add("js");
     </script>
@@ -84,15 +138,114 @@
     <script defer src="/onboarding.js"></script>
     <script defer src="/js/modal.js"></script>
     <script defer src="/app.js"></script>
+    <script type="module" src="/js/theme.mjs"></script>
+    <script type="module" src="/js/growth.mjs"></script>
+    <script type="module" src="/js/growth-ask.mjs"></script>
     <script defer src="/js/site-nav.js"></script>
     <script defer src="/js/demo-video.js"></script>
     <script type="module" src="/js/analytics.mjs"></script>
+    <script type="module" src="/js/board-ui.mjs"></script>
+    <script type="module" src="/js/board-shortcuts.mjs"></script>
+    <script type="module" src="/js/distribution-dom.mjs"></script>
+    <script type="module" src="/js/workflows-mcp.mjs"></script>
   </head>
   <body class="booting">
+    <a class="skip-link" href="#editor">Skip to board</a>
     <header class="site-header">
   <a class="brand" href="/"
     ><span class="cherries" aria-hidden="true">🍒</span>cherrypick</a
   >
+  <div class="site-header-actions" data-site-header-actions>
+    <a
+      class="cp-growth-btn cp-growth-btn--github"
+      id="github-star-btn"
+      href="https://github.com/tolgahanbora/cherrypick"
+      rel="noopener noreferrer"
+      target="_blank"
+      data-growth-link="github-star"
+      ><svg
+        class="cp-growth-btn__icon"
+        xmlns="http://www.w3.org/2000/svg"
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path
+          d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-.88.28-1.83 0-2.7C20.24 4.24 18.6 3.5 17 4c-.88-.2-1.8-.2-2.7 0-1.6-1.25-3.98-.75-5.25.7-.88.88-1.36 2.02-1.36 3.2 0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"
+        />
+        <path d="M9 18c-4.51 2-5-2-7-2" /></svg
+      ><span>Star</span
+      ><span
+        class="cp-growth-count"
+        data-github-star-count
+        hidden
+        aria-hidden="true"
+      ></span
+    ></a>
+    <a
+      class="cp-growth-btn cp-growth-btn--ph"
+      href="https://www.producthunt.com/products/cherrypick-2?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-cherrypick-4"
+      rel="noopener noreferrer"
+      target="_blank"
+      data-growth-link="product-hunt"
+      ><span class="cp-growth-btn__ph-mark" aria-hidden="true">P</span
+      ><span>Upvote</span></a
+    >
+    <button
+      type="button"
+      id="theme-toggle"
+      class="cp-theme-toggle"
+      aria-pressed="false"
+      aria-label="Switch to dark theme"
+    >
+      <svg
+        class="cp-theme-icon--sun"
+        xmlns="http://www.w3.org/2000/svg"
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <circle cx="12" cy="12" r="4" />
+        <path d="M12 2v2" />
+        <path d="M12 20v2" />
+        <path d="m4.93 4.93 1.41 1.41" />
+        <path d="m17.66 17.66 1.41 1.41" />
+        <path d="M2 12h2" />
+        <path d="M20 12h2" />
+        <path d="m6.34 17.66-1.41 1.41" />
+        <path d="m19.07 4.93-1.41 1.41" />
+      </svg>
+      <svg
+        class="cp-theme-icon--moon"
+        xmlns="http://www.w3.org/2000/svg"
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path
+          d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"
+        />
+      </svg>
+    </button>
+  </div>
   <button
     type="button"
     class="nav-toggle"
@@ -108,7 +261,7 @@
     data-site-nav
     aria-label="Site navigation"
   >
-    <a class="nav-app-link" data-nav-route="/" href="/">Reference board</a>
+    <a class="nav-app-link" data-nav-route="/" href="/">Board</a>
     <a class="nav-app-link" data-nav-route="/projects/" href="/projects/">Projects</a>
     <a class="nav-app-link" data-nav-route="/compare/" href="/compare/">Compare</a>
     <div class="nav-dropdown" data-nav-dropdown>
@@ -181,46 +334,6 @@
         </li>
       </ul>
     </div>
-    <a href="/#workflows">Extension &amp; MCP</a>
-    <div class="nav-install-promos">
-      <a
-        class="chrome-cta chrome-cta--compact"
-        href="https://chromewebstore.google.com/detail/ngjfjfeeigljikffpkfglpfndknmhfni"
-        rel="noopener noreferrer"
-        target="_blank"
-        data-analytics-install-source="navigation"
-        aria-label="Add Cherrypick Capture to Chrome"
-        ><img
-          class="chrome-cta__icon"
-          src="/icons/chrome-browser.svg"
-          width="18"
-          height="18"
-          alt=""
-        />Add to Chrome</a
-      >
-      <a
-        class="product-hunt-badge nav-ph-badge"
-        href="https://www.producthunt.com/products/cherrypick-2?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-cherrypick-4"
-        target="_blank"
-        rel="noopener noreferrer"
-        data-analytics-install-source="navigation"
-        aria-label="Cherrypick on Product Hunt"
-        ><img
-          src="/docs/assets/readme/product-hunt-badge.svg"
-          alt=""
-          width="250"
-          height="54"
-          decoding="async"
-      /></a>
-    </div>
-    <a href="/#how-it-works" class="link-btn">How it works</a>
-    <a class="nav-gh" href="/changelog/">Changelog</a>
-    <a
-      class="nav-gh"
-      href="https://github.com/tolgahanbora/cherrypick"
-      rel="noopener noreferrer"
-      >GitHub</a
-    >
   </nav>
 </header>
     <main>
@@ -268,82 +381,109 @@
         </div>
       </div>
       <div class="heading" id="editor">
-        <div>
-          <h1>Reference board<span>.</span></h1>
-          <p>
-            Turn visual references into <strong>AI-ready design instructions</strong>.
-            Add a screenshot → drag a region → write a note → download PNG or
-            <strong>Copy AI prompt</strong>. Everything stays in your browser.
-          </p>
-        </div>
-        <div class="heading-actions">
-          <div class="heading-actions-group">
-            <label class="upload"
-              >＋ <span id="upload-label">Start my board</span
-              ><input
-                id="files"
-                type="file"
-                multiple
-                accept="image/png,image/jpeg,image/webp"
+        <header id="board-hero">
+          <div>
+            <h1>Reference board<span>.</span></h1>
+            <p class="hero-sub">
+              Drop a screenshot, pick regions, and export an AI-ready prompt — all in
+              your browser.
+            </p>
+            <p class="hero-drop-hint">
+              Drag images onto the canvas or use <strong>Start my board</strong>.
+            </p>
+            <button type="button" id="try-sample">Try with a sample screenshot</button>
+            <div class="site-proof-row site-proof-row--hero" aria-label="Open source">
+              <p class="site-proof-copy">
+                Open source · MIT · Local-first: your images never leave your browser.
+              </p>
+              <a
+                class="product-hunt-badge site-proof-ph"
+                href="https://www.producthunt.com/products/cherrypick-2?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-cherrypick-4"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-growth-link="product-hunt"
+                aria-label="Cherrypick on Product Hunt"
+                ><img
+                  src="/docs/assets/readme/product-hunt-badge.svg"
+                  alt="Cherrypick on Product Hunt"
+                  width="250"
+                  height="54"
+                  decoding="async"
+              /></a>
+            </div>
+          </div>
+          <div class="heading-actions">
+            <div class="heading-actions-group">
+              <label class="upload"
+                >＋ <span id="upload-label">Start my board</span
+                ><input
+                  id="files"
+                  type="file"
+                  multiple
+                  accept="image/png,image/jpeg,image/webp"
+              /></label>
+              <button type="button" class="upload-like" id="capture-screen">
+                Capture screen
+              </button>
+            </div>
+            <button type="button" class="watch-demo link-btn" id="watch-demo">
+              Watch 65-sec demo
+            </button>
+          </div>
+        </header>
+        <ol id="board-steps">
+          <li><strong>Step 1</strong> Add screenshots or capture your screen.</li>
+          <li><strong>Step 2</strong> Drag regions and describe what to use or avoid.</li>
+          <li><strong>Step 3</strong> Copy your AI prompt or download a PNG.</li>
+        </ol>
+      </div>
+      <div class="layout workspace-layout">
+        <section class="workspace-sources" aria-label="Sources">
+          <div class="sources-head">
+            <h2 class="label-row">Sources</h2>
+          </div>
+          <div id="sources-empty" class="cp-empty-state" hidden>
+            <p>No screenshots yet. Upload, capture, or try a sample.</p>
+            <label class="cp-btn cp-btn--secondary"
+              >Add images
+              <input type="file" accept="image/png,image/jpeg,image/webp" multiple hidden data-empty-upload
             /></label>
-            <button type="button" class="upload-like" id="capture-screen">
+            <button type="button" class="cp-btn cp-btn--ghost" id="empty-capture">
               Capture screen
             </button>
           </div>
-          <button type="button" class="watch-demo" id="watch-demo">
-            Watch 65-sec demo
-          </button>
-        </div>
-      </div>
-      <div class="layout">
-        <div class="board-column">
-        <section class="workspace" aria-label="Reference images">
-          <div class="toolbar">
-            <h2 class="label-row">
-              Sources
-              <span class="info-wrap">
-                <button
-                  type="button"
-                  class="info-btn"
-                  data-info
-                  aria-expanded="false"
-                  aria-label="About sources"
-                >
-                  i
-                </button>
-                <div class="info-panel" role="tooltip" tabindex="-1" hidden>
-                  Add screenshots, pick what to reference, or switch to Ignore to
-                  mark chrome the AI should not copy.
-                </div>
-              </span>
-            </h2>
-            <div class="toolbar-end">
-              <div id="tabs" aria-label="Choose source"></div>
-              <div
-                class="stage-mode"
-                role="group"
-                aria-label="Region drawing mode"
+          <div id="tabs" role="tablist" aria-label="Choose source"></div>
+        </section>
+        <section class="workspace-stage" aria-label="Canvas">
+          <div class="stage-mode-block">
+            <div
+              class="cp-segmented stage-mode"
+              role="group"
+              aria-label="Region drawing mode"
+            >
+              <button
+                type="button"
+                id="stage-mode-reference"
+                class="cp-segmented__btn stage-mode-btn is-active"
+                aria-pressed="true"
               >
-                <button
-                  type="button"
-                  id="stage-mode-reference"
-                  class="stage-mode-btn is-active"
-                  aria-pressed="true"
-                >
-                  Reference
-                </button>
-                <button
-                  type="button"
-                  id="stage-mode-ignore"
-                  class="stage-mode-btn"
-                  aria-pressed="false"
-                >
-                  Ignore
-                </button>
-              </div>
+                Reference
+              </button>
+              <button
+                type="button"
+                id="stage-mode-ignore"
+                class="cp-segmented__btn stage-mode-btn"
+                aria-pressed="false"
+              >
+                Ignore
+              </button>
             </div>
+            <p id="stage-mode-help" class="stage-mode-help"></p>
           </div>
           <div class="stage" id="stage">
+            <div id="stage-empty" class="cp-empty-state" hidden>
+              <p>Add an image to start picking regions.</p>
+            </div>
             <div class="frame" id="frame">
               <img id="source" alt="" />
               <div id="boxes"></div>
@@ -365,9 +505,112 @@
           </form>
         </section>
 
-        <p id="status" role="status" aria-live="polite"></p>
+        <p id="status" class="workspace-status" role="status" aria-live="polite"></p>
+        <aside class="picks-panel">
+          <button
+            type="button"
+            class="picks-drawer-toggle"
+            id="picks-drawer-toggle"
+            aria-expanded="false"
+            aria-controls="picks-panel-body"
+          >
+            <span>Your picks</span>
+            <span class="picks-drawer-count" aria-hidden="true"></span>
+          </button>
+          <div class="picks-scroll" id="picks-panel-body">
+          <div class="asidehead">
+            <span class="local-wrap">
+              <span class="local">Saved on this device</span>
+            </span>
+            <h2 class="label-row">Your picks</h2>
+            <span id="count"></span>
+          </div>
+          <div id="undo-toast" class="undo-toast" hidden role="status">
+            <span id="undo-toast-msg">Pick removed.</span>
+            <button type="button" id="undo-remove">Undo</button>
+          </div>
+          <div id="picks-empty" class="cp-empty-state" hidden>
+            <p>No picks yet. Drag a region on the image to add one.</p>
+          </div>
+          <div id="picks"></div>
+          <section
+            id="exclusions-block"
+            class="exclusions-block"
+            hidden
+            aria-labelledby="exclusions-heading"
+          >
+            <h2 class="label-row exclusions-head" id="exclusions-heading">
+              Ignored on screenshot
+            </h2>
+            <div id="exclusions"></div>
+          </section>
+          <button id="new-board" class="new-board" type="button" hidden>
+            New board
+          </button>
+          <div id="backup-actions" class="backup-actions" hidden>
+            <p class="backup-hint">
+              Backup files stay on your device. They may contain private screenshots
+              and notes — keep them somewhere you trust.
+            </p>
+            <div class="backup-btns">
+              <button type="button" id="export-backup">Export backup</button>
+              <label class="import-backup"
+                >Import backup
+                <input
+                  id="import-backup"
+                  type="file"
+                  accept=".cherrypick,application/json"
+                  hidden
+              /></label>
+            </div>
+          </div>
+          <div id="ai-prompt-block" class="ai-prompt-block" hidden>
+            <label class="ai-objective" for="ai-objective">
+              <span>Objective for AI tools</span>
+              <input
+                type="text"
+                id="ai-objective"
+                placeholder="Build a responsive SaaS landing page."
+                autocomplete="off"
+              />
+            </label>
+            <p class="ai-prompt-hint">
+              <strong>Copy AI prompt</strong> is text only. Use <strong>Copy board PNG</strong>
+              or <strong>Download PNG</strong> for images.
+            </p>
+            <fieldset class="ai-prompt-options">
+              <legend>Include in prompt</legend>
+              <label
+                ><input type="checkbox" id="ai-include-tokens" checked />
+                Design tokens</label
+              >
+              <label
+                ><input type="checkbox" id="ai-include-annotations" checked />
+                Annotations</label
+              >
+              <label
+                ><input type="checkbox" id="ai-include-coords" />
+                Normalized crop coordinates</label
+              >
+              <label
+                ><input type="checkbox" id="ai-include-exclusions" checked />
+                Ignore regions</label
+              >
+            </fieldset>
+          </div>
+          <div id="export-bar" class="export-bar" hidden>
+            <button type="button" id="copy-ai-prompt" class="cp-btn">
+              Copy AI prompt
+            </button>
+            <button type="button" id="save" class="cp-btn">Download PNG</button>
+            <button type="button" id="copy" class="cp-btn">Copy board PNG</button>
+          </div>
+          </div>
+        </aside>
+      </div>
+      <div class="board-column board-marketing">
           <section class="site-workflows site-workflows-tight board-panel" id="workflows" aria-labelledby="workflows-heading">
-          <h2 id="workflows-heading">Extension, backups &amp; AI agents</h2>
+          <h2 id="workflows-heading">Use it your way</h2>
           <p class="workflows-lead">
             The board above is the full app: upload or paste images here without
             installing anything. The browser extension and MCP server are
@@ -428,19 +671,88 @@
                 <li>Confirm import on your board — existing picks stay.</li>
               </ol>
             </article>
-            <article class="workflow-card">
+            <article class="workflow-card workflow-card--mcp">
               <h3>MCP server</h3>
               <p>
                 Connect coding agents to <strong>exported</strong> backups — not live
                 browser storage. Optional loopback sync is experimental.
               </p>
-              <p><code>npx -y cherrypick-mcp@1.0.0-beta.2</code></p>
+              <code class="workflow-mcp-npx" data-mcp-npx>npx -y cherrypick-mcp</code>
+              <div class="workflow-mcp-tabs" data-workflow-mcp-tabs>
+                <div class="cp-tabs cp-tabs__list" role="tablist" aria-label="MCP client">
+                  <button
+                    type="button"
+                    class="cp-tabs__tab is-active"
+                    role="tab"
+                    id="workflow-mcp-tab-cursor"
+                    data-mcp-tab="cursor"
+                    aria-selected="true"
+                    aria-controls="workflow-mcp-panel-cursor"
+                  >
+                    Cursor
+                  </button>
+                  <button
+                    type="button"
+                    class="cp-tabs__tab"
+                    role="tab"
+                    id="workflow-mcp-tab-claude"
+                    data-mcp-tab="claude"
+                    aria-selected="false"
+                    aria-controls="workflow-mcp-panel-claude"
+                  >
+                    Claude Code
+                  </button>
+                  <button
+                    type="button"
+                    class="cp-tabs__tab"
+                    role="tab"
+                    id="workflow-mcp-tab-codex"
+                    data-mcp-tab="codex"
+                    aria-selected="false"
+                    aria-controls="workflow-mcp-panel-codex"
+                  >
+                    Codex
+                  </button>
+                </div>
+                <div
+                  role="tabpanel"
+                  id="workflow-mcp-panel-cursor"
+                  data-mcp-panel="cursor"
+                  aria-labelledby="workflow-mcp-tab-cursor"
+                >
+                  <pre class="code-block workflow-mcp-panel"></pre>
+                </div>
+                <div
+                  role="tabpanel"
+                  id="workflow-mcp-panel-claude"
+                  data-mcp-panel="claude"
+                  hidden
+                  aria-labelledby="workflow-mcp-tab-claude"
+                >
+                  <pre class="code-block workflow-mcp-panel"></pre>
+                </div>
+                <div
+                  role="tabpanel"
+                  id="workflow-mcp-panel-codex"
+                  data-mcp-panel="codex"
+                  hidden
+                  aria-labelledby="workflow-mcp-tab-codex"
+                >
+                  <pre class="code-block workflow-mcp-panel"></pre>
+                </div>
+              </div>
               <p class="workflow-note">
-                Set <code>CHERRYPICK_BACKUP_DIR</code> to your backup folder. Install
-                from npm with <code>npx</code> (manual build from repo is optional).
+                Set <code>CHERRYPICK_BACKUP_DIR</code> to your backup folder.
+                Version pinned from
+                <a
+                  href="https://www.npmjs.com/package/cherrypick-mcp"
+                  rel="noopener noreferrer"
+                  data-mcp-npm-href
+                  ><code data-mcp-version-label>cherrypick-mcp</code></a
+                >.
               </p>
               <a class="workflow-link" href="/guides/mcp-setup/"
-                >MCP setup (Cursor, Claude, Codex)</a
+                >MCP setup guide</a
               >
             </article>
           </div>
@@ -524,192 +836,128 @@
           >
           to hear about new features and improvements.
         </p>
-
-        </div>
-        <aside>
-          <div class="asidehead">
-            <span class="local-wrap">
-              <span class="local">Saved on this device</span>
-              <span class="info-wrap">
-                <button
-                  type="button"
-                  class="info-btn"
-                  data-info
-                  aria-expanded="false"
-                  aria-label="About local save"
-                >
-                  i
-                </button>
-                <div class="info-panel" role="tooltip" tabindex="-1" hidden>
-                  Saved in this browser on this device. Clearing browser data
-                  removes your saved board.
-                </div>
-              </span>
-            </span>
-            <h2 class="label-row">
-              Your picks
-              <span class="info-wrap">
-                <button
-                  type="button"
-                  class="info-btn"
-                  data-info
-                  aria-expanded="false"
-                  aria-label="About your picks"
-                >
-                  i
-                </button>
-                <div class="info-panel" role="tooltip" tabindex="-1" hidden>
-                  Each pick includes the cropped detail, its source, and your
-                  note.
-                </div>
-              </span>
-            </h2>
-            <span id="count"></span>
-          </div>
-          <div id="undo-toast" class="undo-toast" hidden role="status">
-            <span id="undo-toast-msg">Pick removed.</span>
-            <button type="button" id="undo-remove">Undo</button>
-          </div>
-          <div id="picks"></div>
-          <section
-            id="exclusions-block"
-            class="exclusions-block"
-            hidden
-            aria-labelledby="exclusions-heading"
-          >
-            <h2 class="label-row exclusions-head" id="exclusions-heading">
-              Ignored on screenshot
-              <span class="info-wrap">
-                <button
-                  type="button"
-                  class="info-btn"
-                  data-info
-                  aria-expanded="false"
-                  aria-label="About ignored regions"
-                >
-                  i
-                </button>
-                <div class="info-panel" role="tooltip" tabindex="-1" hidden>
-                  Applies to every reference from the active source. Mark nav,
-                  footers, or chrome the AI should not copy.
-                </div>
-              </span>
-            </h2>
-            <div id="exclusions"></div>
-          </section>
-          <button id="new-board" class="new-board" type="button" hidden>
-            New board
-          </button>
-          <div id="backup-actions" class="backup-actions" hidden>
-            <p class="backup-hint">
-              Backup files stay on your device. They may contain private
-              screenshots and notes — keep them somewhere you trust.
-            </p>
-            <div class="backup-btns">
-              <button type="button" id="export-backup">Export backup</button>
-              <label class="import-backup"
-                >Import backup
-                <input
-                  id="import-backup"
-                  type="file"
-                  accept=".cherrypick,application/json"
-                  hidden
-              /></label>
-            </div>
-          </div>
-          <div id="ai-prompt-block" class="ai-prompt-block" hidden>
-            <label class="ai-objective" for="ai-objective">
-              <span>Objective for AI tools</span>
-              <input
-                type="text"
-                id="ai-objective"
-                placeholder="Build a responsive SaaS landing page."
-                autocomplete="off"
-              />
-            </label>
-            <p class="ai-prompt-hint">
-              <strong>Copy AI prompt</strong> puts a text brief on the clipboard.
-              It does not attach images — use <strong>Copy board</strong>,
-              <strong>Download PNG</strong>, or <strong>Export backup</strong> for
-              visuals (and the MCP server for agent workflows).
-            </p>
-            <fieldset class="ai-prompt-options">
-              <legend>Include in prompt</legend>
-              <label
-                ><input type="checkbox" id="ai-include-tokens" checked />
-                Design tokens</label
-              >
-              <label
-                ><input type="checkbox" id="ai-include-annotations" checked />
-                Annotations</label
-              >
-              <label
-                ><input type="checkbox" id="ai-include-coords" />
-                Normalized crop coordinates</label
-              >
-              <label
-                ><input type="checkbox" id="ai-include-exclusions" checked />
-                Ignore regions</label
-              >
-            </fieldset>
-            <button type="button" id="copy-ai-prompt">Copy AI prompt</button>
-          </div>
-          <div class="actions">
-            <span class="action-with-info">
-              <button id="copy">Copy board <span>↗</span></button>
-              <span class="info-wrap">
-                <button
-                  type="button"
-                  class="info-btn"
-                  data-info
-                  aria-expanded="false"
-                  aria-label="About copy board"
-                >
-                  i
-                </button>
-                <div class="info-panel" role="tooltip" tabindex="-1" hidden>
-                  Copies one PNG containing all your picks and notes. Paste it
-                  into a chat or document.
-                </div>
-              </span>
-            </span>
-            <button id="save">Download PNG ↓</button>
-          </div>
-        </aside>
       </div>
+      <button
+        type="button"
+        class="board-shortcuts-fab"
+        id="board-shortcuts-fab"
+        aria-label="Keyboard shortcuts"
+      >
+        ?
+      </button>
+      <dialog id="shortcuts-dialog" class="cp-dialog" aria-labelledby="shortcuts-title">
+        <div class="cp-dialog__header">
+          <h2 class="cp-dialog__title" id="shortcuts-title">Keyboard shortcuts</h2>
+          <button type="button" class="cp-btn cp-btn--ghost" data-shortcuts-close>
+            Close
+          </button>
+        </div>
+        <div class="cp-dialog__body">
+          <ul>
+            <li><kbd>?</kbd> — Open this panel</li>
+            <li><kbd>R</kbd> — Reference mode</li>
+            <li><kbd>I</kbd> — Ignore mode</li>
+            <li><kbd>Esc</kbd> — Close dialogs</li>
+          </ul>
+        </div>
+      </dialog>
       <footer class="site-meta site-footer-global" aria-label="Site footer">
-  <nav class="site-footer-links" aria-label="Apps and tools">
-    <a href="/">Reference board</a>
-    <a href="/projects/">Projects</a>
-    <a href="/compare/">Compare</a>
-    <a href="/tools/screenshot-annotator/">Screenshot Annotator</a>
-    <a href="/tools/visual-design-brief/">Visual Design Brief</a>
-    <a href="/tools/ai-design-prompt/">AI Design Prompt</a>
-    <a href="/tools/visual-diff/">Visual diff</a>
-    <a href="/guides/visual-references-for-cursor/">Cursor guide</a>
-    <a href="/guides/mcp-setup/">MCP setup</a>
-    <a
-      href="https://chromewebstore.google.com/detail/ngjfjfeeigljikffpkfglpfndknmhfni"
-      rel="noopener noreferrer"
-      target="_blank"
-      data-analytics-install-source="footer"
-      >Add to Chrome</a
-    >
-    <a href="/guides/browser-extension/">Extension guide</a>
-    <a href="/guides/connect-cherrypick-to-mcp/">Connect MCP</a>
-    <a href="/changelog/">Changelog</a>
-  </nav>
-  <p class="site-footer-creator">
-    <a href="https://tolgahanbora.com">Tolgahan Bora</a>
-    <span class="site-meta-sep" aria-hidden="true">·</span>
-    <a
-      href="https://www.linkedin.com/in/tolgahan-bora"
-      rel="noopener noreferrer"
-      >LinkedIn</a
-    >
-    <span class="site-meta-sep" aria-hidden="true">·</span>
-    <a href="mailto:tolgahanbora@outlook.com">tolgahanbora@outlook.com</a>
-  </p>
+  <div class="site-footer-grid">
+    <section class="site-footer-col">
+      <h2 class="site-footer-heading">Product</h2>
+      <ul class="site-footer-list">
+        <li><a href="/">Reference board</a></li>
+        <li><a href="/projects/">Projects</a></li>
+        <li><a href="/compare/">Compare</a></li>
+        <li><a href="/changelog/">Changelog</a></li>
+      </ul>
+    </section>
+    <section class="site-footer-col">
+      <h2 class="site-footer-heading">Tools</h2>
+      <ul class="site-footer-list">
+        <li><a href="/tools/screenshot-annotator/">Screenshot Annotator</a></li>
+        <li><a href="/tools/visual-design-brief/">Visual Design Brief</a></li>
+        <li><a href="/tools/ai-design-prompt/">AI Design Prompt</a></li>
+        <li><a href="/tools/visual-diff/">Visual diff</a></li>
+      </ul>
+    </section>
+    <section class="site-footer-col">
+      <h2 class="site-footer-heading">Guides</h2>
+      <ul class="site-footer-list">
+        <li>
+          <a href="/guides/visual-references-for-cursor/">Cursor guide</a>
+        </li>
+        <li><a href="/guides/mcp-setup/">MCP setup</a></li>
+        <li><a href="/guides/browser-extension/">Extension guide</a></li>
+        <li><a href="/guides/connect-cherrypick-to-mcp/">Connect MCP</a></li>
+      </ul>
+    </section>
+    <section class="site-footer-col site-footer-col--open-source">
+      <h2 class="site-footer-heading">Open source</h2>
+      <div class="site-footer-growth">
+        <a
+          class="cp-growth-btn cp-growth-btn--github cp-growth-btn--compact"
+          href="https://github.com/tolgahanbora/cherrypick"
+          rel="noopener noreferrer"
+          target="_blank"
+          data-growth-link="github-star"
+          ><span>Star on GitHub</span
+          ><span
+            class="cp-growth-count"
+            data-github-star-count
+            hidden
+            aria-hidden="true"
+          ></span
+        ></a>
+        <a
+          class="cp-growth-btn cp-growth-btn--ph cp-growth-btn--compact"
+          href="https://www.producthunt.com/products/cherrypick-2?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-cherrypick-4"
+          rel="noopener noreferrer"
+          target="_blank"
+          data-growth-link="product-hunt"
+          ><span>Upvote on Product Hunt</span></a
+        >
+      </div>
+      <ul class="site-footer-list">
+        <li>
+          <a
+            href="https://github.com/tolgahanbora/cherrypick/blob/main/CONTRIBUTING.md"
+            rel="noopener noreferrer"
+            >Contributing</a
+          >
+        </li>
+        <li>
+          <a
+            href="https://github.com/tolgahanbora/cherrypick/issues"
+            rel="noopener noreferrer"
+            >Issues</a
+          >
+        </li>
+        <li><a href="/changelog/">Changelog</a></li>
+        <li>
+          <a
+            href="https://github.com/tolgahanbora/cherrypick/blob/main/LICENSE"
+            rel="noopener noreferrer"
+            >License</a
+          >
+        </li>
+      </ul>
+    </section>
+    <section class="site-footer-col site-footer-col--author">
+      <h2 class="site-footer-heading">Author</h2>
+      <p class="site-footer-creator">
+        <a href="https://tolgahanbora.com">Tolgahan Bora</a>
+        <span class="site-meta-sep" aria-hidden="true">·</span>
+        <a
+          href="https://www.linkedin.com/in/tolgahan-bora"
+          rel="noopener noreferrer"
+          >LinkedIn</a
+        >
+        <span class="site-meta-sep" aria-hidden="true">·</span>
+        <a href="mailto:tolgahanbora@outlook.com">tolgahanbora@outlook.com</a>
+      </p>
+    </section>
+  </div>
 </footer>
     </main>
     <section
@@ -736,17 +984,17 @@
         </div>
       </div>
     </section>
-    <section
+    <dialog
       id="mcp-sync-dialog"
-      class="modal"
-      hidden
-      role="dialog"
+      class="cp-dialog mcp-sync-dialog"
       aria-labelledby="mcp-sync-title"
-      aria-modal="true"
     >
-      <div class="modal-card mcp-sync-card" id="mcp-sync-panel" data-state="disconnected">
+      <div class="mcp-sync-card modal-card" id="mcp-sync-panel" data-state="disconnected">
         <header class="mcp-sync-header">
-          <h2 id="mcp-sync-title">Local MCP sync</h2>
+          <div class="mcp-sync-header-row">
+            <h2 id="mcp-sync-title">Local MCP sync</h2>
+            <span class="mcp-sync-experimental">Experimental</span>
+          </div>
           <span
             class="mcp-sync-badge"
             id="mcp-sync-badge"
@@ -861,7 +1109,7 @@
           </div>
         </footer>
       </div>
-    </section>
+    </dialog>
     <section
       id="capture-dialog"
       class="modal"

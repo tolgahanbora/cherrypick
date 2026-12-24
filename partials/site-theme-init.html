@@ -1,0 +1,14 @@
+<script>
+  (function () {
+    var k = "cherrypick-theme-v1";
+    try {
+      var s = localStorage.getItem(k);
+      var dark =
+        s === "dark" ||
+        (s !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+      document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+    } catch (e) {
+      document.documentElement.setAttribute("data-theme", "light");
+    }
+  })();
+</script>

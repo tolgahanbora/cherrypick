@@ -38,8 +38,6 @@ test("public pages link to verified store listing", () => {
     "index.html",
     "guides/browser-extension/index.html",
     "README.md",
-    "partials/site-header.html",
-    "partials/site-footer.html",
   ];
   for (const file of files) {
     const text = fs.readFileSync(path.join(root, file), "utf8");

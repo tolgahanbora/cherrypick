@@ -1,0 +1,97 @@
+/* Shared app & marketing tool shells — Phase 5 */
+
+.cp-empty-state {
+  padding: 20px 16px;
+  text-align: center;
+  font-size: var(--cp-text-sm, 13px);
+  line-height: 1.5;
+  color: var(--cp-text-muted, #5c6056);
+}
+
+.cp-empty-state strong {
+  display: block;
+  font-size: var(--cp-text-md, 15px);
+  color: var(--cp-text, #1a1a18);
+  margin-bottom: 6px;
+}
+
+.cp-empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  margin-top: 12px;
+}
+
+.compare-page #compare-main,
+.projects-page #projects-main {
+  max-width: min(1100px, 100%);
+  margin-inline: auto;
+}
+
+.tool-page.doc-main {
+  max-width: min(880px, 100%);
+}
+
+.tool-page .doc-hero {
+  margin-bottom: 28px;
+}
+
+.compare-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  background: color-mix(in srgb, var(--cp-bg-muted, #f3f2ec) 60%, transparent);
+  z-index: 1;
+  pointer-events: none;
+}
+
+.compare-empty[hidden] {
+  display: none !important;
+}
+
+.compare-stage-wrap.is-empty .compare-stage {
+  opacity: 0.35;
+}
+
+.compare-page .compare-toolbar button {
+  font: inherit;
+  font-size: var(--cp-text-sm, 13px);
+  font-weight: 600;
+  padding: 6px 12px;
+  border: 1px solid var(--cp-border-subtle, #cac9bf);
+  border-radius: var(--cp-radius-sm, 6px);
+  background: var(--cp-surface, #fffefb);
+  color: var(--cp-text-secondary, #42433d);
+  cursor: pointer;
+}
+
+.compare-page .compare-toolbar button[aria-pressed="true"] {
+  border-color: var(--cp-accent, #ac243d);
+  color: var(--cp-accent, #ac243d);
+  box-shadow: inset 0 -2px 0 var(--cp-accent, #ac243d);
+}
+
+.compare-page .compare-toolbar button:focus-visible {
+  outline: 2px solid var(--cp-focus, #ac243d);
+  outline-offset: 2px;
+}
+
+.compare-page .viewport-tabs button.active {
+  border-color: var(--cp-accent, #ac243d);
+  color: var(--cp-text, #1a1a18);
+}
+
+.compare-sidebar .cp-empty-note {
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  border: 1px dashed var(--cp-border-subtle, #e4e2db);
+  border-radius: var(--cp-radius-sm, 6px);
+  font-size: var(--cp-text-sm, 13px);
+  color: var(--cp-text-muted, #5c6056);
+  text-align: center;
+}

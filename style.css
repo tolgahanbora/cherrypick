@@ -1,18 +1,16 @@
 * {
   box-sizing: border-box;
 }
+html {
+  overflow-x: clip;
+}
 html.js body.booting main {
   visibility: hidden;
 }
 body {
   margin: 0;
-  background: #f8f7f3;
-  color: #20211e;
-  font:
-    15px/1.45 -apple-system,
-    BlinkMacSystemFont,
-    "Segoe UI",
-    sans-serif;
+  overflow-x: clip;
+  max-width: 100%;
 }
 header {
   min-height: 68px;
@@ -456,7 +454,8 @@ aside {
   font-size: 12px;
   padding: 4px 9px;
 }
-#tabs button[aria-pressed="true"] {
+#tabs button[aria-pressed="true"],
+#tabs button[aria-selected="true"] {
   background: #23261f;
   color: white;
   border-color: #23261f;

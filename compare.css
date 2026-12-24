@@ -1,6 +1,14 @@
-.compare-page main {
+.compare-page #compare-main {
   max-width: 100%;
+  min-width: 0;
+  overflow-x: clip;
   padding: 16px max(4vw, 20px) 40px;
+}
+
+.compare-head-actions,
+.compare-slot-actions,
+.compare-toolbar {
+  max-width: 100%;
 }
 .compare-head {
   display: flex;
@@ -96,10 +104,6 @@
   align-items: center;
   margin-bottom: 12px;
 }
-.compare-toolbar button[aria-pressed="true"] {
-  border-color: #a72e41;
-  color: #a72e41;
-}
 .viewport-tabs {
   display: flex;
   flex-wrap: wrap;
@@ -116,7 +120,7 @@
   cursor: pointer;
 }
 .viewport-tabs button.active {
-  border-color: #a72e41;
+  border-color: var(--cp-accent, #ac243d);
   font-weight: 600;
 }
 .compare-layout {
@@ -126,9 +130,9 @@
   align-items: start;
 }
 .compare-stage-wrap {
-  border: 1px solid #e4e2db;
-  border-radius: 10px;
-  background: #eeede7;
+  border: 1px solid var(--cp-border-subtle, #e4e2db);
+  border-radius: var(--cp-radius-md, 10px);
+  background: var(--cp-bg-muted, #eeede7);
   overflow: hidden;
   position: relative;
   min-height: 280px;

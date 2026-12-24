@@ -242,6 +242,7 @@ function stashMeta() {
   if (boardMode !== "personal") return;
   try {
     localStorage.setItem(STASH_KEY, JSON.stringify(buildMeta()));
+    window.CherryBoardUi?.markHasBoard?.();
   } catch {}
 }
 function applyNewerStash(meta) {
@@ -404,7 +405,8 @@ function renderSource() {
         badge.title = exclN + " ignored region(s) on this source";
         tab.append(badge);
       }
-      tab.setAttribute("aria-pressed", String(active === i));
+      tab.setAttribute("role", "tab");
+      tab.setAttribute("aria-selected", active === i ? "true" : "false");
       return tab;
     }),
   );
@@ -466,8 +468,16 @@ function syncChrome() {
   const stageEmpty = $("stage-empty");
   if (stageEmpty) {
     const hasSrc = !!(src?.getAttribute("src") || src?.src);
-    stageEmpty.hidden = boardMode === "demo" || hasSrc;
+    stageEmpty.hidden = hasSrc;
   }
+  const sourcesEmpty = $("sources-empty");
+  if (sourcesEmpty) {
+    sourcesEmpty.hidden = sources.length > 0;
+  }
+  const picksEmpty = $("picks-empty");
+  if (picksEmpty) picksEmpty.hidden = picks.length > 0;
+  const exportBar = $("export-bar");
+  if (exportBar) exportBar.hidden = !picks.length;
 }
 function clearUndoOffers() {
   clearTimeout(undoTimer);
@@ -551,7 +561,10 @@ function clearPickDropMarkers() {
     .forEach((el) => el.classList.remove("pick-drop-before"));
 }
 function renderPicks() {
-  $("count").textContent = String(picks.length).padStart(2, "0");
+  const countText = String(picks.length).padStart(2, "0");
+  $("count").textContent = countText;
+  const drawerCount = document.querySelector(".picks-drawer-count");
+  if (drawerCount) drawerCount.textContent = countText;
   $("copy").disabled = $("save").disabled = !picks.length;
   $("picks").replaceChildren(
     ...picks.map((p, index) => {
@@ -1363,6 +1376,8 @@ $("copy").onclick = async () => {
       new ClipboardItem({ "image/png": boardBlob() }),
     ]);
     status("Board copied. Paste it into your chat or document.");
+    window.CherryBoardUi?.showBoardToast?.("Board PNG copied to clipboard.");
+    window.CherryBoardUi?.flashButtonLabel?.($("copy"), "Copied", "Copy board PNG");
     CherryOnboarding.exportSucceeded?.();
   } catch {
     status(
@@ -1380,6 +1395,8 @@ $("save").onclick = async () => {
     setTimeout(() => URL.revokeObjectURL(url), 30000);
     status("Board exported as PNG.");
     if (boardMode === "personal") void window.CherryAnalytics?.track("png_exported");
+    window.CherryBoardUi?.showBoardToast?.("PNG download started.");
+    window.CherryGrowth?.onExportSuccess?.();
     CherryOnboarding.exportSucceeded?.();
   } catch {
     status("Export failed. Try a smaller board.");
@@ -1518,7 +1535,11 @@ function restorePersonal(snap) {
   renderPicks();
   stashMeta();
 }
-async function initDemo({ withExamples = true, keepSourcesAlive = false } = {}) {
+async function initDemo({
+  withExamples = true,
+  loadSamples = true,
+  keepSourcesAlive = false,
+} = {}) {
   boardMode = "demo";
   if (keepSourcesAlive) sources.length = 0;
   else {
@@ -1530,10 +1551,12 @@ async function initDemo({ withExamples = true, keepSourcesAlive = false } = {}) 
   nextPick = 1;
   nextExclusion = 1;
   active = 0;
-  const loaded = await Promise.all(
-    samples.map(async (s) => ({ name: s.name, img: await imageFrom(s.src) })),
-  );
-  sources.push(...loaded);
+  if (loadSamples) {
+    const loaded = await Promise.all(
+      samples.map(async (s) => ({ name: s.name, img: await imageFrom(s.src) })),
+    );
+    sources.push(...loaded);
+  }
   if (withExamples) addExamplePicks();
   syncChrome();
   renderSource();
@@ -1570,7 +1593,7 @@ async function bootstrap() {
       return;
     }
     startTour = CherryOnboarding.shouldAutoStart(false);
-    await initDemo({ withExamples: !startTour });
+    await initDemo({ withExamples: false, loadSamples: false });
   } catch {
     revokeAllSources();
     sources.length = 0;
@@ -1585,6 +1608,9 @@ async function bootstrap() {
     status("Saved board could not be restored.");
   } finally {
     document.body.classList.remove("booting");
+    if (boardMode === "personal") {
+      window.CherryBoardUi?.markHasBoard?.();
+    }
     window.CherryWorkspaceBar?.wire?.();
     window.CherryWorkspaceBar?.refresh?.();
   }
@@ -1808,8 +1834,15 @@ $("copy-ai-prompt")?.addEventListener("click", () => {
   void navigator.clipboard
     .writeText(buildAiPromptMarkdown())
     .then(() => {
-      status("AI prompt copied. Images are not included — use Copy board, PNG, or MCP.");
+      status("AI prompt copied. Images are not included — use Copy board PNG, PNG download, or MCP.");
       if (boardMode === "personal") void window.CherryAnalytics?.track("ai_prompt_copied");
+      window.CherryBoardUi?.showBoardToast?.("AI prompt copied to clipboard.");
+      window.CherryBoardUi?.flashButtonLabel?.(
+        $("copy-ai-prompt"),
+        "Copied",
+        "Copy AI prompt",
+      );
+      window.CherryGrowth?.onExportSuccess?.();
     })
     .catch(() =>
       status("Clipboard unavailable. Allow clipboard access or copy manually."),
@@ -2165,4 +2198,8 @@ function bindEditorModals() {
   }
 }
 bindEditorModals();
+window.CherryBoard = Object.freeze({
+  setStageMode,
+  loadSampleBoard: () => initDemo({ withExamples: true, loadSamples: true }),
+});
 bootstrap();

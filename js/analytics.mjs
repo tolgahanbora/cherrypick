@@ -50,7 +50,7 @@ function addPreferences() {
   const summary = document.createElement("summary");
   summary.textContent = "Analytics preferences";
   const text = document.createElement("p");
-  text.textContent = "Optional Umami Cloud analytics counts public page views and fixed feature events. Screenshots, notes, prompts, source URLs and file names are never included. Umami receives standard network metadata such as IP address and browser headers. You can turn this off at any time.";
+  text.textContent = "Optional Umami Cloud analytics counts public page views and fixed feature events. Screenshots, notes, prompts, source URLs and file names are never included. Umami receives standard network metadata such as IP address and browser headers. The public GitHub Star count uses a single request to api.github.com for this repo’s stargazers_count only (cached for six hours in your browser). You can turn analytics off at any time.";
   const label = document.createElement("label");
   const checkbox = document.createElement("input");
   checkbox.type = "checkbox";
@@ -101,9 +101,14 @@ document.addEventListener("click", event => {
   if (!link) return;
   let url;
   try { url = new URL(link.href); } catch { return; }
-  if (url.origin === "https://github.com" &&
-      (url.pathname === "/tolgahanbora/cherrypick" ||
-       url.pathname.startsWith("/tolgahanbora/cherrypick/")))
+  const growth = link.dataset?.growthLink || link.dataset?.analyticsGrowth;
+  if (growth === "github-star") void track("github_star_click");
+  else if (growth === "product-hunt") void track("product_hunt_upvote_click");
+  else if (
+    url.origin === "https://github.com" &&
+    (url.pathname === "/tolgahanbora/cherrypick" ||
+      url.pathname.startsWith("/tolgahanbora/cherrypick/"))
+  )
     void track("github_clicked");
   if (isChromeWebStoreListingUrl(link.href)) {
     const source = link.dataset.analyticsInstallSource;

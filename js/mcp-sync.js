@@ -231,23 +231,23 @@ const CherryMcpSync = (() => {
   }
 
   function init() {
-    $("mcp-sync-open")?.addEventListener("click", () => {
-      $("mcp-sync-dialog")?.removeAttribute("hidden");
-      document.body.classList.add("modal-open");
-      void checkStatus();
-    });
     const dialog = $("mcp-sync-dialog");
-    const closeDialog = () => {
-      dialog?.setAttribute("hidden", "");
-      document.body.classList.remove("modal-open");
+    const openDialog = () => {
+      if (window.CherryModal?.open) window.CherryModal.open(dialog);
+      else if (dialog?.showModal) dialog.showModal();
+      void checkStatus();
     };
+    const closeDialog = () => {
+      if (window.CherryModal?.close) window.CherryModal.close(dialog);
+      else if (dialog?.close) dialog.close();
+    };
+    $("mcp-sync-open")?.addEventListener("click", openDialog);
     $("mcp-sync-close")?.addEventListener("click", closeDialog);
-    dialog?.addEventListener("click", (e) => {
-      if (e.target === dialog) closeDialog();
-    });
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && dialog && !dialog.hasAttribute("hidden")) closeDialog();
-    });
+    if (dialog && !window.CherryModal?.bind) {
+      dialog.addEventListener("click", (e) => {
+        if (e.target === dialog) closeDialog();
+      });
+    } else if (dialog) window.CherryModal.bind(dialog);
     $("mcp-sync-connect")?.addEventListener("click", () => void connect());
     $("mcp-sync-disconnect")?.addEventListener("click", disconnect);
     $("mcp-sync-now")?.addEventListener("click", () => void syncNow());

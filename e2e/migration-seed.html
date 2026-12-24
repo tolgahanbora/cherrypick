@@ -1,6 +1,20 @@
 <!doctype html>
 <html lang="en">
-  <head><meta charset="utf-8" /><title>Migrate seed</title></head>
+  <head><meta charset="utf-8" />
+    <script>
+  (function () {
+    var k = "cherrypick-theme-v1";
+    try {
+      var s = localStorage.getItem(k);
+      var dark =
+        s === "dark" ||
+        (s !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+      document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+    } catch (e) {
+      document.documentElement.setAttribute("data-theme", "light");
+    }
+  })();
+</script><title>Migrate seed</title></head>
   <body>
     <p>Seeding IndexedDB v1…</p>
     <script>
@@ -61,5 +75,7 @@
         document.body.textContent = "Seed failed: " + e;
       });
     </script>
+      <script type="module" src="/js/theme.mjs"></script>
+    <script type="module" src="/js/growth.mjs"></script>
   </body>
 </html>
