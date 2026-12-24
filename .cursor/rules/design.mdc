@@ -1,0 +1,62 @@
+---
+description: Cherrypick UI/UX redesign constraints and design system (from product brief)
+globs: "**/*.{html,css,js,mjs}"
+alwaysApply: false
+---
+
+# Cherrypick redesign rules
+
+## Stack (hard)
+
+- Static HTML, plain CSS, vanilla JS only. No frameworks, Tailwind, component libraries, or new bundlers.
+- Do **not** change URLs, page `<title>`, meta tags, JSON-LD, sitemap, or `<noscript>` content.
+- Do **not** modify `extension/`, `mcp-server/`, `local-bridge/`, IndexedDB/storage schema, or export/backup format.
+- Do **not** rename or remove IDs, classes, or `data-*` attributes used by app JS or tests (`tests/`, `e2e/`) unless JS and tests are updated in the same change.
+- Copy stays **English**. Do not invent features, metrics, or testimonials.
+- Run unit tests and Playwright after **every phase**; all must pass.
+
+## Allowed packages
+
+- Fonts: **Geist** + **Geist Mono**, variable woff2, self-hosted under `/fonts`; preload UI font; `font-display: swap`.
+- Icons: **lucide-static** — inline SVGs or one sprite in `/icons/ui/`; no icon runtime; no emoji as UI icons.
+- Dev only: `@axe-core/playwright` for a11y in e2e.
+- Prefer platform APIs: `<dialog>`, Popover API, `<details>`, container queries, `:has()`, `color-mix()`.
+
+## Visual system
+
+- Calm, dense developer-tool UI; audit existing identity before replacing (cream canvas, cherry pick rectangles).
+- Neutral grey surfaces + **one accent: cherry red** — primary action, selection rects, focus rings only. Ignored regions: neutral hatch, not a second bright color.
+- `tokens.css`: light/dark via CSS custom properties; default `prefers-color-scheme`; toggle persists choice.
+- Type scale: 12 / 13 / 14 / 16 / 20 / 24 / 32 / 48. Body 14–15px in app, 16px in guides. Mono for code, coordinates, token values.
+- 4px spacing grid; radii 6 / 10 / 14; 1px borders over shadows (shadows only on overlays).
+- Motion 120–200ms ease-out on state changes; honor `prefers-reduced-motion`.
+- No gradient blobs, glassmorphism, or generic AI-landing aesthetic.
+
+## Growth (star & upvote)
+
+1. Sticky header right: GitHub Star (live count, 6h localStorage cache, reserve width, hide if &lt; `STAR_COUNT_MIN = 50` or API fail), Product Hunt Upvote, then theme toggle.
+2. Hero proof row: **one** official PH badge beside open-source / MIT / local-first line; remove duplicate badges elsewhere.
+3. After **first successful export** (Copy AI prompt or Download PNG): small bottom-right card with Star / Upvote / Dismiss; max once per 30 days; never before export; `aria-live="polite"`; no focus trap.
+4. Footer: open-source band with CTAs + Contributing, Issues, Changelog, License.
+5. End of each guide: quiet “Did this work? Star the repo.”
+6. If Umami is wired: allowlist new CTA events in `lib/analytics.mjs`; do not add other analytics.
+
+## Navigation & CTAs
+
+- Desktop ≥1024px: full nav (Board, Projects, Compare, Tools ▾, Guides ▾); mobile drawer.
+- One primary action per view; home primary = **Start my board**; Capture secondary; demo = text link.
+- **Remove Add to Chrome from header**; CWS link ≤2× per page (setup + extension guide).
+- Footer columns: Product, Tools, Guides, Open source, Author.
+
+## Layout notes
+
+- Sync header/footer from `partials/` via `scripts/sync-site-layout.mjs` after partial edits.
+- MCP npm version: single source `config/distribution.json` (use `lib/distribution.mjs`), not hardcoded across pages.
+- See `docs/redesign/AUDIT.md` for selector inventory and current CTA map.
+
+## Acceptance bar (final phase)
+
+- WCAG 2.2 AA contrast; visible focus; add → pick → export keyboard-complete.
+- No horizontal scroll 360px–1920px.
+- Lighthouse ≥95 all categories on home + one guide; CLS &lt; 0.05; &lt;15KB gzipped new JS; no new render-blocking requests.
+- axe in Playwright; all existing tests pass.
