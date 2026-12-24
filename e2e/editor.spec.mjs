@@ -1,5 +1,10 @@
 import { test, expect } from "@playwright/test";
+import fs from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { startPersonalBoard, waitBoot, TINY_PNG } from "./helpers.mjs";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 test.describe("Reference editor", () => {
   test.use({ viewport: { width: 1280, height: 800 } });
@@ -54,6 +59,114 @@ test.describe("Reference editor", () => {
     });
     await page.locator("#save").click();
     await expect(page.locator("#status")).toContainText(/PNG/i, { timeout: 10_000 });
+  });
+
+  test("prompt groups each pick and honors design token option", async ({
+    page,
+    browserName,
+  }) => {
+    test.skip(browserName !== "chromium", "Clipboard text read is reliable in Chromium only");
+    await startPersonalBoard(page);
+    await page
+      .locator("#files")
+      .setInputFiles(path.join(__dirname, "../docs/example-board.png"));
+    for (let i = 0; i < 2; i++) {
+      await page.locator("#manual").click();
+      await page.getByRole("button", { name: "Add pick" }).click();
+    }
+
+    const rows = page.locator("#picks .pick");
+    await rows.nth(0).locator(".instruction-use").fill("Use first spacing");
+    await rows.nth(0).locator(".instruction-avoid").fill("Avoid first gradient");
+    await rows.nth(0).locator(".instruction-note").fill("First note");
+    await rows.nth(1).locator(".instruction-use").fill("Use second type scale");
+    await rows.nth(1).locator(".instruction-avoid").fill("Avoid second artwork");
+    await rows.nth(1).locator(".instruction-note").fill("Second note");
+
+    for (let i = 0; i < 2; i++) {
+      await rows.nth(i).getByRole("button", { name: /Extract design tokens/ }).click();
+      await expect(page.locator("#token-dialog")).toBeVisible();
+      await page.locator("#token-dialog-close").click();
+    }
+
+    await page.locator("#copy-ai-prompt").click();
+    const withTokens = await page.evaluate(() => navigator.clipboard.readText());
+    expect(withTokens).toContain("## Reference 01 — Use first spacing");
+    expect(withTokens).toContain("Use:\n- Use first spacing");
+    expect(withTokens).toContain("Avoid:\n- Avoid first gradient");
+    expect(withTokens).toContain("Notes:\n- First note");
+    expect(withTokens).toContain("## Reference 02 — Use second type scale");
+    expect(withTokens).toContain("Avoid:\n- Avoid second artwork");
+    expect(withTokens).toContain("Suggested CSS variables:");
+    expect(withTokens).toContain("--reference-color-1:");
+    expect(withTokens).toContain("does not include image bytes");
+    expect(withTokens.indexOf("First note")).toBeLessThan(
+      withTokens.indexOf("Second note"),
+    );
+
+    await page.locator("#ai-include-tokens").uncheck();
+    await page.locator("#copy-ai-prompt").click();
+    const withoutTokens = await page.evaluate(() => navigator.clipboard.readText());
+    expect(withoutTokens).toContain("Use first spacing");
+    expect(withoutTokens).toContain("Use second type scale");
+    expect(withoutTokens).not.toContain("Extracted colors");
+    expect(withoutTokens).not.toContain("--reference-color-");
+  });
+
+  test("backup export/import preserves instructions and tokens", async ({
+    page,
+  }) => {
+    await startPersonalBoard(page);
+    await page.locator("#manual").click();
+    await page.getByRole("button", { name: "Add pick" }).click();
+    const row = page.locator("#picks .pick");
+    await row.locator(".instruction-use").fill("Use exported spacing");
+    await row.locator(".instruction-avoid").fill("Avoid exported art");
+    await row.locator(".instruction-note").fill("Exported note");
+    await row.getByRole("button", { name: /Extract design tokens/ }).click();
+    await page.locator("#token-dialog-close").click();
+
+    const [download] = await Promise.all([
+      page.waitForEvent("download"),
+      page.locator("#export-backup").click(),
+    ]);
+    const backupPath = await download.path();
+    expect(backupPath).not.toBeNull();
+    const payload = JSON.parse(await fs.readFile(backupPath, "utf8"));
+    expect(payload.board.picks[0]).toMatchObject({
+      use: "Use exported spacing",
+      avoid: "Avoid exported art",
+      note: "Exported note",
+    });
+    expect(payload.board.picks[0].designTokens?.v).toBe(1);
+
+    page.once("dialog", (dialog) => dialog.accept());
+    await page.locator("#import-backup").setInputFiles(backupPath);
+    await expect(page.locator("#picks .instruction-use")).toHaveValue(
+      "Use exported spacing",
+    );
+    await expect(page.locator("#picks .instruction-avoid")).toHaveValue(
+      "Avoid exported art",
+    );
+    await expect(page.locator("#picks .instruction-note")).toHaveValue(
+      "Exported note",
+    );
+  });
+
+  test("legacy backup imports without use or avoid fields", async ({ page }) => {
+    await startPersonalBoard(page);
+    const fixture = path.join(
+      __dirname,
+      "../mcp-server/test/fixtures/landing.cherrypick",
+    );
+    page.once("dialog", (dialog) => dialog.accept());
+    await page.locator("#import-backup").setInputFiles(fixture);
+    await expect(page.locator("#picks .pick")).toHaveCount(2);
+    await expect(page.locator("#picks .instruction-use").first()).toHaveValue("");
+    await expect(page.locator("#picks .instruction-avoid").first()).toHaveValue("");
+    await expect(page.locator("#picks .instruction-note").first()).toHaveValue(
+      "Keep the navigation spacing.",
+    );
   });
 
   test("board PNG is hi-res with readable tall crop", async ({ page }) => {
