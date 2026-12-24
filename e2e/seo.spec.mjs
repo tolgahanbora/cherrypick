@@ -8,6 +8,7 @@ const routes = [
   "/guides/browser-extension/",
   "/tools/visual-diff/",
   "/features/project-workspace/",
+  "/changelog/",
 ];
 
 for (const route of routes) {

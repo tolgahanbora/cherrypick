@@ -50,7 +50,7 @@
 </p>
 
 <p align="center">
-  <em>Web app <code>1.0.0-beta.1</code> · MCP package <code>cherrypick-mcp@1.0.0-beta.2</code> · See <a href="CHANGELOG.md">CHANGELOG</a> for release notes.</em>
+  <em>Web app <code>1.0.0-beta.1</code> · MCP package <code>cherrypick-mcp@1.0.0-beta.2</code> · <a href="https://cherrypick.tolgahanbora.com/changelog/">Changelog</a></em>
 </p>
 
 ## Quick start
@@ -227,7 +227,7 @@ flowchart TB
 
 ## Beta limitations
 
-- Public beta: **web app `1.0.0-beta.1`**, **MCP `1.0.0-beta.2`** — expect rough edges; see [CHANGELOG.md](CHANGELOG.md).
+- Public beta: **web app `1.0.0-beta.1`**, **MCP `1.0.0-beta.2`** — expect rough edges; see the [changelog](https://cherrypick.tolgahanbora.com/changelog/).
 - Compare UI: partial alignment controls; pixel diff % is not a design quality score.
 - HTTPS production → loopback MCP sync may be blocked by browser policies.
 - Project import conflicts use a minimal duplicate-ID flow.
@@ -246,7 +246,7 @@ flowchart TB
 | Local development | [docs/README-DEVELOPMENT.md](docs/README-DEVELOPMENT.md) |
 | Contributing | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Security | [SECURITY.md](SECURITY.md) |
-| Changelog | [CHANGELOG.md](CHANGELOG.md) |
+| Changelog | [cherrypick.tolgahanbora.com/changelog](https://cherrypick.tolgahanbora.com/changelog/) · [CHANGELOG.md](CHANGELOG.md) |
 
 ## Contributing
 

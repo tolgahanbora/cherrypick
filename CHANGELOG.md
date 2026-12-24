@@ -2,6 +2,8 @@
 
 All notable changes to this project are documented here.
 
+Published for the site at [cherrypick.tolgahanbora.com/changelog/](https://cherrypick.tolgahanbora.com/changelog/).
+
 ## [Unreleased]
 
 Web app changes below ship with the static site on `main`. **MCP brief behavior** requires a new `cherrypick-mcp` npm release (source updated; registry still pins `1.0.0-beta.2` until publish).
