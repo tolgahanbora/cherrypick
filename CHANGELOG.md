@@ -4,9 +4,32 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+Web app changes below ship with the static site on `main`. **MCP brief behavior** requires a new `cherrypick-mcp` npm release (source updated; registry still pins `1.0.0-beta.2` until publish).
+
+### Added
+
+- Per-pick instruction fields: **What to use**, **What to avoid**, and **Notes** (legacy pick notes stay in **Notes**; empty `use` / `avoid` on old backups).
+- Shared Markdown brief helpers (`lib/pick-brief.mjs`) for **Use** / **Avoid** / **Notes** blocks and pick titles.
+- **Copy AI prompt** now groups each reference under `## Reference NN` with separate Use / Avoid / Notes sections.
+- When **Design tokens** is enabled (default on), prompts include estimated palette colors, suggested `--reference-color-*` CSS variables, and optional geometry/typography hints only when extraction produced them.
+- MCP `get_design_brief` and `get_project_design_brief` use the same per-pick structure (`Pick NN` headings); `get_project_design_brief` accepts the same optional flags as board briefs (`includeDesignTokens`, `includeAnnotations`, `includeDimensions`, `includeExclusions`).
+- `search_picks` matches **use**, **avoid**, and notes text in addition to source names.
+- Playwright coverage: multi-pick clipboard prompt, token checkbox on/off, `.cherrypick` export/import round-trip for instructions and tokens, legacy fixture import, migration note persistence on **Notes**.
+
+### Changed
+
+- Board PNG export text for each pick lists Use / Avoid / Notes when filled (combined board image; still no MCP-style ignore hatch on thumbs).
+- README, [MCP tool reference](docs/README-MCP-TOOLS.md), package README, and MCP setup guide document text-vs-image split and `includeDesignTokens` examples.
+
 ### Distribution
 
 - Chrome Web Store listing live for **Cherrypick Capture** — site CTAs, README badge, extension guide, and `config/distribution.json` updated (see `docs/CHROME-WEB-STORE-DISTRIBUTION-REPORT.md`).
+
+### Known limitations
+
+- **Copy AI prompt** remains text-only; cropped visuals are via Copy board / Download PNG, **Export backup**, or MCP image tools.
+- Extracted colors are heuristic samples from the pick crop, not authoritative design-system tokens.
+- Agents using `npx cherrypick-mcp@1.0.0-beta.2` do not receive the new brief format until the MCP package is republished and clients are updated.
 
 ## [1.0.0-beta.2] — 2026-12-21 (MCP package & registry)
 
