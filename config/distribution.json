@@ -15,7 +15,8 @@
     "status": "published",
     "statusLabel": "Available on Chrome Web Store",
     "listingUrl": "https://chromewebstore.google.com/detail/ngjfjfeeigljikffpkfglpfndknmhfni",
-    "extensionId": "ngjfjfeeigljikffpkfglpfndknmhfni"
+    "extensionId": "ngjfjfeeigljikffpkfglpfndknmhfni",
+    "badgeAssetPath": "/docs/assets/readme/chrome-web-store-badge.png"
   },
   "extension": {
     "name": "Cherrypick — Visual Reference Capture",
@@ -25,7 +26,7 @@
   },
   "productHunt": {
     "listingUrl": "https://www.producthunt.com/products/cherrypick-2?embed=true&utm_source=badge-featured&utm_medium=badge&utm_campaign=badge-cherrypick-4",
-    "badgeImageUrl": "https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1376805&theme=light&t=1797947447993",
+    "badgeAssetPath": "/docs/assets/readme/product-hunt-badge.svg",
     "postId": "1376805"
   },
   "demoVideo": {

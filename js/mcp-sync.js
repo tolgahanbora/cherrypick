@@ -68,13 +68,12 @@ const CherryMcpSync = (() => {
     return location.protocol === "https:" && !isLocalAppOrigin();
   }
 
+  function httpsBlockedUserHint() {
+    return "Loopback bridge is blocked on HTTPS. Use Export backup here, or open the local app URL below.";
+  }
+
   function bridgeUnreachableMessage() {
-    if (httpsToLoopbackLikelyBlocked()) {
-      return (
-        "Cannot reach 127.0.0.1:9473 from this HTTPS page — use manual export on production, " +
-        "or open http://127.0.0.1:4173 with local-bridge running."
-      );
-    }
+    if (httpsToLoopbackLikelyBlocked()) return httpsBlockedUserHint();
     return (
       "Bridge unreachable. Start cherrypick-bridge (local-bridge npm start) or use manual export."
     );
@@ -90,7 +89,7 @@ const CherryMcpSync = (() => {
       else panel.removeAttribute("data-https-prod");
     }
     if (blocked) {
-      status(bridgeUnreachableMessage());
+      status("");
       setPanelState("disconnected");
     }
   }

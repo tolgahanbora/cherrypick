@@ -86,9 +86,11 @@ function trackGrowthClick(name) {
 
 function bindGrowthLinks(dist) {
   const phUrl = dist?.productHunt?.listingUrl;
+  const chromeUrl = dist?.chromeWebStore?.listingUrl;
   document.querySelectorAll("[data-growth-link]").forEach((link) => {
     const kind = link.getAttribute("data-growth-link");
     if (kind === "product-hunt" && phUrl) link.setAttribute("href", phUrl);
+    if (kind === "chrome-extension" && chromeUrl) link.setAttribute("href", chromeUrl);
     link.addEventListener("click", () => {
       if (kind === "github-star") trackGrowthClick("github_star_click");
       if (kind === "product-hunt") trackGrowthClick("product_hunt_upvote_click");

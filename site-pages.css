@@ -115,9 +115,11 @@ pre.code-block {
   background: var(--cp-bg-page, #f8f7f3);
 }
 .site-header-actions {
-  display: inline-flex;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  justify-content: flex-end;
+  gap: 8px 10px;
   margin-left: auto;
 }
 .site-proof-row {
@@ -195,7 +197,7 @@ pre.code-block {
 .site-footer-growth {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
   margin-bottom: 12px;
 }
 
@@ -231,7 +233,7 @@ pre.code-block {
 .nav-toggle {
   display: none;
   border: 1px solid #cac9bf;
-  background: #fffefb;
+  background: var(--cp-surface, #fffefb);
   border-radius: 6px;
   padding: 6px 10px;
   font: inherit;
@@ -297,7 +299,7 @@ pre.code-block {
   list-style: none;
   border: 1px solid #d6d6ce;
   border-radius: 8px;
-  background: #fffefb;
+  background: var(--cp-surface, #fffefb);
   box-shadow: 0 8px 24px #3434291f;
   z-index: 50;
 }
@@ -313,7 +315,7 @@ pre.code-block {
   margin: 0;
 }
 .nav-panel a:hover {
-  background: #f3f2ec;
+  background: var(--cp-bg-muted, #f3f2ec);
 }
 .site-nav .nav-gh {
   font-weight: 600;
@@ -446,7 +448,7 @@ pre.code-block {
   padding: 14px 16px;
   border: 1px solid #e4e2db;
   border-radius: 8px;
-  background: #fffefb;
+  background: var(--cp-surface, #fffefb);
 }
 .doc-card a {
   font-weight: 600;
@@ -473,7 +475,7 @@ pre.code-block {
   padding: 12px;
   border: 1px solid #d7d7cd;
   border-radius: 8px;
-  background: #fffefb;
+  background: var(--cp-surface, #fffefb);
 }
 .visually-hidden {
   position: absolute;
@@ -517,7 +519,7 @@ pre.code-block {
   padding: 16px 18px;
   border: 1px solid #e4e2db;
   border-radius: 10px;
-  background: #fffefb;
+  background: var(--cp-surface, #fffefb);
 }
 .explore-card h3 {
   margin: 0 0 8px;

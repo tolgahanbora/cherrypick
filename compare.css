@@ -63,7 +63,7 @@
   border: 1px solid var(--cp-border, #e4e2db);
   border-radius: 8px;
   padding: 8px 12px;
-  background: #fffefb;
+  background: var(--cp-surface, #fffefb);
 }
 .compare-advanced-body {
   padding-top: 10px;
@@ -115,7 +115,7 @@
   font-size: 13px;
   padding: 6px 12px;
   border: 1px solid #cac9bf;
-  background: #fffefb;
+  background: var(--cp-surface, #fffefb);
   border-radius: 6px;
   cursor: pointer;
 }
@@ -149,7 +149,7 @@
   justify-content: space-between;
   font-size: 12px;
   padding: 8px 10px;
-  background: #fffefb;
+  background: var(--cp-surface, #fffefb);
   border-bottom: 1px solid #e4e2db;
 }
 .compare-controls-row {
@@ -157,7 +157,7 @@
   flex-wrap: wrap;
   gap: 8px 12px;
   padding: 10px;
-  background: #fffefb;
+  background: var(--cp-surface, #fffefb);
   border-top: 1px solid #e4e2db;
   font-size: 12px;
   align-items: center;
@@ -165,7 +165,7 @@
 .compare-sidebar {
   border: 1px solid #e4e2db;
   border-radius: 10px;
-  background: #fffefb;
+  background: var(--cp-surface, #fffefb);
   padding: 14px;
   max-height: 80vh;
   overflow: auto;

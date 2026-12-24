@@ -378,11 +378,13 @@ html.board-returning .board-shortcuts-fab {
 }
 
 .mcp-sync-dialog {
-  max-width: min(560px, calc(100vw - 32px));
+  max-width: min(520px, calc(100vw - 24px));
+  max-height: calc(100vh - 24px);
   width: 100%;
   padding: 0;
   border: none;
   background: transparent;
+  overflow: hidden;
 }
 
 .mcp-sync-dialog::backdrop {

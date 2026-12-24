@@ -14,7 +14,7 @@ body {
 }
 header {
   min-height: 68px;
-  border-bottom: 1px solid #dcdcd4;
+  border-bottom: 1px solid var(--cp-border, #dcdcd4);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -36,7 +36,7 @@ header {
   text-decoration: underline;
   padding: 4px;
   cursor: pointer;
-  color: #42433d;
+  color: var(--cp-text-secondary, #42433d);
 }
 a.link-btn {
   display: inline-block;
@@ -63,7 +63,7 @@ a.link-btn {
   border-radius: 50%;
   font: 700 11px/1 -apple-system, sans-serif;
   border: 1px solid #cac9bf;
-  background: #fffefb;
+  background: var(--cp-surface, #fffefb);
   color: #4b4c45;
   cursor: pointer;
 }
@@ -74,9 +74,9 @@ a.link-btn {
   right: 0;
   width: min(260px, 70vw);
   padding: 10px 12px;
-  border: 1px solid #d6d6ce;
+  border: 1px solid var(--cp-border, #d6d6ce);
   border-radius: 8px;
-  background: #fffefb;
+  background: var(--cp-surface, #fffefb);
   font-size: 12px;
   line-height: 1.45;
   color: #43443e;
@@ -135,9 +135,9 @@ main {
   gap: 12px 16px;
   margin: 0 0 16px;
   padding: 12px 16px;
-  border: 1px solid #e8e7e0;
+  border: 1px solid var(--cp-border-subtle, #e8e7e0);
   border-radius: 12px;
-  background: #fffefb;
+  background: var(--cp-surface, #fffefb);
 }
 .workspace-bar-main {
   display: flex;
@@ -156,7 +156,7 @@ main {
 }
 .workspace-bar-actions .link-btn {
   font-weight: 600;
-  color: #6d453a;
+  color: var(--cp-accent, #6d453a);
 }
 .workspace-field {
   display: flex;
@@ -193,7 +193,7 @@ main {
   width: 100%;
   min-height: 38px;
   padding: 8px 34px 8px 12px;
-  border: 1px solid #d6d6ce;
+  border: 1px solid var(--cp-border, #d6d6ce);
   border-radius: 8px;
   background: #fff;
   font: inherit;
@@ -243,9 +243,9 @@ main {
 .demo-banner {
   margin: 0 0 16px;
   padding: 10px 14px;
-  border: 1px solid #e4e2db;
+  border: 1px solid var(--cp-border-subtle, #e4e2db);
   border-radius: 8px;
-  background: #f3f2ec;
+  background: var(--cp-bg-muted, #f3f2ec);
   font-size: 13px;
   line-height: 1.45;
   color: #5c5b54;
@@ -258,7 +258,7 @@ main {
   align-items: flex-end;
 }
 .heading p {
-  color: #65645e;
+  color: var(--cp-text-muted, #65645e);
   margin: 6px 0 0;
 }
 h1,
@@ -285,13 +285,13 @@ button,
   cursor: pointer;
   border: 1px solid #cecec5;
   border-radius: 7px;
-  background: #fffefb;
+  background: var(--cp-surface, #fffefb);
   padding: 8px 13px;
   color: inherit;
 }
 button:hover,
 .upload:hover {
-  background: #f0eee7;
+  background: var(--cp-surface-hover, #f0eee7);
 }
 button:focus-visible,
 .upload:focus-within,
@@ -301,14 +301,14 @@ textarea:focus-visible {
 }
 .upload {
   position: relative;
-  background: #23261f;
-  color: white;
+  background: var(--cp-primary, #23261f);
+  color: var(--cp-on-primary, #fffefb);
   border-color: transparent;
   font-weight: 600;
   padding: 11px 15px;
 }
 .upload:hover {
-  background: #383c31;
+  background: var(--cp-primary-hover, #383c31);
 }
 .upload input {
   position: absolute;
@@ -358,9 +358,9 @@ textarea:focus-visible {
   flex-direction: column;
   gap: 10px;
   padding: 12px 14px;
-  border: 1px solid #e4e2db;
+  border: 1px solid var(--cp-border-subtle, #e4e2db);
   border-radius: 10px;
-  background: #fffefb;
+  background: var(--cp-surface, #fffefb);
   align-self: start;
 }
 .guides-promo-label {
@@ -420,9 +420,9 @@ textarea:focus-visible {
 }
 .workspace,
 aside {
-  border: 1px solid #d6d6ce;
+  border: 1px solid var(--cp-border, #d6d6ce);
   border-radius: 12px;
-  background: #fffefb;
+  background: var(--cp-surface, #fffefb);
 }
 .workspace {
   overflow: hidden;
@@ -457,7 +457,7 @@ aside {
 }
 #tabs button[aria-pressed="true"],
 #tabs button[aria-selected="true"] {
-  background: #23261f;
+  background: var(--cp-primary, #23261f);
   color: white;
   border-color: #23261f;
 }
@@ -536,7 +536,7 @@ aside {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  background: #fffefb;
+  background: var(--cp-surface, #fffefb);
   border-top: 1px solid #e4e2db;
 }
 .stage-hint {
@@ -552,7 +552,7 @@ aside {
   border: 1px solid #cfc9c0;
   border-radius: 8px;
   overflow: hidden;
-  background: #f3f2ec;
+  background: var(--cp-bg-muted, #f3f2ec);
   box-shadow: 0 1px 0 #fffefb inset;
 }
 .stage-mode-btn {
@@ -884,7 +884,7 @@ button:disabled {
 #status {
   margin-top: 0;
   min-height: 24px;
-  color: #6d453a;
+  color: var(--cp-accent, #6d453a);
   font-size: 13px;
 }
 .site-workflows {
@@ -917,7 +917,7 @@ button:disabled {
   max-width: 40em;
 }
 .workflows-lead a {
-  color: #6d453a;
+  color: var(--cp-accent, #6d453a);
   font-weight: 600;
 }
 .workflow-grid {
@@ -928,9 +928,9 @@ button:disabled {
 .workflow-card {
   margin: 0;
   padding: 16px 18px;
-  border: 1px solid #e4e2db;
+  border: 1px solid var(--cp-border-subtle, #e4e2db);
   border-radius: 10px;
-  background: #fffefb;
+  background: var(--cp-surface, #fffefb);
 }
 .workflow-card h3 {
   margin: 0 0 8px;
@@ -962,14 +962,14 @@ button:disabled {
 }
 .workflow-card code {
   font: 11px/1.4 ui-monospace, monospace;
-  background: #f3f2ec;
+  background: var(--cp-bg-muted, #f3f2ec);
   padding: 1px 5px;
   border-radius: 4px;
 }
 .workflow-link {
   font-size: 12px;
   font-weight: 600;
-  color: #6d453a;
+  color: var(--cp-accent, #6d453a);
 }
 .workflow-link:hover {
   text-decoration: underline;
@@ -1085,7 +1085,7 @@ button:disabled {
   max-width: 42em;
 }
 .site-support a {
-  color: #6d453a;
+  color: var(--cp-accent, #6d453a);
   font-weight: 600;
   text-decoration: none;
 }
@@ -1117,7 +1117,7 @@ button:disabled {
 }
 .empty {
   padding: 20px;
-  color: #65645e;
+  color: var(--cp-text-muted, #65645e);
 }
 .inputs {
   flex-wrap: wrap;
@@ -1203,12 +1203,12 @@ body.over .stage {
 }
 .upload-like {
   border: 1px solid #cac9bf;
-  background: #fffefb;
+  background: var(--cp-surface, #fffefb);
   cursor: pointer;
 }
 .watch-demo {
   border: 1px solid #cac9bf;
-  background: #fffefb;
+  background: var(--cp-surface, #fffefb);
   cursor: pointer;
   color: inherit;
   width: 100%;
@@ -1255,8 +1255,8 @@ body.modal-open {
   transform: translate(-50%, -50%);
   padding: 10px 18px;
   border-radius: 999px;
-  background: #fffefb;
-  border: 1px solid #e4e2db;
+  background: var(--cp-surface, #fffefb);
+  border: 1px solid var(--cp-border-subtle, #e4e2db);
   font-size: 14px;
   font-weight: 600;
   box-shadow: 0 6px 24px #34342940;
@@ -1318,8 +1318,8 @@ html.reduce-motion .demo-video-play-label {
   width: min(960px, 100%);
   max-height: min(92vh, 880px);
   overflow: auto;
-  background: #fffefb;
-  border: 1px solid #e4e2db;
+  background: var(--cp-surface, #fffefb);
+  border: 1px solid var(--cp-border-subtle, #e4e2db);
   border-radius: 10px;
   padding: 18px 20px 20px;
 }
@@ -1340,7 +1340,7 @@ html.reduce-motion .demo-video-play-label {
 .capture-preview {
   min-height: 120px;
   background: #eeede7;
-  border: 1px solid #e4e2db;
+  border: 1px solid var(--cp-border-subtle, #e4e2db);
   border-radius: 8px;
   overflow: hidden;
 }
@@ -1361,7 +1361,7 @@ html.reduce-motion .demo-video-play-label {
   font: inherit;
   font-size: 12px;
   border: 1px solid #cac9bf;
-  background: #fffefb;
+  background: var(--cp-surface, #fffefb);
   border-radius: 4px;
   padding: 4px 8px;
   cursor: pointer;
@@ -1373,7 +1373,7 @@ html.reduce-motion .demo-video-play-label {
 .annotation-canvas {
   width: 100%;
   max-height: 52vh;
-  border: 1px solid #e4e2db;
+  border: 1px solid var(--cp-border-subtle, #e4e2db);
   border-radius: 8px;
   touch-action: none;
   cursor: crosshair;
@@ -1399,18 +1399,23 @@ body.annotation-open {
   font-size: 11px;
   padding: 10px;
   overflow-x: auto;
-  background: #23261f;
+  background: var(--cp-primary, #23261f);
   color: #f8f7f3;
   border-radius: 8px;
 }
 
 /* Local MCP sync dialog */
 .mcp-sync-card {
-  width: min(440px, 100%);
+  width: 100%;
+  max-width: 100%;
+  max-height: min(90vh, 640px);
+  overflow-x: hidden;
+  overflow-y: auto;
   padding: 0;
   display: flex;
   flex-direction: column;
   gap: 0;
+  box-sizing: border-box;
 }
 .mcp-sync-header {
   display: flex;
@@ -1432,8 +1437,8 @@ body.annotation-open {
   text-transform: uppercase;
   padding: 4px 8px;
   border-radius: 999px;
-  border: 1px solid #e4e2db;
-  background: #f3f2ec;
+  border: 1px solid var(--cp-border-subtle, #e4e2db);
+  background: var(--cp-bg-muted, #f3f2ec);
   color: #5b5a54;
 }
 .mcp-sync-badge[data-variant="connected"],
@@ -1457,9 +1462,12 @@ body.annotation-open {
   font-size: 13px;
   line-height: 1.5;
   color: #5b5a54;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 .mcp-sync-lead code {
   font-size: 0.92em;
+  overflow-wrap: anywhere;
 }
 .mcp-sync-warning {
   margin: 12px 20px 0;
@@ -1470,6 +1478,14 @@ body.annotation-open {
   font-size: 13px;
   line-height: 1.5;
   color: #4a4438;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  max-width: calc(100% - 40px);
+  box-sizing: border-box;
+}
+.mcp-sync-warning code {
+  overflow-wrap: anywhere;
+  word-break: break-all;
 }
 .mcp-sync-warning[hidden] {
   display: none !important;
@@ -1503,10 +1519,13 @@ body.annotation-open {
   font-size: 13px;
   line-height: 1.45;
   border-radius: 8px;
-  border: 1px solid #e4e2db;
+  border: 1px solid var(--cp-border-subtle, #e4e2db);
   background: #faf9f4;
-  color: #42433d;
-  min-height: 2.75rem;
+  color: var(--cp-text-secondary, #42433d);
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  max-width: calc(100% - 40px);
+  box-sizing: border-box;
 }
 .mcp-sync-status:empty {
   display: none;
@@ -1583,7 +1602,7 @@ body.annotation-open {
   gap: 10px;
   font-size: 13px;
   line-height: 1.45;
-  color: #42433d;
+  color: var(--cp-text-secondary, #42433d);
   cursor: pointer;
 }
 .mcp-sync-check input {
@@ -1595,7 +1614,7 @@ body.annotation-open {
   margin-top: 18px;
   padding: 14px 20px 18px;
   border-top: 1px solid #ebe9e2;
-  background: #f8f7f3;
+  background: var(--cp-bg-page, #f8f7f3);
   border-radius: 0 0 10px 10px;
 }
 .mcp-sync-meta {
@@ -1631,7 +1650,7 @@ body.annotation-open {
   padding: 8px 14px;
   border-radius: 6px;
   border: 1px solid #cac9bf;
-  background: #fffefb;
+  background: var(--cp-surface, #fffefb);
   cursor: pointer;
   color: inherit;
 }
@@ -1699,9 +1718,9 @@ body.annotation-open {
   pointer-events: auto;
   width: min(300px, calc(100vw - 24px));
   padding: 14px 16px;
-  border: 1px solid #d6d6ce;
+  border: 1px solid var(--cp-border, #d6d6ce);
   border-radius: 10px;
-  background: #fffefb;
+  background: var(--cp-surface, #fffefb);
   box-shadow: 0 10px 28px #3434292a;
 }
 .tour-card-head {
@@ -1735,7 +1754,7 @@ body.annotation-open {
 }
 .tour-continue {
   width: 100%;
-  background: #23261f;
+  background: var(--cp-primary, #23261f);
   color: white;
   border-color: transparent;
   font-weight: 600;
