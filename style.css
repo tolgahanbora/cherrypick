@@ -141,9 +141,8 @@ main {
 }
 
 .workspace-command:has(#workspace-bar:not([hidden])) .workspace-bar {
-  display: block;
   margin: 0;
-  padding: 14px 16px 12px;
+  padding: 0;
   border: 0;
   border-radius: 0;
   background: transparent;
