@@ -198,6 +198,16 @@ pre.code-block {
   gap: 8px;
   margin-bottom: 12px;
 }
+
+.site-footer-growth .cp-growth-btn {
+  color: var(--cp-text, #20211e);
+  background: var(--cp-surface, #fffefb);
+  border-color: var(--cp-border-subtle, #cac9bf);
+}
+
+.site-footer-growth .cp-growth-btn span {
+  color: inherit;
+}
 .site-footer-col--author .site-footer-creator {
   margin: 0;
   font-size: var(--cp-text-sm, 13px);

@@ -403,7 +403,7 @@ textarea:focus-visible {
     max-width: 100%;
   }
 }
-.layout {
+.layout:not(.workspace-layout) {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(280px, 30%);
   gap: 18px;
@@ -1135,7 +1135,7 @@ body.over .stage {
   outline-offset: -5px;
 }
 @media (max-width: 820px) {
-  .layout {
+  .layout:not(.workspace-layout) {
     grid-template-columns: 1fr;
   }
   main {

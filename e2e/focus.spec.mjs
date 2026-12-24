@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { skipOnboarding, waitBoot } from "./helpers.mjs";
+import { skipOnboarding, waitBoot, startPersonalBoard } from "./helpers.mjs";
 
 test("home skip link reaches editor", async ({ page }) => {
   await skipOnboarding(page);
@@ -21,6 +21,25 @@ test("compare skip link reaches main", async ({ page }) => {
   await expect(skip).toBeFocused();
   await skip.press("Enter");
   await expect(page.locator("#compare-main")).toBeInViewport();
+});
+
+test("R and I toggle stage drawing mode", async ({ page }) => {
+  await startPersonalBoard(page);
+  await page.locator("body").click({ position: { x: 8, y: 8 } });
+  await expect(page.locator("#stage-mode-reference")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await page.keyboard.press("i");
+  await expect(page.locator("#stage-mode-ignore")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await page.keyboard.press("r");
+  await expect(page.locator("#stage-mode-reference")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
 });
 
 test("shortcuts dialog opens with ? and closes with Escape", async ({ page }) => {

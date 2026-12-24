@@ -189,7 +189,56 @@ function syncStageModeUi() {
         ? "Drag to mark what the AI should not copy."
         : "Drag across the image to pick a region.";
   }
+  const modeHelp = $("stage-mode-help");
+  if (modeHelp) {
+    modeHelp.textContent =
+      stageMode === "ignore"
+        ? "Drag on the active source to mark nav, footers, or chrome the AI should not copy."
+        : "Drag on the image to add picks — details the AI should match from this source.";
+  }
   if (manual) manual.hidden = stageMode === "ignore";
+}
+
+function isBoardTypingTarget(el) {
+  if (!el || el === document.body) return false;
+  const tag = el.tagName;
+  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return true;
+  if (el.isContentEditable) return true;
+  return Boolean(el.closest?.("[contenteditable='true']"));
+}
+
+function wantsShortcutsHelp(e) {
+  if (e.key === "?") return true;
+  if (e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    return e.code === "Slash" || e.key === "/";
+  }
+  return false;
+}
+
+function bindStageKeyboardShortcuts() {
+  document.addEventListener("keydown", (e) => {
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+    const shortcutsDialog = $("shortcuts-dialog");
+    const typing = isBoardTypingTarget(e.target);
+
+    if (wantsShortcutsHelp(e)) {
+      if (typing) return;
+      e.preventDefault();
+      if (shortcutsDialog && window.CherryModal) CherryModal.open(shortcutsDialog);
+      else if (shortcutsDialog && typeof shortcutsDialog.showModal === "function")
+        shortcutsDialog.showModal();
+      return;
+    }
+
+    if (typing) return;
+    if (e.key === "r" || e.key === "R") {
+      e.preventDefault();
+      setStageMode("reference");
+    } else if (e.key === "i" || e.key === "I") {
+      e.preventDefault();
+      setStageMode("ignore");
+    }
+  });
 }
 function setStageMode(mode) {
   if (mode !== "reference" && mode !== "ignore") return;
@@ -1853,6 +1902,7 @@ $("stage-mode-reference")?.addEventListener("click", () =>
   setStageMode("reference"),
 );
 $("stage-mode-ignore")?.addEventListener("click", () => setStageMode("ignore"));
+bindStageKeyboardShortcuts();
 $("export-backup")?.addEventListener("click", exportBackupFile);
 $("import-backup")?.addEventListener("change", (e) => {
   const file = e.target.files?.[0];
@@ -2192,6 +2242,7 @@ function bindEditorModals() {
     "capture-dialog",
     "token-dialog",
     "annotation-editor",
+    "shortcuts-dialog",
   ]) {
     const el = $(id);
     if (el) CherryModal.bind(el);

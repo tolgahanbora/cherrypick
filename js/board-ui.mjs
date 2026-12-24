@@ -59,31 +59,9 @@ function wireTrySample() {
   });
 }
 
-function wireStageModeHelp() {
-  const help = document.getElementById("stage-mode-help");
-  const ref = document.getElementById("stage-mode-reference");
-  const ign = document.getElementById("stage-mode-ignore");
-  if (!help || !ref || !ign) return;
-  const copy = {
-    reference:
-      "Drag on the image to add picks — details the AI should match from this source.",
-    ignore:
-      "Drag on the active source to mark nav, footers, or chrome the AI should not copy.",
-  };
-  const sync = () => {
-    const mode =
-      ign.getAttribute("aria-pressed") === "true" ? "ignore" : "reference";
-    help.textContent = copy[mode];
-  };
-  ref.addEventListener("click", sync);
-  ign.addEventListener("click", sync);
-  sync();
-}
-
 function init() {
   wirePicksDrawer();
   wireTrySample();
-  wireStageModeHelp();
   window.CherryBoardUi = Object.freeze({
     markHasBoard,
     showBoardToast,

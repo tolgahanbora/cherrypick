@@ -1,5 +1,10 @@
 /* Home workspace layout — Phase 3 */
 
+main:has(.workspace-layout) {
+  padding-top: 28px;
+  padding-bottom: 32px;
+}
+
 .workspace-layout,
 .board-marketing,
 #editor {
@@ -103,8 +108,38 @@ html.board-returning #board-hero h1 {
   outline-offset: 2px;
 }
 
-.workspace-layout {
+/* Home board: 3-column shell (sources | stage | picks) */
+.layout.workspace-layout {
+  display: grid;
+  gap: 14px;
   align-items: stretch;
+  width: 100%;
+  max-width: min(1520px, 100%);
+  margin-inline: auto;
+  grid-template-columns: 1fr;
+}
+
+.layout.workspace-layout > .workspace-sources {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.layout.workspace-layout > .workspace-stage {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+.layout.workspace-layout > .picks-panel {
+  grid-column: 1;
+  grid-row: 3;
+}
+
+.workspace-status {
+  margin: 4px 0 0;
+  min-height: 1.25em;
+  font-size: var(--cp-text-sm, 13px);
+  color: var(--cp-accent, #ac243d);
+  font-weight: 600;
 }
 
 .workspace-sources,
@@ -130,6 +165,18 @@ html.board-returning #board-hero h1 {
 .workspace-sources #tabs {
   padding: 10px 12px 12px;
   flex: 1;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.workspace-sources #tabs button {
+  width: 100%;
+  text-align: left;
+  justify-content: flex-start;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .workspace-stage {
@@ -159,6 +206,10 @@ html.board-returning #board-hero h1 {
   display: flex;
   flex-direction: column;
   min-height: 0;
+  border: 1px solid var(--cp-border, #d6d6ce);
+  border-radius: var(--cp-radius-md, 10px);
+  background: var(--cp-surface, #fffefb);
+  overflow: hidden;
 }
 
 .picks-panel .picks-scroll {
@@ -198,11 +249,16 @@ html.board-returning #board-hero h1 {
   opacity: 0.5;
 }
 
-.export-bar #save {
+.export-bar #save,
+.export-bar #copy {
   background: var(--cp-primary);
   border-color: var(--cp-primary);
   color: var(--cp-on-primary);
   font-weight: 600;
+}
+
+.export-bar .cp-btn:hover:not(:disabled) {
+  filter: brightness(1.05);
 }
 
 .cp-empty-state {
@@ -296,25 +352,30 @@ html.board-returning .board-shortcuts-fab {
   color: var(--cp-text-muted);
 }
 
-@media (min-width: 1280px) {
-  .workspace-layout {
-    grid-template-columns: minmax(180px, 220px) minmax(0, 1fr) minmax(300px, 360px);
-    gap: 14px;
+@media (min-width: 1024px) {
+  .layout.workspace-layout {
+    grid-template-columns: minmax(220px, 260px) minmax(0, 1fr) minmax(320px, 400px);
+    grid-template-rows: minmax(480px, auto);
   }
 
-  .workspace-sources {
+  .layout.workspace-layout > .workspace-sources {
     grid-column: 1;
     grid-row: 1;
+    align-self: stretch;
   }
 
-  .workspace-stage {
+  .layout.workspace-layout > .workspace-stage {
     grid-column: 2;
     grid-row: 1;
   }
 
-  .picks-panel {
+  .layout.workspace-layout > .picks-panel {
     grid-column: 3;
     grid-row: 1;
+    position: static;
+    transform: none;
+    max-height: min(85vh, 920px);
+    box-shadow: none;
   }
 
   .picks-drawer-toggle {
@@ -322,11 +383,7 @@ html.board-returning .board-shortcuts-fab {
   }
 }
 
-@media (max-width: 1279px) {
-  .workspace-layout {
-    grid-template-columns: 1fr;
-  }
-
+@media (max-width: 1023px) {
   .picks-panel {
     position: fixed;
     z-index: 42;
