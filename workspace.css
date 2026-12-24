@@ -145,13 +145,10 @@ html.board-returning .site-support {
 
 .workspace-command:has(#workspace-bar:not([hidden])) #board-hero .watch-demo {
   width: auto;
-}
-
-html.board-returning
-  .workspace-command:has(#workspace-bar:not([hidden]))
-  #board-hero
-  .watch-demo {
-  display: none;
+  min-height: 0;
+  padding: 8px 10px;
+  font-size: 13px;
+  flex-shrink: 0;
 }
 
 .workspace-command:has(#workspace-bar:not([hidden])) #board-steps {
