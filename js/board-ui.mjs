@@ -44,10 +44,17 @@ function wirePicksDrawer() {
   const panel = document.querySelector(".picks-panel");
   const toggle = document.getElementById("picks-drawer-toggle");
   if (!panel || !toggle) return;
-  toggle.addEventListener("click", () => {
-    const open = panel.classList.toggle("is-open");
+  const syncDrawerToggle = (open) => {
     toggle.setAttribute("aria-expanded", open ? "true" : "false");
+    toggle.setAttribute(
+      "aria-label",
+      open ? "Close your picks" : "Open your picks",
+    );
     document.documentElement.classList.toggle("picks-drawer-open", open);
+  };
+  syncDrawerToggle(false);
+  toggle.addEventListener("click", () => {
+    syncDrawerToggle(panel.classList.toggle("is-open"));
   });
 }
 
