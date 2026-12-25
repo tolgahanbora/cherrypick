@@ -600,6 +600,36 @@ pre.code-block {
   }
 }
 
+@media (max-width: 767px) {
+  .site-header {
+    padding: 8px 12px;
+    gap: 8px;
+  }
+
+  .site-header .brand {
+    font-size: 18px;
+    letter-spacing: -0.02em;
+  }
+
+  .site-header .brand .cherries {
+    font-size: 20px;
+  }
+
+  .site-header-actions .growth-embed-badge--header {
+    display: none;
+  }
+
+  .site-header-actions .cp-growth-btn--github {
+    padding: 6px 10px;
+    font-size: 12px;
+  }
+
+  .cp-theme-toggle {
+    width: 36px;
+    height: 36px;
+  }
+}
+
 @media (max-width: 1023px) {
   .doc-hero {
     grid-template-columns: 1fr;

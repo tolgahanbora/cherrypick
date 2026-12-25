@@ -3,6 +3,8 @@
 main:has(.workspace-layout) {
   padding-top: 28px;
   padding-bottom: 32px;
+  padding-left: max(5vw, 24px);
+  padding-right: max(5vw, 24px);
 }
 
 .workspace-layout,
@@ -511,13 +513,21 @@ html.board-returning .board-shortcuts-fab {
 }
 
 @media (max-width: 1023px) {
+  main:has(.workspace-layout) {
+    padding-bottom: calc(56px + env(safe-area-inset-bottom, 0) + 20px);
+  }
+
+  .layout.workspace-layout {
+    gap: 12px;
+  }
+
   .picks-panel {
     position: fixed;
     z-index: 42;
     left: 0;
     right: 0;
     bottom: 0;
-    max-height: min(52vh, 480px);
+    max-height: min(70vh, 520px);
     border-radius: var(--cp-radius-lg) var(--cp-radius-lg) 0 0;
     border: 1px solid var(--cp-border);
     border-bottom: 0;
@@ -536,7 +546,9 @@ html.board-returning .board-shortcuts-fab {
     width: 100%;
     align-items: center;
     justify-content: space-between;
+    gap: 12px;
     padding: 12px 16px;
+    padding-bottom: max(12px, env(safe-area-inset-bottom, 0));
     border: 0;
     border-bottom: 1px solid var(--cp-border-subtle);
     background: var(--cp-bg-muted);
@@ -544,12 +556,28 @@ html.board-returning .board-shortcuts-fab {
     font-size: var(--cp-text-sm);
     font-weight: 650;
     cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .picks-panel .picks-scroll > .asidehead .label-row,
+  .picks-panel .picks-scroll > .asidehead #count {
+    display: none;
+  }
+
+  .picks-panel .picks-scroll > .asidehead {
+    min-height: 0;
+    padding: 8px 14px 0;
   }
 
   .export-bar {
     position: sticky;
     bottom: 0;
     z-index: 2;
+    padding-bottom: max(12px, env(safe-area-inset-bottom, 0));
+  }
+
+  html.board-returning .board-shortcuts-fab {
+    bottom: calc(52px + env(safe-area-inset-bottom, 0));
   }
 
   html.picks-drawer-open body {
@@ -557,7 +585,126 @@ html.board-returning .board-shortcuts-fab {
   }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 767px) {
+  main:has(.workspace-layout) {
+    padding-top: 16px;
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .workspace-command:has(#workspace-bar:not([hidden])) {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    padding: 12px;
+  }
+
+  .workspace-command:has(#workspace-bar:not([hidden])) #workspace-bar,
+  .workspace-command:has(#workspace-bar:not([hidden])) .workspace-command__toolbar,
+  .workspace-command:has(#workspace-bar:not([hidden])) .heading,
+  .workspace-command:has(#workspace-bar:not([hidden])) #board-hero {
+    display: block;
+    width: 100%;
+  }
+
+  .workspace-command:has(#workspace-bar:not([hidden])) .workspace-command__title {
+    white-space: normal;
+    margin-bottom: 2px;
+  }
+
+  .workspace-command:has(#workspace-bar:not([hidden])) .workspace-command__toolbar {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .workspace-command:has(#workspace-bar:not([hidden])) .workspace-bar-main {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .workspace-command:has(#workspace-bar:not([hidden])) .workspace-field {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+  }
+
+  .workspace-command:has(#workspace-bar:not([hidden])) .workspace-select-wrap {
+    max-width: none;
+    width: 100%;
+  }
+
+  .workspace-command:has(#workspace-bar:not([hidden])) .workspace-bar-actions {
+    margin-left: 0;
+    flex-wrap: wrap;
+    width: 100%;
+  }
+
+  .workspace-command:has(#workspace-bar:not([hidden])) .workspace-bar-actions .link-btn {
+    display: inline-flex;
+    flex: 1 1 calc(50% - 4px);
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .workspace-command:has(#workspace-bar:not([hidden])) #board-hero .heading-actions {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+  }
+
+  .workspace-command:has(#workspace-bar:not([hidden])) #board-hero .heading-actions-group {
+    display: grid;
+    grid-template-columns: 1fr;
+    width: 100%;
+  }
+
+  .workspace-command:has(#workspace-bar:not([hidden])) #board-hero .watch-demo {
+    width: 100%;
+  }
+
+  .stage-mode-block .cp-segmented {
+    max-width: none;
+  }
+
+  .workspace-sources .sources-head,
+  .stage-mode-block,
+  .footer.stage-footer {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .footer.stage-footer {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .footer.stage-footer #manual {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  .pickbody {
+    grid-template-columns: 1fr;
+  }
+
+  .pickbody canvas {
+    width: 100%;
+    max-width: 160px;
+    height: auto;
+    aspect-ratio: 82 / 55;
+  }
+
+  .exclusion-row .pickbody {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 900px) and (min-width: 768px) {
   .workspace-command:has(#workspace-bar:not([hidden])) {
     gap: 10px;
   }
@@ -579,6 +726,7 @@ html.board-returning .board-shortcuts-fab {
   .workspace-command:has(#workspace-bar:not([hidden])) #board-hero .heading-actions {
     flex: 1 1 100%;
     justify-content: flex-start;
+    flex-wrap: wrap;
   }
 }
 
@@ -590,10 +738,8 @@ html.board-returning .board-shortcuts-fab {
   #board-steps {
     grid-template-columns: 1fr;
   }
-}
 
-@media (max-width: 480px) {
-  .workspace-command:has(#workspace-bar:not([hidden])) #board-hero .heading-actions-group {
-    grid-template-columns: 1fr;
+  .frame img {
+    max-height: min(52vh, 420px);
   }
 }

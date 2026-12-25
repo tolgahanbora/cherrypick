@@ -524,7 +524,15 @@ function syncChrome() {
     sourcesEmpty.hidden = sources.length > 0;
   }
   const picksEmpty = $("picks-empty");
-  if (picksEmpty) picksEmpty.hidden = picks.length > 0;
+  if (picksEmpty) {
+    picksEmpty.hidden = picks.length > 0;
+    if (!picks.length) {
+      picksEmpty.textContent =
+        boardMode === "personal" && !sources.length
+          ? "Add images to start your board."
+          : "Drag a region on the image to add a pick.";
+    }
+  }
   const exportBar = $("export-bar");
   if (exportBar) exportBar.hidden = !picks.length;
 }
@@ -730,15 +738,6 @@ function renderPicks() {
       return row;
     }),
   );
-  if (!picks.length) {
-    const el = document.createElement("p");
-    el.className = "empty";
-    el.textContent =
-      boardMode === "personal" && !sources.length
-        ? "Add images to start your board."
-        : "Pick a region in any source to start your board.";
-    $("picks").append(el);
-  }
   renderExclusions();
   CherryOnboarding.afterRender?.();
 }

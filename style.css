@@ -636,10 +636,13 @@ aside {
 .exclusion-row .note-field textarea {
   min-height: 52px;
 }
-.exclusions-block .empty {
+.exclusions-block .empty,
+.picks-empty {
   font-size: 12px;
   color: #62635a;
   margin: 0;
+  text-align: center;
+  padding: 16px 14px;
 }
 .footer {
   font-size: 12px;
@@ -1166,12 +1169,17 @@ body.over .stage {
   main {
     padding: 22px 12px;
   }
+  main:has(.workspace-layout) {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
   .heading {
     align-items: start;
     flex-direction: column;
   }
   .heading-actions {
     width: 100%;
+    max-width: none;
   }
   .heading-actions-group {
     grid-template-columns: 1fr;
@@ -1182,6 +1190,9 @@ body.over .stage {
   }
   .stage {
     padding: 10px;
+  }
+  .workspace-command:has(#workspace-bar:not([hidden])) .workspace-bar-actions .link-btn {
+    flex: 1 1 100%;
   }
 }
 
