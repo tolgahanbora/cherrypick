@@ -731,6 +731,9 @@ aside {
   font-size: 13px;
   border-bottom: 1px solid #e4e2db;
 }
+.undo-toast[hidden] {
+  display: none !important;
+}
 .undo-toast button {
   border: 0;
   background: transparent;
